@@ -1,0 +1,49 @@
+function equipCombat(){
+ for(const u of units){
+ const g=gearMods(u);u.speed=g.speed;u.armor+=g.armor;u.mr+=g.mr;u.dodge=Math.min(.85,u.dodge+g.dodge);u.crit+=g.crit;u.manaLimit=roster[u.id].energyCost;u.mana=Math.min(u.manaLimit,g.mana);u.manaGain+=has(u,16)?8:0;u.swings=0;u.stacks=0;u.nextPulse=1;
+ if(has(u,43)){u.atk*=1.1;u.ap*=1.1;u.leech+=.1}
+ if(has(u,27))u.mark=3;
+ }
+ for(const u of units){
+ const row=units.filter(v=>v.side===u.side&&Math.floor(v.pos/7)===Math.floor(u.pos/7));
+ for(const v of row){const d=dist(v.pos,u.pos);if(has(u,19)&&d<=2){v.shield+=180;v.until=8}
+ if(d<=1){if(has(u,11))v.speed+=.2;if(has(u,28))v.spellGuard=true;if(has(u,38))v.ap+=30}}
+ const foes=units.filter(v=>v.side!==u.side);
+ if(has(u,22))for(const v of foes)if(v.pos%7===6-u.pos%7)v.manaLimit+=35;
+ if(has(u,26)){const v=foes.slice().sort((a,b)=>dist(a.pos,69-u.pos)-dist(b.pos,69-u.pos))[0];if(v)v.stun=Math.max(v.stun,5)}
+ }
+ for(const u of units)if(has(u,44))u.mana=u.manaLimit;
+}
+function titan(u){if(!has(u,21)||u.stacks>=25)return;u.stacks++;u.atk+=2;u.ap+=2;if(u.stacks===25){u.armor+=25;u.mr+=25}}
+function gearPulse(u){
+ if(u.hp<=0)return;
+ if(has(u,37)&&elapsed<15)u.stun=0;
+ if(elapsed<(u.nextPulse??Infinity))return;
+ const sec=Math.floor(elapsed);u.nextPulse=sec+1;
+ if(has(u,34)&&sec%4===0)u.ap+=25;
+ if(has(u,29)&&sec%5===0)for(const v of units)if(v.side===u.side&&v.hp>0&&dist(u.pos,v.pos)<=1)v.hp=Math.min(v.max,v.hp+v.max*.12);
+ if(u.burnUntil>=elapsed&&u.burnSource)hit(u.burnSource,u,15,true,false,true);
+}
+function gearStartAttack(u,t,foes){
+ u.swings++;if(has(u,32))u.speed+=.06;titan(u);
+ if(has(u,36)){const v=foes.find(v=>v!==t&&v.hp>0&&dist(t.pos,v.pos)<=2);if(v)attackEffect(u,v,false,[],()=>hit(u,v,u.atk*.75,false,true,true))}
+ if(has(u,41)&&u.swings%3===0)for(const v of foes.filter(v=>v.hp>0).slice(0,3)){fx('beam',u.pos,v.pos,'#80dcff');hit(u,v,45,true,false,true)}
+}
+function gearAfterHit(a,b,d,magic,basic,proc,critical){
+ if(critical&&has(a,40))b.shredded=true;
+ if(!proc)titan(b);
+ if(d&&magic&&!proc&&has(a,12)){const friend=units.filter(v=>v.side===a.side&&v.hp>0).sort((v,w)=>v.hp-w.hp)[0];if(friend)friend.hp=Math.min(friend.max,friend.hp+d*.2);if(a.hp>0)a.hp=Math.min(a.max,a.hp+d*.2)}
+ if(d&&!magic&&has(a,13)&&a.hp>0)a.hp=Math.min(a.max,a.hp+d*.2);
+ if(d&&!basic&&!proc&&has(a,25)){b.burnSource=a;b.burnUntil=elapsed+4}
+ if(b.hp>0&&b.hp<b.max*.4&&has(b,13)&&!b.symUsed){b.symUsed=true;b.shield+=b.max*.25;b.until=elapsed+5}
+ if(b.hp<=0&&has(b,10)&&!b.revived){b.revived=true;b.hp=Math.min(400,b.max);fx('area',b.pos,b.pos,'#ffcc72')}
+ if(b.hp<=0&&!b.decoy&&!b.phoenixRevived){
+  const jean=units.find(u=>u.side===b.side&&u!==b&&u.hp>0&&isPhoenix(u)&&(u.revivesUsed||0)<3);
+  if(jean){jean.revivesUsed=(jean.revivesUsed||0)+1;b.phoenixRevived=true;b.hp=Math.ceil(b.max*.5);b.stun=0;b.burnUntil=-1;fx('label',b.pos,b.pos,'#ffb454','Renascimento');fx('area',b.pos,b.pos,'#ff9c3b')}
+ }
+ if(b.hp<=0&&has(b,27)&&!b.decoy){b.decoy=true;b.id=33;b.gear=[];b.hp=b.max=250;b.atk=0;b.ap=0;b.mark=elapsed+8;b.cd=60;b.stun=elapsed+60}
+}
+function gearCast(u){
+ for(const v of units)if(v.side!==u.side&&v.hp>0&&has(v,31)&&dist(u.pos,v.pos)<=2){fx('beam',v.pos,u.pos,'#93daff');hit(v,u,50,true,false,true)}
+}
+
