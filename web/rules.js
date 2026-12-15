@@ -1,15 +1,15 @@
 // These same tier definitions drive combat, the field panel and the guide.
 roster.push({i:32,name:'Vampira',cl:3,cost:3,a:'#448958',b:'#ffda65',h:'#885a37',skill:'Toque de absorção',action:'absorb',team:1,teams:[1]});
 roster.push({i:33,name:'Capanga da Hydra',npc:true,cl:5,cost:0,a:'#27694c',b:'#f1c02d',h:'#296343',skill:'Rajada de pistola',action:'punch',teams:[]});
-descriptions.absorb='Drena o alvo com dano mágico e recupera metade do dano causado.';
 teams.splice(0,teams.length,...expansionTeams);
 for(const row of expansionData){
  let h=roster.find(hero=>hero.name===row.name);
  if(!h){
   const color=['#efaa55','#9fb7ec','#73d4c2','#c780cb','#e2c675'][row.cost-1];
   h={...row,action:row.slug,a:color,b:color,h:color,team:row.teams[0]}; roster.push(h);
-  descriptions[h.action]=row.effect;
+
  }else{h.teams=row.teams;h.cost=row.cost;h.tank=h.cl===2;h.range=[3,4,1,1,1,3][h.cl]}
+ h.effect=row.effect;
 }
 const playable=roster.filter(h=>!h.npc);
 const magicIds=new Set([1,3,4,6,8,12,13,14,17,20,21,23,24,32]);
@@ -111,7 +111,7 @@ function bonuses(h,counts,names=new Set(h.teams.map(i=>teams[i]))){
  return mods;
 }
 function memberAbility(h){
- return '<b>'+h.name+' · '+h.skill+'</b><span>'+abilityDescription(h)+'</span>';
+ return '<b>'+h.name+' · '+h.skill+'</b><span>'+skillMarkup({id:h.i,star:1})+'</span>';
 }
 // Keep shop, tooltip, roster and trait portraits on the same cache key.
 function heroPortraitURL(id){return 'card-'+id+'.webp?v='+([33,95,96,97].includes(id)?'hydra70':'edition68')}
@@ -122,7 +122,7 @@ function traitGallery(d,compact=false){
  return '<section class="traitGallery">'+(compact?'':'<b>Heróis ('+members.length+')</b>')+'<div class="memberGrid">'+icons+'</div><div class="memberSkill" aria-live="polite"'+(compact?' hidden':'')+'>'+(compact?'':memberAbility(members[0]))+'</div></section>';
 }
 function synergyInfo(d,count){
- const active=tier(d.name,{[d.name]:count});return '<p>'+d.thresholds.map((n,i)=>'<span class="tier '+(i+1===active?'live':'')+'">'+n+' → '+d.values[i]+tierNote(d,n)+'</span>').join(' ')+'</p>'+d.effect+traitGallery(d);
+ const active=tier(d.name,{[d.name]:count});return '<p>'+d.thresholds.map((n,i)=>'<span class="tier '+(i+1===active?'live':'')+'">'+n+' → '+d.values[i]+tierNote(d,n)+'</span>').join(' ')+'</p>'+combatText(d.effect)+traitGallery(d);
 }
 function showSynergies(){
  const counts=countTraits(me);
@@ -141,7 +141,7 @@ const hydraTypes=[
  ['Granadeiro da Hydra','Granada de impacto','hydraBomb','shell',3]
 ];
 for(const [name,skill,action,weapon,range] of hydraTypes){const i=roster.length;roster.push({i,name,skill,action,weapon,range,tank:i===96,a:'#416c51',b:'#ebba61',teams:[],npc:true,cost:0})}
-Object.assign(descriptions,{hydraShot:'Dispara um tiro de pistola no alvo atual.',hydraRifle:'Dispara três tiros curtos na direção do mesmo alvo.',hydraGuard:'Ergue o escudo, provoca os inimigos e protege os aliados adjacentes.',hydraBomb:'Marca a casa do alvo. A granada explode após um segundo e atinge quem estiver a até uma casa da marca.'});
+Object.assign(descriptions,{hydraShot:'Dispara contra o alvo atual, causando dano físico.',hydraRifle:'Dispara três vezes contra o mesmo alvo, causando dano físico a cada acerto.',hydraGuard:'Ergue o escudo, provoca os inimigos e protege os aliados adjacentes.',hydraBomb:'Marca a casa do alvo. A granada explode após 1 s, causando dano físico a até uma casa da marca.'});
 function hydraWave(n){
  const patrols=[[[33,10]],[[96,10],[95,23]],[[96,9],[33,11],[97,24]]];
  return {name:['Recruta da Hydra','Linha de contenção da Hydra','Demolição da Hydra'][n-1],idx:-1,hp:100,pieces:patrols[n-1].map(([id,pos])=>({id,pos,star:1,item:null}))}
@@ -223,7 +223,7 @@ const shooterStats=new Map([
  profileByName.set(h.name,profile);return [id,profile];
 }));
 
-function abilityDescription(h){return h.i===17?'Os tiros básicos causam dano físico e podem dar crítico. O canhão causa dano mágico ao alvo e aos inimigos nas casas vizinhas.':descriptions[h.action]}
+function abilityDescription(h){return h.effect??descriptions[h.action]}
 
 const sentinelLevels=[
  [750,30,40],[1500,50,65],[2800,80,100],[5000,120,180]
@@ -280,12 +280,12 @@ traitStats.unique=['','Exclusiva deste herói.'];
 for(const [id,name,icon,effect,amount] of [
  [9,'Fator de Cura','heart','Recupera 2% da Vida máxima por segundo. A queimadura do Homem de Ferro bloqueia a regeneração.','2% de Vida por segundo'],
  [59,'Sentido Aranha','eye','Evita cada quarto ataque básico recebido. Ataques infalíveis ignoram a esquiva.','Esquiva a cada 4 ataques'],
- [5,'Energia Cinética','orbit','Armazena 25% da Vida perdida. Ao perder 30% da Vida máxima acumulada, descarrega a energia como dano mágico nos inimigos a até 2 casas.','Descarga em área'],
+ [5,'Energia Cinética','orbit','Armazena 25% da Vida perdida. Ao perder 30% da Vida máxima acumulada, libera a energia, causando dano mágico aos inimigos a até 2 casas.','Descarga em área'],
  [4,'Digno','hammer','Cada outro aliado eliminado aumenta o ataque e o poder de habilidade em 10% dos valores iniciais até o fim do combate. Invocações não contam.','Até 5 acúmulos'],
  [91,'Quebra da Quarta Parede','refresh-cw','Sobrevive ao primeiro golpe fatal com 1 de Vida. Após 0,7 s, recupera 35% da Vida máxima. Pode ser derrotado durante a espera.','Uma vez por combate'],
  [32,'Absorção','hand','Ao causar dano com Toque de absorção, rouba 15% do ataque e do poder de habilidade do alvo por 4 s. Um alvo de cada vez, sem acumular.','15% por 4 s'],
  [20,'Renascimento','sun','Ao sofrer dano fatal, vira uma muda com 15% da Vida máxima por 2,5 s. Se sobreviver, volta com pelo menos 40% de Vida. A muda permanece como alvo.','Uma vez por combate'],
- [17,'Arsenal do Rocket','rocket','A cada quatro ataques básicos, o disparo explode e causa 70% do ataque como dano físico adicional ao alvo e aos inimigos a 1 casa dele.','Explosão no 4º tiro']
+ [17,'Arsenal do Rocket','rocket','A cada quatro ataques básicos, o disparo explode, causando dano físico adicional de 70% do AD ao alvo e aos inimigos a 1 casa dele.','Explosão no 4º tiro']
 ]){
  const h=roster[id],d={name,stat:'unique',members:[h],effect,summary:effect,thresholds:[1],values:[amount],amounts:[1]};
  const index=teams.push(name)-1;
@@ -293,7 +293,6 @@ for(const [id,name,icon,effect,amount] of [
  traitDefs.push(d);traitByName.set(name,d);unique45.set(id,d);
  if(typeof teamPictograms!=='undefined')teamPictograms[index-6]=icon;
 }
-descriptions[roster[91].action]='Alterna entre pistolas à distância e katanas no corpo a corpo. Ataca duas vezes.';
 
 magicIds.delete(34);
 

@@ -1,8 +1,13 @@
 """Salas de sete agentes. As rotas são chamadas sob o lock do servidor."""
-import time, secrets, random
+import time, secrets, random, json, sys
+from pathlib import Path
 ROOMS={}
 CAPACITY=7
-PLAYABLE_IDS=tuple(i for i in range(95) if i!=33)
+ROOT=Path(getattr(sys, '_MEIPASS', Path(__file__).resolve().parents[1]))/'web'
+COSTS=json.loads((ROOT/'precos.json').read_text(encoding='utf-8'))
+PLAYABLE_IDS=tuple(i for i,cost in enumerate(COSTS) if 1<=cost<=5)
+BY_COST={cost:tuple(i for i in PLAYABLE_IDS if COSTS[i]==cost) for cost in range(1,6)}
+SHOP_ODDS=[[100,0,0,0,0],[100,0,0,0,0],[75,25,0,0,0],[55,30,15,0,0],[45,33,20,2,0],[25,40,30,5,0],[19,30,40,10,1],[16,20,35,25,4],[9,15,30,35,11],[5,10,20,40,25]]
 BOT_NAMES=['Vega','Nebulosa','Sentinela','Echo','Orion','Espectro','Mercúrio']
 def agent(name,bot=False):
     return dict(name=name,bot=bot,hp=100,pieces=[],token=None if bot else secrets.token_urlsafe(22),seen=time.monotonic())
@@ -12,13 +17,19 @@ def human(r):
     return [i for i,p in enumerate(r['players']) if p['hp']>0 and not p['bot']]
 def alive(r):
     return [i for i,p in enumerate(r['players']) if p['hp']>0]
-def bot_board(p,n):
-    size=min(8,2+n//3);old=p['pieces'][:size]
+def bot_level(n,ceiling=9):
+    return min(ceiling,n if n<=3 else 2+n//3,9)
+
+def bot_board(p,n,ceiling=9):
+    level=bot_level(n,ceiling)
+    odds=SHOP_ODDS[level-1]
+    old=[u for u in p['pieces'] if odds[COSTS[u['id']]-1]][:level]
     occupied={u['pos'] for u in old}
-    open_tiles=(tile for tile in [3,16,2,18,4,17,1,20] if tile not in occupied)
-    while len(old)<size:
-        old.append(dict(id=random.choice(PLAYABLE_IDS),star=1,pos=next(open_tiles),gear=[]))
-    if n%4==0:
+    open_tiles=(tile for tile in [3,16,2,18,4,17,1,20,5] if tile not in occupied)
+    while len(old)<level:
+        cost=random.choices(range(1,6),weights=odds,k=1)[0]
+        old.append(dict(id=random.choice(BY_COST[cost]),star=1,pos=next(open_tiles),gear=[]))
+    if n>4 and n%4==0:
         choice=random.choice(old);choice['star']=min(3,choice['star']+1)
     return old
 def settle(r):
@@ -29,8 +40,9 @@ def settle(r):
         r['hydraReady'].clear()
     if r['phase']=='prep' and all(i in r['ready'] for i in human(r)):
         ids=alive(r);random.Random(r['seed']+r['round']).shuffle(ids)
+        ceiling=max((bots[i].get('level',9) for i in human(r)),default=9)
         for i in ids:
-            if bots[i]['bot']:bots[i]['pieces']=bot_board(bots[i],r['round'])
+            if bots[i]['bot']:bots[i]['pieces']=bot_board(bots[i],r['round'],ceiling)
         pairs=[(ids[k],ids[k+1],False) for k in range(0,len(ids)-1,2)]
         if len(ids)%2 and len(ids)>1:pairs.append((ids[-1],ids[0],True))
         r['pairs']=pairs;r['scores']={};r['phase']='fight'
@@ -103,6 +115,9 @@ def action(path,data):
     if path=='/api/ready' and r['phase']=='prep' and data.get('round')==r['round'] and seat not in r['ready'] and p['hp']>0:
         pieces=data.get('pieces')
         if not check_squad(pieces):return 400,{'error':'Formação inválida.'}
+        level=data.get('level',9)
+        if type(level) is not int or not 1<=level<=10:return 400,{'error':'Nível inválido.'}
+        p['level']=level
         p['pieces']=pieces;r['ready'].add(seat)
         if r['round']==4:p['hp']=max(94,min(100,int(data.get('hp',100))))
     if path=='/api/result' and r['phase']=='fight' and data.get('round')==r['round']:

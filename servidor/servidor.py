@@ -6,7 +6,6 @@ from urllib.parse import urlsplit
 ROOT = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parents[1])) / "web"
 from salas import action
 LOCK = threading.Lock()
-COSTS = json.loads((ROOT / "precos.json").read_text("utf-8"))
 PUBLIC = {p.name for p in ROOT.iterdir() if p.is_file()}
 
 class ArenaServer(ThreadingHTTPServer):

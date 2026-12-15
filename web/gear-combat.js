@@ -48,7 +48,7 @@ function gearAfterHit(a,b,d,magic,basic,proc,critical){
  if(d&&magic&&!proc&&has(a,12)){const friend=units.filter(v=>v.side===a.side&&v.hp>0).sort((v,w)=>v.hp-w.hp)[0];if(friend)healUnit(friend,d*.2);if(a.hp>0)healUnit(a,d*.2)}
  if(d&&!magic&&has(a,13)&&a.hp>0)healUnit(a,d*.2);
  if(d&&!basic&&!proc&&has(a,25)){b.burnSource=a;b.burnUntil=elapsed+4}
- if(b.hp>0&&b.hp<b.max*.4&&has(b,13)&&!b.symUsed){b.symUsed=true;b.shield+=b.max*.25;b.until=elapsed+5}
+ if(b.hp>0&&b.hp<b.max*.4&&has(b,13)&&!b.symUsed){b.symUsed=true;if(!b.shield)b.shieldSkill=null;b.shield+=b.max*.25;b.until=elapsed+5}
  uniqueSurvival45(b);
  if(b.hp<=0&&has(b,10)&&!b.revived){b.revived=true;b.hp=Math.min(400,b.max);fx('area',b.pos,b.pos,'#ffcc72')}
  if(b.hp<=0&&!b.summon&&!b.decoy&&!b.phoenixRevived){

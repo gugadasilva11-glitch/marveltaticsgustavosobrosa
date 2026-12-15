@@ -445,3 +445,129 @@ function paintVisorRay(g,e,k,project,b){
  }
  g.restore();
 }
+
+const shieldColors={
+ neutral:[191,202,216],groot:[91,244,117],cageGuard:[255,202,68],starkArmor:[93,207,255],
+ protect:[126,213,255],Shuri:[187,135,255],Wong:[255,187,77],CaptainMarvel:[255,183,63],
+ Thena:[255,214,112],BetaRayBill:[148,209,255],Cannonball:[255,150,72],Patriot:[121,171,255]
+};
+function shieldColor(u){
+ if(u.shield>0&&u.owner?.id===20)return shieldColors.groot;
+ if(u.cageShield>0&&u.cageUntil>elapsed)return shieldColors.cageGuard;
+ if(u.starkShield>0&&u.starkUntil>elapsed)return shieldColors.starkArmor;
+ if(u.shield>0)return shieldColors[u.shieldSkill]||shieldColors.neutral;
+ if(u.ward)return shieldColors.Wong;
+ return u.spellGuard?shieldColors.neutral:null;
+}
+const domeStates=new WeakMap();
+function shieldFrame(u,h){
+ const tint=shieldColor(u),still=lessMotion.matches;
+ let state=domeStates.get(u);
+ if(!tint){
+  if(!state)return;
+  state.end??=elapsed;
+  if(still||elapsed-state.end>=.16){domeStates.delete(u);return}
+ }else{
+  if(!state||state.end!=null){
+   state={start:elapsed,total:0};
+   domeStates.set(u,state);
+  }
+  const total=shieldTotal(u);
+  if(total<state.total)state.flash=elapsed;
+  state.total=total;
+  state.tint=tint;
+ }
+ const opening=still?1:Math.min(1,(elapsed-state.start)/.18);
+ const closing=state.end==null?0:(elapsed-state.end)/.16;
+ const pulse=still?0:Math.max(0,1-(elapsed-(state.flash??-1))/.16);
+ const r=h*.585*(1-.16*(1-opening)**2+.1*closing+.035*pulse);
+ return {r,y:-h*.49,t:still?0:elapsed+u.id*.19,tint:state.tint,alpha:(.48+.52*opening)*(1-closing)};
+}
+
+/* Two independent passes keep the illuminated rear lip behind the unit.
+   Cache the static glass by tint. Only the tiny glints move per frame. */
+const domeLayers73=new Map();
+function makeDome73(tint){
+ const rgb=tint.map(n=>Math.max(0,Math.min(255,Math.round(n))));
+ const key=rgb.join(',');
+ if(domeLayers73.has(key))return domeLayers73.get(key);
+ const color=(a,white=0)=>'rgba('+rgb.map(n=>Math.round(n+(255-n)*white)).join(',')+','+a+')';
+ const layers=[false,true].map(front=>{
+  const c=document.createElement('canvas');c.width=c.height=232;
+  const p=c.getContext('2d');
+  p.translate(116,116);p.lineCap='round';
+  function glow(x,y,rx,ry,a){
+   p.save();p.translate(x,y);p.scale(rx,ry);
+   const grad=p.createRadialGradient(0,0,0,0,0,1);
+   grad.addColorStop(0,color(a,.72));grad.addColorStop(.25,color(a*.69,.22));
+   grad.addColorStop(.62,color(a*.24));grad.addColorStop(1,color(0));
+   p.fillStyle=grad;p.fillRect(-1,-1,2,2);p.restore();
+  }
+  function glass(stops){
+   const grad=p.createRadialGradient(0,0,0,0,0,113);
+   for(const [r,a,w] of stops)grad.addColorStop(r/113,color(a,w));
+   p.fillStyle=grad;p.fillRect(-113,-113,226,226);
+  }
+  // Taper both ends of each reflection, avoiding concentric outline rings.
+  function arc(radius,angle,length,width,a,white){
+   p.save();p.rotate(angle);
+   const spread=radius*Math.sin(length/2);
+   const shade=p.createLinearGradient(0,-spread,0,spread);
+   shade.addColorStop(0,color(0,white));shade.addColorStop(.5,color(a,white));shade.addColorStop(1,color(0,white));
+   p.beginPath();p.arc(0,0,radius,-length/2,length/2);
+   p.strokeStyle=shade;p.lineWidth=width;p.stroke();p.restore();
+  }
+  if(!front){
+   glow(0,91,86,22,.48);
+   glass([[0,.026],[55,.039],[77,.081],[91,.19],[97,.41,.1],[99,.74,.34],[101,.34],[105,.12],[113,0]]);
+   arc(99,3.86,2.55,2.2,.89,.82);
+   arc(99,.47,2.78,2.3,.78,.66);
+   arc(98,1.59,1.89,3.5,.88,.5);
+   glow(-52,-74,44,30,.21);
+   glow(51,71,44,32,.23);
+  }else{
+   glass([[0,0],[60,0],[78,.017],[89,.058],[96,.14,.18],[98,.3,.23],[100,.07,.85],[102,0]]);
+   arc(97,4.6,2.45,1.6,.76,.95);
+   arc(91,3.62,1.78,2.5,.55,.56);
+   arc(86,4.12,.69,6.5,.64,.93);
+   arc(80,4.18,.42,1.8,.8,.88);
+   arc(87,4.55,.19,3.4,.55,.84);
+   arc(94,.63,1.83,2.1,.84,.94);
+   arc(88,.87,.81,4,.38,.81);
+   arc(95,2.35,.95,2,.53,.9);
+   arc(95,5.83,.68,1.9,.67,.89);
+   glow(0,95,53,13,.53);
+   arc(99,1.57,.85,1.9,.84,.93);
+  }
+  return c;
+ });
+ if(domeLayers73.size>=16)domeLayers73.delete(domeLayers73.keys().next().value);
+ domeLayers73.set(key,layers);
+ return layers;
+}
+function drawShieldDome(g,x,y,r,t,tint,front,opacity){
+ if(!(r>0&&opacity>0))return;
+ const c=makeDome73(tint)[front?1:0],sz=r*1.16;
+ g.save();g.globalAlpha*=Math.min(1,opacity);
+ g.imageSmoothingEnabled=true;
+ g.drawImage(c,x-sz,y-sz,sz*2,sz*2);
+ if(front){
+  const age=typeof lessMotion!=='undefined'&&lessMotion.matches?0:t;
+  const alpha=g.globalAlpha;
+  g.fillStyle='#f6feff';
+  for(let j=0;j<3;j++){
+   const phase=age*(1.72+.34*j)+j*4.3;
+   const shine=Math.pow(.5+.5*Math.cos(phase),3);
+   if(shine<.03)continue;
+   const angle=(j===0?3.96:j===1?.54:5.44)+.085*Math.sin(phase);
+   const px=x+r*.973*Math.cos(angle),py=y+r*.973*Math.sin(angle);
+   const s=(j? .081:.115)*r*(.55+.45*shine),w=s*.15;
+   g.globalAlpha=alpha*shine*.94;
+   g.beginPath();g.moveTo(px,py-s);g.lineTo(px+w,py-w);g.lineTo(px+s*.79,py);
+   g.lineTo(px+w,py+w);g.lineTo(px,py+s);g.lineTo(px-w,py+w);
+   g.lineTo(px-s*.79,py);g.lineTo(px-w,py-w);g.closePath();g.fill();
+  }
+ }
+ g.restore();
+}
+

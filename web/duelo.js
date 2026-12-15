@@ -32,7 +32,7 @@ function enterCampaign(state){
 }
 function readyOnline(){
  if(!board(me).length&&bench(me).length)return msg('Coloque um herói em campo.');
- phase='waiting';update();room.request={path:'ready',round,hp:me.hp,pieces:board(me).map((u,i)=>({id:u.id,pos:u.pos,star:u.star,gear:equipment(u),...(i===0&&room.canPlace&&me.sentinelPos!=null?{sentinelPos:me.sentinelPos}:{})}))};pollRoom()
+ phase='waiting';update();room.request={path:'ready',round,level,hp:me.hp,pieces:board(me).map((u,i)=>({id:u.id,pos:u.pos,star:u.star,gear:equipment(u),...(i===0&&room.canPlace&&me.sentinelPos!=null?{sentinelPos:me.sentinelPos}:{})}))};pollRoom()
 }
 function startOnlineFight(battle){
  room.battle=battle;room.seed=battle.seed;room.debt=0;

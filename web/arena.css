@@ -229,11 +229,6 @@ main #clock.urgent+#prepTrack{background:#ff8355}
 #traitDetail .memberIcon span,#traitDetail .memberSkill[hidden]{display:none}
 #traitDetail .memberSkill{position:static;margin-top:8px;padding:6px;font-size:11px}
 
-main #launch{position:absolute;right:1.4%;top:.55cqw;pointer-events:auto;display:inline-flex;align-items:center;gap:.52em;min-height:clamp(26px,2.55cqw,42px);padding:0 1.05em;border:1px solid #ffe7aa;border-radius:3px;background:linear-gradient(#ffe099,#d8a553);box-shadow:inset 0 0 0 2px #f7d589,0 2px 5px #050f1dcc;color:#192231;font:700 clamp(11px,1cqw,17px)/1 "Segoe UI",sans-serif;cursor:pointer}
-main #launch::before{content:"";border-left:.6em solid currentColor;border-block:.4em solid transparent}
-main #launch:hover,main #launch:focus-visible{filter:brightness(1.13)}
-main #launch:active{transform:translateY(1px)}
-main #launch[hidden]{display:none}
 
 main .shop #cards .card:not(:disabled){touch-action:none;user-select:none;cursor:grab}
 main .shop #cards .card.lifting{opacity:.48;transform:none}
@@ -266,7 +261,7 @@ main .shop #cards[data-sale].saleAside::after{right:65%}
 
 /* Full-color stage art and beveled comic controls */
 #lobby .playChoices{gap:13px;filter:drop-shadow(0 4px 0 #080d19b8)}
-#lobby .playChoices :is(#deploy,#duel),main :is(#launch,#newMatch){
+#lobby .playChoices :is(#deploy,#duel),main #newMatch{
  --cut:9px;--rim:#ffdf85;--panel:linear-gradient(112deg,#ffe198 0%,#ffbd49 75%,#fba932);
  --shape:polygon(var(--cut) 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%,0 var(--cut));
  isolation:isolate;clip-path:var(--shape);background:linear-gradient(150deg,#fff6ca,var(--rim) 50%,#ad6326);border:0;border-radius:0;
@@ -275,23 +270,22 @@ main .shop #cards[data-sale].saleAside::after{right:65%}
 }
 #lobby .playChoices :is(#deploy,#duel){position:relative;min-width:clamp(152px,13.4vw,218px);min-height:clamp(48px,4vw,64px);gap:12px;font-size:clamp(13px,1.02vw,17px);padding:12px 21px}
 #lobby .playChoices #duel{--rim:#8cb3c8;--panel:linear-gradient(116deg,#203d55,#102436 70%);background:linear-gradient(140deg,#caeafa,#598ca6 80%);color:#e9f8ff}
-#lobby .playChoices :is(#deploy,#duel)::before,main :is(#launch,#newMatch)::after{
+#lobby .playChoices :is(#deploy,#duel)::before,main #newMatch::after{
  content:"";position:absolute;z-index:-1;pointer-events:none;inset:2px;clip-path:var(--shape);
  background:linear-gradient(115deg,transparent 69%,#ffffff12 69% 80%,transparent 80% 83%,#ffffff0d 83%),var(--panel);
  box-shadow:inset 0 1px #ffffff66,inset 0 -3px #35170236
 }
 #lobby .playChoices :is(#deploy,#duel) .uiIcon{width:20px;height:20px;padding-right:11px;border-right:1px solid #23171647;box-sizing:content-box}
 #lobby .playChoices #duel .uiIcon{color:#9de4ff;border-color:#9de4ff55}
-main :is(#launch,#newMatch){--cut:6px;top:.55cqw;right:1.2%;min-height:clamp(25px,2.7cqw,46px);padding:.45em 1.18em;font-size:clamp(10px,.87cqw,16px)}
-main #launch::before{position:static;display:block;width:0;height:0;transform:none}
-#lobby .playChoices :is(#deploy,#duel):is(:hover,:focus-visible),main :is(#launch,#newMatch):is(:hover,:focus-visible){transform:translateY(-2px);filter:brightness(1.14) saturate(1.12)}
-#lobby .playChoices :is(#deploy,#duel):active,main :is(#launch,#newMatch):active{transform:translateY(1px);filter:brightness(.94)}
+main #newMatch{--cut:6px;top:.55cqw;right:1.2%;min-height:clamp(25px,2.7cqw,46px);padding:.45em 1.18em;font-size:clamp(10px,.87cqw,16px)}
+#lobby .playChoices :is(#deploy,#duel):is(:hover,:focus-visible),main #newMatch:is(:hover,:focus-visible){transform:translateY(-2px);filter:brightness(1.14) saturate(1.12)}
+#lobby .playChoices :is(#deploy,#duel):active,main #newMatch:active{transform:translateY(1px);filter:brightness(.94)}
 @media(max-width:920px),(max-height:540px){
  #lobby .playChoices{gap:7px}
  #lobby .playChoices :is(#deploy,#duel){min-width:0;min-height:39px;font-size:12px;padding:8px 13px;gap:7px}
  #lobby .playChoices :is(#deploy,#duel) .uiIcon{width:16px;height:16px;padding-right:7px}
 }
-@media(max-width:570px){main :is(#launch,#newMatch){font-size:9px;padding:.4em .7em;min-height:21px}}
+@media(max-width:570px){main #newMatch{font-size:9px;padding:.4em .7em;min-height:21px}}
 @media(prefers-reduced-motion:reduce){#lobby .playChoices button,main #launch{transition:none!important}}
 
 /* Unified inspection panel, both floating and pinned. */
@@ -578,7 +572,6 @@ main #cards .card[data-price] small{bottom:27%}
  main .hud .gameTools button{width:28px;height:25px;font-size:14px}
  main .stage b,main .stage #phase,main #clock{font-size:11px}
  main .hud .stage{padding:5px 8px}
- main #launch{font-size:11px;min-height:28px}
  main .battleSurface{top:7%;bottom:25%}
  main .synergyRail{width:15%;max-height:48%}
  main .agentRail,main .agentRail[open]{width:13%}
@@ -602,7 +595,6 @@ main #cards .card[data-price] small{bottom:27%}
 @media(orientation:portrait) and (max-width:900px){
  main:before{inset:3% -26% 30%}
  main .hud .stage{left:44%;gap:4px}
- main .hud #launch{padding:0 6px;font-size:10px}
  main .battleSurface{inset:16% -22% 36%}
  main .synergyRail{top:5%;width:98%;height:9%;max-height:none;flex-direction:row;align-items:center}
  main #traits{display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,24px);grid-auto-columns:105px;overflow:auto}
@@ -632,7 +624,6 @@ main #farBench{display:none}
 main #cards .card[data-price] strong{font-family:Arial,sans-serif}
 @media(max-height:550px),(max-width:900px){
  main .synergyRail{top:12%;max-height:45%}
- main .hud #launch{top:0}
  main #pilot49 :is(#agentHealth,#gold){font-size:16px}
  main #pilot49 .money49 svg{width:16px;height:16px}
  main .battleSurface{top:8.5%;bottom:25%}
@@ -643,7 +634,6 @@ main #cards .card[data-price] strong{font-family:Arial,sans-serif}
  main .synergyRail #units{position:static;align-self:center;max-width:15%;white-space:normal;text-align:center}
  main .hud .stage{left:45%;gap:3px;max-width:34%;padding-inline:4px}
  main .hud .stage #phase{font-size:10px}
- main .hud #launch{font-size:9px;max-width:32%;right:1%}
  main .shop .actions{flex-direction:row}
  main #pilot49 #gold,main #pilot49 #agentHealth{font-size:17px}
  main .shop #cards .card[data-price] strong{font-size:clamp(8px,2.2vw,11px)}
@@ -680,3 +670,75 @@ img[src*="card-"],.equipped img,#passive63 img{image-rendering:auto!important}
 main #cards .card[data-price] small{gap:.06cqw;text-shadow:0 1px 2px #000,0 0 3px #000,1px 1px 1px #000}
 main #cards .card[data-price]:has(.traitName:nth-child(3)) small{font-size:.61cqw;gap:0}
 @media(min-width:1000px){main #cards .card[data-price]:has(.traitName:nth-child(3)) small :is(.insignia,.crest){max-height:.88cqw;max-width:.88cqw}}
+
+/* Termos de combate em texto corrido, inclusive nas prévias compactas. */
+:is(#tip,#heroSheet,#traitDetail,#inside) em.combatTerm {
+ display:inline;
+ font:inherit;
+ font-weight:750;
+ color:#ffab56;
+ text-shadow:0 1px 2px #020812;
+}
+:is(#tip,#heroSheet,#traitDetail,#inside) em.combatTerm.magic {color:#54e7ff}
+
+main #xpReadout{width:clamp(127px,17cqw,30%);gap:clamp(3px,.4cqw,8px)}
+main #xpCount{font-variant-numeric:tabular-nums;color:#a6e7ff;font-weight:700;line-height:1.15}
+main #xpBar{min-width:22px}
+@media(max-width:440px){
+ main #xpReadout{width:113px;font-size:10px}
+ main .shop #shopOdds small{display:none}
+}
+@media(max-width:350px){
+ main #xpReadout{width:99px;font-size:9px}
+ main .shop #shopOdds{gap:2px;font-size:8px}
+}
+
+/* Ação principal ao lado da loja. */
+main > #launch{
+ --notch:clamp(6px,.8cqw,14px);
+ --edge:polygon(var(--notch) 0,100% 0,100% calc(100% - var(--notch)),calc(100% - var(--notch)) 100%,0 100%,0 var(--notch));
+ position:absolute;z-index:5;inset:auto 1% 8.6% auto;isolation:isolate;width:16%;height:8%;
+ display:flex;align-items:center;justify-content:center;gap:.4em;
+ min-height:0;min-width:0;padding:0 0 .12em;cursor:pointer;touch-action:manipulation;
+ clip-path:var(--edge);border:none;border-radius:0;overflow:hidden;
+ background:linear-gradient(145deg,#fff5bf 2%,#ffce61 28%,#ae5121 68%,#ffcf61 90%);
+ color:#fffae5;font:italic 400 clamp(15px,2cqw,38px)/1 Impact,'Arial Black',sans-serif;
+ text-transform:uppercase;letter-spacing:.055em;text-shadow:.055em .07em #6d0a12;
+ transition:filter .16s,transform .16s;
+}
+main > #launch[hidden]{display:none}
+main > #launch::before{
+ content:'';position:absolute;inset:2px;z-index:-2;clip-path:var(--edge);
+ background:linear-gradient(114deg,#ff693855 12%,transparent 12% 76%,#ffb24930 76% 82%,transparent 82%),
+ radial-gradient(#4c0b1936 .75px,transparent 1px) 0 0/4px 4px,
+ linear-gradient(172deg,#ff6338 0%,#db261d 49%,#bc1219 50%,#871024 100%);
+ box-shadow:inset 0 2px #ffba745e,inset 0 -4px #5d0b1aaa;
+}
+main > #launch::after{
+ content:'';position:absolute;z-index:-1;inset:-10% 0;width:30%;transform:translateX(-145%) skewX(-22deg);
+ background:linear-gradient(90deg,transparent,#fff8e588,transparent);transition:transform .42s ease-out;
+}
+main > #launch svg{fill:#ffdc76;width:1em;height:.85em;filter:drop-shadow(1px 2px #7b1118);transition:transform .17s}
+main > #launch:is(:hover,:focus-visible){filter:brightness(1.17);transform:translateY(-2px)}
+main > #launch:is(:hover,:focus-visible)::after{transform:translateX(385%) skewX(-22deg)}
+main > #launch:is(:hover,:focus-visible) svg{transform:translateX(.12em)}
+main > #launch:active{transform:translateY(1px);filter:brightness(.93)}
+main > #launch:focus-visible{background:#fff}
+main > #status{margin:0;right:1%;text-align:center;pointer-events:none}
+main > #launch:not([hidden]) + #status{max-height:6.9%;overflow:auto}
+@media(max-height:550px),(max-width:900px){
+ main .foot{top:63.9%;right:18%}
+ main > #launch{right:1%;width:16%;bottom:24%;height:9%;font-size:clamp(12px,2.25cqw,20px)}
+ main > #status{width:16%;font-size:10px}
+ main > #launch:not([hidden]) + #status{bottom:34%;max-height:11%}
+}
+@media(orientation:portrait) and (max-width:900px){
+ main > #launch{width:32%;right:32%;bottom:24.35%;height:5.7%;font-size:clamp(14px,4.6cqw,24px)}
+ main .foot{top:55.7%;right:2%}
+ main #items{width:33%}
+ main > #status,main > #launch:not([hidden]) + #status{bottom:auto;top:77%;width:96%;right:2%;max-height:4%;font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){
+ main > #launch,main > #launch::after,main > #launch svg{transition:none}
+ main > #launch::after{display:none}
+}

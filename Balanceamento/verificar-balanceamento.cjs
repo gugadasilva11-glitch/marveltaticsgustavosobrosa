@@ -32,7 +32,7 @@ function runAudit() {
   for(const h of playable){
    verify(new Set(h.teams).size>=2&&new Set(h.teams).size===h.teams.length,h.name+' precisa de pelo menos duas características distintas, sem duplicatas.');
    verify(h.teams.every(i=>traitDefs[i]?.members.includes(h)),h.name+' não consta de um dos grupos associados.');
-   verify(h.energyCost>0&&h.range>0&&h.skill&&descriptions[h.action],h.name+' tem dados de combate incompletos.');
+   verify(h.energyCost>0&&h.range>0&&h.skill&&skillDescription({id:h.i,star:1}),h.name+' tem dados de combate incompletos.');
   }
   verify(traitDefs.some(d=>d.members.length<=3),'Falta uma característica pequena.');
   verify(traitDefs.some(d=>d.thresholds.includes(9)),'Falta um patamar 9.');
@@ -83,6 +83,38 @@ function runAudit() {
   }
  }
  function launch(f){cast(f.u,f.a,[f.a,f.b,f.c]);}
+ suite('Descrição e cor do dano nas fichas',()=>{
+  for(const h of roster)for(const star of [1,2,3]){
+   const u={id:h.i,star},html=skillMarkup(u);
+   verify(!html.includes('undefined')&&html.replace(/<[^>]*>/g,'')===skillDescription(u),h.name+' sem descrição válida');
+   if([10,19,21,23,30,38,49,57,72,76,96,98].includes(h.i)){
+    verify(!html.includes('causando dano'),h.name+' tem efeito de suporte');
+    continue;
+   }
+   const magic=h.i===78||magicIds.has(h.i)&&h.i!==93;
+   const expected=magic?'magic">causando dano mágico':'physical">causando dano físico';
+   verify(html.includes(expected),h.name+' deve indicar '+expected);
+  }
+ });
+ suite('Progressão dos bots pela loja',()=>{
+  const saved=Math.random;
+  try{
+   Math.random=fightRandom;
+   for(let trial=0;trial<5;trial++){
+    me={pieces:[]};players=[me,...Array.from({length:6},()=>({pieces:[]}))];shop=[];
+    for(round=1;round<=22;round++){
+     level=Math.min(10,round,trial===1?4:10);
+     const cap=botLevel(round,level);
+     for(const bot of players.slice(1)){
+      recruitBot(bot);
+      verify(board(bot).length<=cap&&new Set(bot.pieces.map(u=>u.pos)).size===bot.pieces.length,'Formação irregular na rodada '+round);
+      verify(bot.pieces.every(u=>odds[cap-1][roster[u.id].cost-1]>0),'Custo bloqueado na rodada '+round);
+      if(round===4)verify(cap===3&&bot.pieces.every(u=>roster[u.id].cost<=2),'Custo acima de 2 no primeiro duelo');
+     }
+    }
+   }
+  }finally{Math.random=saved}
+ });
  suite('Ataques básicos físicos em todas as classes, Hydra e Sentinela',()=>{
   const rows=[...playable,...[33,95,96,97,98].map(i=>roster[i])];
   for(const h of rows){

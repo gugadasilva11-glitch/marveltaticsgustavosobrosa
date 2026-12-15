@@ -8,7 +8,7 @@ const expansionData=[
    22
   ],
   "skill": "Flecha de cabo",
-  "effect": "Acerta o inimigo mais distante por 150% de AD e o puxa uma casa na sua direção se o caminho estiver livre.",
+  "effect": "Acerta o inimigo mais distante, causando dano físico de 150% do AD. Se houver espaço, puxa o alvo uma casa.",
   "cost": 1
  },
  {
@@ -18,7 +18,7 @@ const expansionData=[
    23
   ],
   "skill": "Intangibilidade",
-  "effect": "Mergulha no chão por 1 segundo e reaparece atrás do inimigo com menos Vida ou na casa livre mais próxima. Seu próximo ataque básico causa 100% de dano físico adicional.",
+  "effect": "Mergulha no chão por 1 s e reaparece atrás do inimigo com menos Vida ou na casa livre mais próxima. O próximo ataque básico acerta com força dobrada, causando dano físico de 200% do AD.",
   "cost": 1
  },
  {
@@ -28,7 +28,7 @@ const expansionData=[
    26
   ],
   "skill": "O Destruidor",
-  "effect": "Ganha escudo e provoca os inimigos próximos.",
+  "effect": "Ganha um escudo por 4 s e provoca os inimigos por 3 s.",
   "cost": 1
  },
  {
@@ -38,7 +38,7 @@ const expansionData=[
    31
   ],
   "skill": "Toque empático",
-  "effect": "Cria um vínculo com o aliado de menor porcentagem de Vida. Recupera 70% de PH na hora e em mais dois pulsos, um por segundo.",
+  "effect": "Cura o aliado com menor porcentagem de Vida em 70% do PH imediatamente e mais duas vezes, com 1 s de intervalo.",
   "cost": 1
  },
  {
@@ -48,7 +48,7 @@ const expansionData=[
    19
   ],
   "skill": "Briga de bar",
-  "effect": "Quebra até 120% de AD do escudo do alvo e ganha um escudo desse valor. Em seguida, dá um golpe físico de 175% de AD.",
+  "effect": "Rouba até 120% do AD em escudo do alvo. Em seguida, golpeia o inimigo, causando dano físico de 175% do AD.",
   "cost": 1
  },
  {
@@ -58,7 +58,7 @@ const expansionData=[
    19
   ],
   "skill": "Pele impenetrável",
-  "effect": "Ganha um escudo de 300% de AD por 4 segundos. Se um inimigo quebrar esse escudo, o próximo ataque básico que acertar causa +100% de AD como dano físico.",
+  "effect": "Ganha um escudo de 300% do AD por 4 s. Se o inimigo o destruir, Luke revida no próximo ataque básico que acertar, causando dano físico adicional de 100% do AD.",
   "cost": 1
  },
  {
@@ -68,7 +68,7 @@ const expansionData=[
    22
   ],
   "skill": "Bastões cruzados",
-  "effect": "Golpeia com os bastões duas vezes, causando 95% do ataque físico por golpe. Se atingir dois inimigos adjacentes, ganha 25% de velocidade de ataque por 4 s.",
+  "effect": "Golpeia duas vezes com os bastões, causando dano físico de 95% do AD por golpe. Se atingir dois inimigos, ganha 25% de velocidade de ataque por 4 s.",
   "cost": 1
  },
  {
@@ -78,7 +78,7 @@ const expansionData=[
    31
   ],
   "skill": "Impacto Dora Milaje",
-  "effect": "Golpeia o alvo em corpo a corpo, causa dano físico e o atordoa por 2 segundos.",
+  "effect": "Golpeia o inimigo de perto, causando dano físico e atordoando o alvo por 2 s.",
   "cost": 1,
   "i": 34,
   "slug": "Okoye",
@@ -93,7 +93,7 @@ const expansionData=[
    30
   ],
   "skill": "Abram espaço!",
-  "effect": "Dá uma barrigada, empurra o alvo uma casa e ocupa a casa que ele deixou.",
+  "effect": "Dá uma barrigada, causando dano físico e empurrando o alvo uma casa. Volstagg ocupa a casa que ele deixou.",
   "cost": 1,
   "i": 35,
   "slug": "Volstagg",
@@ -108,7 +108,7 @@ const expansionData=[
    17
   ],
   "skill": "Passo de bailarina",
-  "effect": "Salta para o flanco do alvo, causa dano físico e evita o próximo ataque básico dirigido a ela.",
+  "effect": "Salta para o flanco do alvo, causando dano físico. Esquiva do próximo ataque básico.",
   "cost": 1,
   "i": 36,
   "slug": "GhostSpider",
@@ -123,7 +123,7 @@ const expansionData=[
    9
   ],
   "skill": "Decolagem",
-  "effect": "Avança em linha reta até o primeiro inimigo, ganha escudo durante o percurso e causa dano no impacto.",
+  "effect": "Ganha um escudo e investe contra o alvo, causando dano físico no impacto.",
   "cost": 1,
   "i": 37,
   "slug": "Cannonball",
@@ -138,7 +138,7 @@ const expansionData=[
    31
   ],
   "skill": "Ponto de fratura",
-  "effect": "Identifica uma fraqueza do alvo. O próximo ataque básico aliado contra ele ignora parte da Armadura.",
+  "effect": "Expõe uma fraqueza do alvo. O próximo ataque básico aliado contra ele ignora 55% da armadura.",
   "cost": 1,
   "i": 38,
   "slug": "Karnak",
@@ -153,7 +153,7 @@ const expansionData=[
    4
   ],
   "skill": "Braço biônico",
-  "effect": "Dispara um pulso que causa dano físico. Se o inimigo estiver adjacente, troca o disparo por um soco que o atordoa.",
+  "effect": "Ataca com o braço biônico, causando dano físico. Se estiver ao lado do alvo, dá um soco que o atordoa por 1 s.",
   "cost": 1,
   "i": 39,
   "slug": "MistyKnight",
@@ -168,7 +168,7 @@ const expansionData=[
    17
   ],
   "skill": "Escudo de Eli",
-  "effect": "Protege a si e ao aliado atrás dele. Se seu próprio escudo for quebrado, contra-ataca o agressor.",
+  "effect": "Protege a si e ao aliado atrás dele. Se perder o próprio escudo, contra-ataca o agressor, causando dano físico de 100% do AD.",
   "cost": 1,
   "i": 40,
   "slug": "Patriot",
@@ -183,7 +183,7 @@ const expansionData=[
    17
   ],
   "skill": "Foguete Nova",
-  "effect": "Dispara energia contra um inimigo. O projétil explode atrás do alvo e atinge quem estiver naquela casa.",
+  "effect": "Lança um projétil, causando dano mágico ao alvo e 70% desse dano ao inimigo na casa logo atrás.",
   "cost": 1,
   "i": 41,
   "slug": "NovaSamAlexander",
@@ -198,7 +198,7 @@ const expansionData=[
    5
   ],
   "skill": "Mordida da Viúva",
-  "effect": "Dispara uma descarga de 160% de PH. Ao atingir, transfere até 14 de Energia do alvo para a Viúva.",
+  "effect": "Dispara uma descarga, causando dano mágico de 160% do PH e roubando até 14 de Energia do alvo.",
   "cost": 2
  },
  {
@@ -208,7 +208,7 @@ const expansionData=[
    24
   ],
   "skill": "Rajada óptica",
-  "effect": "Dispara uma rajada óptica triangular que se alarga e causa dano mágico a todos os inimigos no cone.",
+  "effect": "Dispara uma rajada óptica que se abre em cone, causando dano mágico a todos os inimigos atingidos.",
   "cost": 2
  },
  {
@@ -218,7 +218,7 @@ const expansionData=[
    28
   ],
   "skill": "Salto acrobático",
-  "effect": "Salta para o outro lado do alvo e o golpeia por 170% de AD. Ao pousar, ganha escudo de 50% de AD por inimigo adjacente, até três.",
+  "effect": "Salta para o outro lado do alvo, causando dano físico de 170% do AD. Ganha um escudo de 50% do AD por inimigo adjacente, até três.",
   "cost": 2
  },
  {
@@ -228,7 +228,7 @@ const expansionData=[
    28
   ],
   "skill": "Plano improvisado",
-  "effect": "Marca um inimigo para concentrar os ataques aliados.",
+  "effect": "Dispara e marca o alvo por 3 s, causando dano físico e atraindo os ataques aliados.",
   "cost": 2
  },
  {
@@ -238,7 +238,7 @@ const expansionData=[
    32
   ],
   "skill": "Canhão de sucata",
-  "effect": "Por 5 s, aliados nas casas adjacentes causam 15% mais dano com ataques básicos. O bônus não acumula.",
+  "effect": "Dispara o canhão, causando dano mágico ao alvo e aos inimigos adjacentes. Os tiros básicos causam dano físico e podem ser críticos.",
   "cost": 2
  },
  {
@@ -248,7 +248,7 @@ const expansionData=[
    32
   ],
   "skill": "Muralha de espinhos",
-  "effect": "Cada aliado adjacente ganha um escudo individual. Ao acabar, ele explode a 1 casa do aliado. O dano pertence ao Groot.",
+  "effect": "Protege cada aliado adjacente com um escudo por até 4 s. Ao acabar, o escudo explode, causando dano mágico de 80% do PH de Groot aos inimigos a até 1 casa do aliado.",
   "cost": 2
  },
  {
@@ -258,7 +258,7 @@ const expansionData=[
    19
   ],
   "skill": "Sentido de radar",
-  "effect": "Avança até o inimigo mais ferido e golpeia.",
+  "effect": "Avança até o inimigo com menos Vida e desfere um golpe, causando dano físico.",
   "cost": 2
  },
  {
@@ -269,7 +269,7 @@ const expansionData=[
    31
   ],
   "skill": "Punho de K’un-Lun",
-  "effect": "Desfere um soco poderoso que atravessa parte da defesa.",
+  "effect": "Concentra a força no punho e golpeia o alvo, causando dano físico.",
   "cost": 2
  },
  {
@@ -279,7 +279,7 @@ const expansionData=[
    5
   ],
   "skill": "Lâminas circulares",
-  "effect": "Lança um anel cortante que volta para sua mão. Um inimigo na trajetória pode ser atingido na ida e na volta.",
+  "effect": "Lança um anel que volta à sua mão, causando dano físico aos inimigos no trajeto tanto na ida quanto na volta.",
   "cost": 2,
   "i": 42,
   "slug": "Nakia",
@@ -294,7 +294,7 @@ const expansionData=[
    30
   ],
   "skill": "Guarda de Asgard",
-  "effect": "Apara o próximo ataque frontal e responde com um corte físico que também atinge uma casa lateral.",
+  "effect": "Ganha um escudo e apara o próximo ataque básico. Revida com a espada, causando dano físico de 200% do AD ao agressor e 100% do AD a um inimigo adjacente.",
   "cost": 2,
   "i": 43,
   "slug": "LadySif",
@@ -309,7 +309,7 @@ const expansionData=[
    17
   ],
   "skill": "Veneno bioelétrico",
-  "effect": "Camufla-se, flanqueia o alvo e esquiva do próximo ataque básico. O próximo ataque que causar dano libera 150% de PH como dano mágico no alvo e 75% de PH em até dois inimigos adjacentes.",
+  "effect": "Camufla-se, flanqueia o alvo e evita o próximo ataque básico. Seu próximo acerto libera uma descarga, causando dano mágico de 150% do PH ao alvo e 75% do PH a até dois inimigos adjacentes.",
   "cost": 2,
   "i": 44,
   "slug": "MilesMorales",
@@ -324,7 +324,7 @@ const expansionData=[
    34
   ],
   "skill": "Bateria solar",
-  "effect": "Absorve energia e fortalece seus três próximos socos. O terceiro libera calor nas casas ao lado do alvo.",
+  "effect": "Carrega os três próximos socos com energia solar, causando dano mágico adicional de 50% do PH em cada um. O terceiro libera 100% do PH como dano mágico nos inimigos ao redor.",
   "cost": 2,
   "i": 45,
   "slug": "Sunspot",
@@ -339,7 +339,7 @@ const expansionData=[
    29
   ],
   "skill": "Ciclo elemental",
-  "effect": "Alterna entre uma bola de fogo que explode e uma rajada de gelo que desacelera. O ícone indica qual será a próxima.",
+  "effect": "Alterna entre fogo e gelo, causando dano mágico. O fogo explode em área e o gelo reduz a velocidade de ataque do alvo em 30% por 3 s.",
   "cost": 2,
   "i": 46,
   "slug": "Crystal",
@@ -354,7 +354,7 @@ const expansionData=[
    31
   ],
   "skill": "Corte da Filha do Dragão",
-  "effect": "Corta o alvo e o inimigo logo atrás. Se atingir os dois, recupera parte da Energia gasta.",
+  "effect": "Corta o alvo e o inimigo atrás dele, causando dano físico. Se acertar o segundo, recupera 22 de Energia.",
   "cost": 2,
   "i": 47,
   "slug": "ColleenWing",
@@ -369,7 +369,7 @@ const expansionData=[
    22
   ],
   "skill": "Flecha de boxe",
-  "effect": "Empurra o alvo uma casa. Se ele colidir com outro inimigo, os dois sofrem dano físico e ficam brevemente atordoados.",
+  "effect": "Dispara uma flecha, causando dano físico e empurrando o alvo. Se ele colidir com outro inimigo, o segundo recebe metade do dano e os dois ficam atordoados por 1 s.",
   "cost": 2,
   "i": 48,
   "slug": "KateBishop",
@@ -384,7 +384,7 @@ const expansionData=[
    13
   ],
   "skill": "Selo de Kamar-Taj",
-  "effect": "Coloca um selo sob um aliado. A próxima habilidade inimiga que o acertar tem seu dano reduzido e concede Energia a Wong.",
+  "effect": "Sela o aliado mais ferido. A próxima habilidade que o atingir causa 60% menos dano e concede 18 de Energia a Wong.",
   "cost": 2,
   "i": 49,
   "slug": "Wong",
@@ -399,7 +399,7 @@ const expansionData=[
    17
   ],
   "skill": "Mergulho rasante",
-  "effect": "Voa até o alvo e o golpeia. Se ele já tiver sido deslocado recentemente, o golpe causa dano adicional.",
+  "effect": "Voa até o alvo e o golpeia, causando dano físico. O golpe é 50% mais forte se o alvo foi deslocado nos últimos 4 s.",
   "cost": 2,
   "i": 50,
   "slug": "Namorita",
@@ -414,7 +414,7 @@ const expansionData=[
    28
   ],
   "skill": "Munição de caçadora",
-  "effect": "Dispara no inimigo com maior Vida máxima ao alcance e causa dano físico adicional proporcional à Vida máxima dele.",
+  "effect": "Dispara no inimigo com maior Vida máxima ao alcance, causando dano físico que aumenta com a Vida máxima dele.",
   "cost": 2,
   "i": 51,
   "slug": "ElsaBloodstone",
@@ -429,7 +429,7 @@ const expansionData=[
    5
   ],
   "skill": "Escudo ricochete",
-  "effect": "O escudo ricocheteia entre até três inimigos.",
+  "effect": "O escudo ricocheteia entre até três inimigos, causando dano físico a cada um.",
   "cost": 3
  },
  {
@@ -440,7 +440,7 @@ const expansionData=[
    21
   ],
   "skill": "Descarga de vibranium",
-  "effect": "Por 5 s, aliados nas casas adjacentes causam 15% mais dano com ataques básicos. O bônus não acumula.",
+  "effect": "Libera a energia do traje, causando dano físico ao alvo e aos inimigos adjacentes.",
   "cost": 3
  },
  {
@@ -451,7 +451,7 @@ const expansionData=[
    27
   ],
   "skill": "Fúria berserker",
-  "effect": "Desfere golpes rápidos e recupera Vida.",
+  "effect": "Ataca três vezes, causando dano físico e recuperando Vida igual à metade do dano causado.",
   "cost": 3
  },
  {
@@ -461,7 +461,7 @@ const expansionData=[
    24
   ],
   "skill": "Muralha de aço",
-  "effect": "Ganha escudo e provoca os inimigos próximos.",
+  "effect": "Ganha um escudo por 4 s e provoca os inimigos por 3 s.",
   "cost": 3
  },
  {
@@ -471,7 +471,7 @@ const expansionData=[
    23
   ],
   "skill": "Bamf!",
-  "effect": "Ataca o inimigo com menos Vida atual. Com Energia cheia, golpeia esse alvo, teletransporta-se até o segundo inimigo com menos Vida e o golpeia também.",
+  "effect": "Golpeia o inimigo com menos Vida e se teletransporta até o segundo com menos Vida, causando dano mágico a cada alvo.",
   "cost": 3
  },
  {
@@ -481,7 +481,7 @@ const expansionData=[
    31
   ],
   "skill": "Golpe preciso",
-  "effect": "Avança até o inimigo mais ferido e golpeia.",
+  "effect": "Avança até o inimigo com menos Vida e o golpeia, causando dano físico.",
   "cost": 3
  },
  {
@@ -491,7 +491,7 @@ const expansionData=[
    35
   ],
   "skill": "Braço elástico",
-  "effect": "Puxa o inimigo mais distante para perto.",
+  "effect": "Puxa o inimigo mais distante para perto e o atinge, causando dano físico.",
   "cost": 3
  },
  {
@@ -501,7 +501,7 @@ const expansionData=[
    34
   ],
   "skill": "Chama nova",
-  "effect": "Por 5 s, aliados nas casas adjacentes causam 15% mais dano com ataques básicos. O bônus não acumula.",
+  "effect": "Detona uma bola de fogo, causando dano mágico ao alvo e aos inimigos adjacentes.",
   "cost": 3
  },
  {
@@ -511,7 +511,7 @@ const expansionData=[
    23
   ],
   "skill": "Toque de absorção",
-  "effect": "Drena o alvo com dano mágico e recupera metade do dano causado.",
+  "effect": "Drena o alvo, causando dano mágico e recuperando Vida igual à metade do dano causado.",
   "cost": 3
  },
  {
@@ -521,7 +521,7 @@ const expansionData=[
    28
   ],
   "skill": "Contingência de vibranium",
-  "effect": "Se houver um aliado abaixo de metade da Vida, envia um drone para protegê-lo. Caso contrário, dispara as manoplas contra o inimigo atual.",
+  "effect": "Se um aliado tiver menos de 50% da Vida, protege o mais ferido com um escudo. Caso contrário, dispara as manoplas, causando dano mágico ao alvo.",
   "cost": 3,
   "i": 52,
   "slug": "Shuri",
@@ -536,7 +536,7 @@ const expansionData=[
    4
   ],
   "skill": "Investida de Aragorn",
-  "effect": "Atravessa até três casas em linha reta com sua montaria e causa dano físico aos inimigos no trajeto.",
+  "effect": "Cavalga por até três casas em linha reta, causando dano físico aos inimigos no caminho.",
   "cost": 3,
   "i": 53,
   "slug": "Valkyrie",
@@ -551,7 +551,7 @@ const expansionData=[
    24
   ],
   "skill": "Discos do Limbo",
-  "effect": "Abre um portal, aparece atrás de um inimigo e o atinge com a Espada da Alma, causando dano mágico adicional contra escudos.",
+  "effect": "Abre um portal e golpeia com a Espada da Alma, causando dano mágico. Contra alvos com escudo, o golpe é 60% mais forte.",
   "cost": 3,
   "i": 54,
   "slug": "Magik",
@@ -566,7 +566,7 @@ const expansionData=[
    31
   ],
   "skill": "Caçada do Daywalker",
-  "effect": "Corta o alvo duas vezes. Se ele estiver amaldiçoado, Blade recupera Vida a cada corte.",
+  "effect": "Corta o alvo duas vezes, causando dano físico. Se ele estiver sob maldição, confusão ou queimadura, Blade recupera metade do dano causado.",
   "cost": 3,
   "i": 55,
   "slug": "Blade",
@@ -581,7 +581,7 @@ const expansionData=[
    11
   ],
   "skill": "Embigenar!",
-  "effect": "Aumenta os braços, ganha Vida máxima temporária e golpeia as três casas à sua frente.",
+  "effect": "Aumenta a Vida máxima por 4 s e estica os braços, causando dano físico a até três inimigos perto do alvo.",
   "cost": 3,
   "i": 56,
   "slug": "MsMarvel",
@@ -596,7 +596,7 @@ const expansionData=[
    29
   ],
   "skill": "Corrente de retorno",
-  "effect": "Cria uma corrente entre si e o aliado mais ferido. Durante alguns segundos, Namora recebe parte do dano que atingiria esse aliado.",
+  "effect": "Liga-se a um aliado por 3 s e recebe 35% do dano que ele sofreria.",
   "cost": 3,
   "i": 57,
   "slug": "Namora",
@@ -611,7 +611,7 @@ const expansionData=[
    30
   ],
   "skill": "Transmutação",
-  "effect": "Cristaliza a Armadura de um inimigo. O próximo ataque aliado estilhaça o cristal, causa dano mágico e reduz a Armadura do alvo.",
+  "effect": "Cristaliza a armadura do inimigo. O próximo ataque básico estilhaça o cristal, causando dano mágico de 65% do PH e reduzindo a armadura em 20%.",
   "cost": 3,
   "i": 58,
   "slug": "Sersi",
@@ -626,7 +626,7 @@ const expansionData=[
    35
   ],
   "skill": "Unibeam",
-  "effect": "Dispara um feixe que atravessa os inimigos na linha de tiro.",
+  "effect": "Dispara um feixe de luz pelo peito, causando dano mágico de 210% do PH a um inimigo.",
   "cost": 4
  },
  {
@@ -636,7 +636,7 @@ const expansionData=[
    3
   ],
   "skill": "Furacão",
-  "effect": "Uma tempestade atinge os inimigos ao redor do alvo.",
+  "effect": "Forma um furacão sobre o alvo, causando dano mágico a ele e aos inimigos nas casas vizinhas.",
   "cost": 4
  },
  {
@@ -646,7 +646,7 @@ const expansionData=[
    24
   ],
   "skill": "Campo de Força",
-  "effect": "Campo de Força causa dano mágico a um inimigo. Na 3ª estrela, Jean se torna Fênix: lança fogo com +15% de dano e, enquanto viva, revive os três primeiros aliados diferentes que caírem, com 50% da Vida, por combate.",
+  "effect": "Atinge um inimigo com um campo de força, causando dano mágico. Com 3 estrelas, vira Fênix, passa a lançar fogo com 15% mais dano e, enquanto viva, revive os três primeiros aliados que caírem com 50% da Vida.",
   "cost": 5
  },
  {
@@ -656,7 +656,7 @@ const expansionData=[
    20
   ],
   "skill": "Campo invisível",
-  "effect": "Protege o aliado mais ferido com um escudo.",
+  "effect": "Protege o aliado com a menor porcentagem de Vida com um escudo por 4 s.",
   "cost": 4
  },
  {
@@ -666,7 +666,7 @@ const expansionData=[
    22
   ],
   "skill": "Tá na hora do pau!",
-  "effect": "Atinge o alvo e atordoa os inimigos adjacentes.",
+  "effect": "Golpeia o chão, causando dano físico ao alvo e aos inimigos adjacentes e atordoando os atingidos por 1,4 s.",
   "cost": 4
  },
  {
@@ -676,7 +676,7 @@ const expansionData=[
    3
   ],
   "skill": "Dupla teia",
-  "effect": "Liga dois inimigos e os puxa um contra o outro. Se colidirem, ambos recebem dano físico e ficam presos.",
+  "effect": "Puxa dois inimigos um contra o outro. Se colidirem, prende os dois por 2 s, causando dano físico. Se só restar um inimigo, atinge apenas ele.",
   "cost": 4,
   "i": 59,
   "slug": "SpiderMan",
@@ -691,7 +691,7 @@ const expansionData=[
    28
   ],
   "skill": "Bombardeio do futuro",
-  "effect": "Marca uma área e, após um breve atraso, um canhão orbital atinge as casas marcadas. Inimigos imobilizados têm mais dificuldade de escapar.",
+  "effect": "Marca uma área. Após 0,85 s, o canhão orbital dispara, causando dano físico na casa marcada e nas vizinhas.",
   "cost": 4,
   "i": 60,
   "slug": "Cable",
@@ -706,7 +706,7 @@ const expansionData=[
    28
   ],
   "skill": "Probabilidade impossível",
-  "effect": "Seus próximos três disparos ricocheteiam. Se um deles eliminar um inimigo, a bala continua até outro alvo.",
+  "effect": "Os três próximos disparos ricocheteiam, causando dano físico de 80% do AD a outro inimigo. Se o ricochete eliminar o alvo, segue até mais um inimigo.",
   "cost": 4,
   "i": 61,
   "slug": "Domino",
@@ -721,7 +721,7 @@ const expansionData=[
    27
   ],
   "skill": "Instinto predador",
-  "effect": "Escolhe um inimigo que esteja isolado de seus aliados, salta até ele e causa sangramento. Se não houver alvo isolado, escolhe o mais próximo.",
+  "effect": "Salta sobre um inimigo isolado ou sobre o alvo atual, causando dano físico no golpe e em mais três pulsos de sangramento.",
   "cost": 4,
   "i": 62,
   "slug": "X23",
@@ -736,7 +736,7 @@ const expansionData=[
    29
   ],
   "skill": "Coroa viva",
-  "effect": "Prende até dois inimigos com o cabelo, impedindo que mudem de casa, e causa dano físico ao longo da imobilização.",
+  "effect": "Prende até dois inimigos com o cabelo por 2 s, causando dano físico em três pulsos.",
   "cost": 4,
   "i": 63,
   "slug": "Medusa",
@@ -751,7 +751,7 @@ const expansionData=[
    11
   ],
   "skill": "Onda sísmica",
-  "effect": "Envia um tremor em cone. A primeira fileira atingida recebe mais dano e a última é empurrada uma casa.",
+  "effect": "Envia um tremor, causando dano físico. A primeira linha atingida recebe mais dano e os inimigos mais distantes são empurrados.",
   "cost": 4,
   "i": 64,
   "slug": "Quake",
@@ -766,7 +766,7 @@ const expansionData=[
    22
   ],
   "skill": "Fases de Khonshu",
-  "effect": "Alterna entre lançar crescentes em vários alvos e saltar sobre o inimigo mais ferido. O ícone da lua mostra a próxima fase.",
+  "effect": "Alterna entre lançar crescentes em até três inimigos e saltar sobre o inimigo com menos Vida, causando dano físico nas duas fases.",
   "cost": 4,
   "i": 65,
   "slug": "MoonKnight",
@@ -781,7 +781,7 @@ const expansionData=[
    13
   ],
   "skill": "Espírito de Daniel",
-  "effect": "Vincula seu irmão espiritual a um inimigo. Parte do próximo dano que esse inimigo causar retorna a ele como dano mágico.",
+  "effect": "Vincula um espírito ao alvo. Quando o inimigo volta a ferir alguém, o espírito revida, causando dano mágico igual à metade do dano causado por ele.",
   "cost": 4,
   "i": 66,
   "slug": "BrotherVoodoo",
@@ -796,7 +796,7 @@ const expansionData=[
    33
   ],
   "skill": "Circuito supersônico",
-  "effect": "Percorre a borda da formação inimiga e atinge uma vez cada oponente por quem passar.",
+  "effect": "Corre entre os adversários com uma casa livre ao lado, causando dano físico uma vez a cada um.",
   "cost": 4,
   "i": 67,
   "slug": "Speed",
@@ -811,7 +811,7 @@ const expansionData=[
    29
   ],
   "skill": "Escudo imperial",
-  "effect": "Intercepta golpes destinados ao aliado mais próximo. Ao terminar a proteção, usa a espada para devolver parte do dano absorvido.",
+  "effect": "Intercepta parte dos golpes no aliado mais próximo por 3 s. Depois, contra-ataca com a espada, causando dano físico que aumenta com o dano absorvido.",
   "cost": 4,
   "i": 68,
   "slug": "Hulkling",
@@ -826,7 +826,7 @@ const expansionData=[
    3
   ],
   "skill": "Objeção!",
-  "effect": "Agarra o inimigo adjacente e o arremessa contra a concentração inimiga mais próxima. O impacto causa dano físico em área.",
+  "effect": "Arremessa o alvo contra um grupo de inimigos, causando dano físico em área no impacto.",
   "cost": 4,
   "i": 69,
   "slug": "SheHulk",
@@ -841,7 +841,7 @@ const expansionData=[
    29
   ],
   "skill": "Arsenal cósmico",
-  "effect": "Alterna lança, escudo e espada. A lança perfura uma linha, o escudo protege Thena e a espada corta os inimigos adjacentes.",
+  "effect": "Alterna entre lança, escudo e espada. A lança perfura uma linha e a espada atinge os inimigos adjacentes, causando dano físico. O escudo protege Thena.",
   "cost": 4,
   "i": 70,
   "slug": "Thena",
@@ -856,7 +856,7 @@ const expansionData=[
    33
   ],
   "skill": "Volta ao mundo",
-  "effect": "Cruza a arena até o adversário mais distante e retorna à casa inicial. A ida causa dano físico e a volta desacelera os atingidos.",
+  "effect": "Cruza a arena até o inimigo mais distante, causando dano físico no caminho. Ao voltar, reduz a velocidade de ataque dos atingidos em 30% por 3 s.",
   "cost": 4,
   "i": 71,
   "slug": "Makkari",
@@ -871,7 +871,7 @@ const expansionData=[
    28
   ],
   "skill": "Comando da Centuriã",
-  "effect": "Designa um alvo prioritário e concede velocidade de ataque aos aliados que já estiverem mirando nele.",
+  "effect": "Marca um alvo prioritário por 4 s e aumenta a velocidade de ataque dos aliados que já miram nele.",
   "cost": 4,
   "i": 72,
   "slug": "IraniRael",
@@ -886,7 +886,7 @@ const expansionData=[
    25
   ],
   "skill": "Portal estelar",
-  "effect": "Abre uma estrela atrás do alvo e o soca através dela. O inimigo reaparece em uma casa livre próxima à linha de frente de América.",
+  "effect": "Abre um portal e soca o alvo, causando dano físico e trazendo o inimigo para perto de América.",
   "cost": 4,
   "i": 73,
   "slug": "AmericaChavez",
@@ -901,7 +901,7 @@ const expansionData=[
    31
   ],
   "skill": "Cinco golpes",
-  "effect": "Executa uma sequência física contra um alvo. Se os quatro primeiros golpes acertarem, o quinto atordoa e causa dano adicional.",
+  "effect": "Desfere cinco golpes, causando dano físico. Se os quatro primeiros acertarem, o quinto causa mais dano e atordoa por 1,3 s.",
   "cost": 4,
   "i": 74,
   "slug": "ShangChi",
@@ -916,7 +916,7 @@ const expansionData=[
    28
   ],
   "skill": "Salva inteligente",
-  "effect": "Distribui mísseis entre os inimigos vivos. Contra um único alvo, concentra nele todos os projéteis.",
+  "effect": "Distribui cinco mísseis entre os inimigos vivos, causando dano físico a cada impacto. Se só restar um alvo, concentra todos nele.",
   "cost": 4,
   "i": 75,
   "slug": "Ironheart",
@@ -931,7 +931,7 @@ const expansionData=[
    4
   ],
   "skill": "HULK ESMAGA!",
-  "effect": "Força Gama: cada ataque básico recebido concede +15% de dano para o próximo salto, até 10 cargas. Hulk consome as cargas e causa dano físico que ignora a Armadura a até 2 casas de si.",
+  "effect": "Salta e atinge os inimigos a até 2 casas, causando dano físico que ignora armadura. Cada ataque básico recebido aumenta o dano do próximo salto em 15%, até 10 cargas.",
   "cost": 5
  },
  {
@@ -942,7 +942,7 @@ const expansionData=[
    29
   ],
   "skill": "Trovão de Asgard",
-  "effect": "Uma tempestade atinge os inimigos ao redor do alvo.",
+  "effect": "Invoca raios sobre o alvo e as casas vizinhas, causando dano mágico em área.",
   "cost": 5
  },
  {
@@ -952,7 +952,7 @@ const expansionData=[
    14
   ],
   "skill": "Magia do caos",
-  "effect": "Por 5 s, aliados nas casas adjacentes causam 15% mais dano com ataques básicos. O bônus não acumula.",
+  "effect": "Detona uma esfera de energia, causando dano mágico ao alvo e aos inimigos adjacentes.",
   "cost": 5
  },
  {
@@ -962,7 +962,7 @@ const expansionData=[
    5
   ],
   "skill": "Fogo coordenado",
-  "effect": "Por 5 s, aliados nas casas adjacentes causam 15% mais dano com ataques básicos. O bônus não acumula.",
+  "effect": "Por 5 s, os ataques básicos dos aliados adjacentes causam 15% mais dano físico. O bônus não acumula.",
   "cost": 4
  },
  {
@@ -972,7 +972,7 @@ const expansionData=[
    21
   ],
   "skill": "Olho de Agamotto",
-  "effect": "Registra a Vida e a posição de um aliado. Alguns segundos depois, se ele ainda estiver vivo, devolve a Vida perdida nesse intervalo e o leva de volta à casa registrada, se ela estiver livre.",
+  "effect": "Registra a Vida e a posição de um aliado. Após 2,5 s, se ele estiver vivo, restaura a Vida perdida e tenta levá-lo de volta à casa inicial.",
   "cost": 5,
   "i": 76,
   "slug": "DoctorStrange",
@@ -988,7 +988,7 @@ const expansionData=[
    24
   ],
   "skill": "Imperius Rex!",
-  "effect": "Mergulha junto à maior concentração inimiga. O tridente causa 240% de AD no centro. Duas ondas atingem inimigos a uma e duas casas por 155% e 95% de AD. Cada inimigo só pode ser atingido uma vez.",
+  "effect": "Mergulha no grupo inimigo, causando dano físico de 240% do AD no centro, 155% do AD a uma casa e 95% do AD a duas casas. Cada alvo só é atingido uma vez.",
   "cost": 5,
   "i": 77,
   "slug": "Namor",
@@ -1003,7 +1003,7 @@ const expansionData=[
    29
   ],
   "skill": "Decreto do Pai de Todos",
-  "effect": "Marca um aliado com Gungnir. Nas próximas vezes que esse aliado conjurar, uma lança de luz também atingirá o alvo dele.",
+  "effect": "Concede três cargas de Gungnir ao aliado mais próximo ou a si mesmo. Cada conjuração consome uma carga e invoca uma lança, causando dano mágico de 65% do PH de quem conjurou.",
   "cost": 5,
   "i": 78,
   "slug": "Odin",
@@ -1018,7 +1018,7 @@ const expansionData=[
    26
   ],
   "skill": "Rompe-Tormentas",
-  "effect": "Arremessa o martelo até um inimigo distante. Na volta, o martelo concede escudo aos aliados que atravessar.",
+  "effect": "Arremessa o martelo até o inimigo mais distante, causando dano físico. Na volta, o martelo protege os aliados no trajeto com um escudo.",
   "cost": 5,
   "i": 79,
   "slug": "BetaRayBill",
@@ -1033,7 +1033,7 @@ const expansionData=[
    2
   ],
   "skill": "Transferência da Força Nova",
-  "effect": "Investe contra a retaguarda e descarrega energia acumulada. Se for eliminado depois, transfere parte do próprio poder ao aliado vivo mais próximo.",
+  "effect": "Investe contra a retaguarda, causando dano mágico em área. Se cair depois, transfere parte do poder mágico ao aliado vivo mais próximo.",
   "cost": 5,
   "i": 80,
   "slug": "Nova",
@@ -1049,7 +1049,7 @@ const expansionData=[
    29
   ],
   "skill": "Um sussurro",
-  "effect": "Carrega por um instante e libera uma onda sônica larga. O primeiro inimigo atingido recebe o impacto principal e os demais na trajetória sofrem dano mágico.",
+  "effect": "Carrega a voz e libera uma onda sônica, causando dano mágico no trajeto. O alvo principal recebe o impacto mais forte.",
   "cost": 5,
   "i": 81,
   "slug": "BlackBolt",
@@ -1064,7 +1064,7 @@ const expansionData=[
    34
   ],
   "skill": "Ascensão solar",
-  "effect": "Levanta voo e varre uma fileira com os olhos. Se eliminar o alvo central, continua o feixe até a fileira seguinte.",
+  "effect": "Varre uma fileira com os olhos, causando dano mágico. Se eliminar o alvo central, estende o feixe à fileira seguinte.",
   "cost": 5,
   "i": 82,
   "slug": "Ikaris",
@@ -1079,7 +1079,7 @@ const expansionData=[
    30
   ],
   "skill": "Punho do Esquecido",
-  "effect": "Condensa energia na mão e golpeia o chão. Inimigos adjacentes sofrem dano físico; o alvo principal também perde parte da proteção de escudo.",
+  "effect": "Rompe metade do escudo do alvo e golpeia o chão, causando dano físico em área.",
   "cost": 5,
   "i": 83,
   "slug": "Gilgamesh",
@@ -1094,7 +1094,7 @@ const expansionData=[
    3
   ],
   "skill": "Olhar de Penitência",
-  "effect": "Prende com a corrente o inimigo que mais causou dano no combate e o queima. O dano mágico aumenta conforme o dano que esse alvo já causou.",
+  "effect": "Prende o inimigo que mais causou dano na rodada e o queima, causando dano mágico em três pulsos. Quanto mais dano o alvo já causou, mais forte é a queimadura.",
   "cost": 5,
   "i": 84,
   "slug": "GhostRider",
@@ -1109,7 +1109,7 @@ const expansionData=[
    14
   ],
   "skill": "Reescrever a realidade",
-  "effect": "Escolhe a casa inimiga com mais adversários por perto. Após a primeira explosão mágica, a mesma casa explode novamente com dano reduzido.",
+  "effect": "Faz a casa com mais inimigos por perto explodir duas vezes, causando dano mágico em área. A segunda explosão tem 65% da força da primeira.",
   "cost": 5,
   "i": 85,
   "slug": "Wiccan",
@@ -1124,7 +1124,7 @@ const expansionData=[
    20
   ],
   "skill": "Binária",
-  "effect": "Na primeira conjuração, assume a forma Binária. Nas seguintes, atravessa a formação e libera uma explosão de fótons ao chegar ao destino.",
+  "effect": "Na primeira conjuração, assume a forma Binária, ganha escudo e aumenta o PH em 25%. Nas seguintes, atravessa a formação e explode ao chegar, causando dano mágico em área.",
   "cost": 5,
   "i": 86,
   "slug": "CaptainMarvel",
@@ -1139,7 +1139,7 @@ const expansionData=[
    25
   ],
   "skill": "Espectro eletromagnético",
-  "effect": "Vira luz e atravessa o tabuleiro. Causa dano mágico aos inimigos e concede velocidade de ataque aos aliados que cruzar.",
+  "effect": "Vira luz e atravessa a arena, causando dano mágico aos inimigos e acelerando os ataques dos aliados no caminho.",
   "cost": 5,
   "i": 87,
   "slug": "Spectrum",
@@ -1154,7 +1154,7 @@ const expansionData=[
    26
   ],
   "skill": "Reator de antimatéria",
-  "effect": "Absorve parte do dano recebido por aliados adjacentes durante alguns segundos. Ao terminar, dispara a energia acumulada em uma linha.",
+  "effect": "Absorve parte do dano dos aliados adjacentes por 3 s. Depois, libera a energia acumulada, causando dano mágico em linha.",
   "cost": 5,
   "i": 88,
   "slug": "BlueMarvel",
@@ -1169,7 +1169,7 @@ const expansionData=[
    30
   ],
   "skill": "O décimo terceiro trabalho",
-  "effect": "Desafia o inimigo com maior Vida atual e o golpeia repetidamente. Se vencê-lo antes do fim do desafio, Hércules recupera Vida.",
+  "effect": "Desafia o inimigo com mais Vida e o golpeia quatro vezes, causando dano físico. Se derrotá-lo, recupera Vida.",
   "cost": 5,
   "i": 89,
   "slug": "Hercules",
@@ -1184,7 +1184,7 @@ const expansionData=[
    20
   ],
   "skill": "Rajada bioelétrica",
-  "effect": "Salta para uma casa livre no flanco do alvo e dispara um cone de veneno bioelétrico. Inimigos presos por Teia recebem uma segunda descarga.",
+  "effect": "Salta para o flanco do alvo e libera veneno bioelétrico, causando dano mágico em área. Inimigos imobilizados recebem uma segunda descarga.",
   "cost": 5,
   "i": 90,
   "slug": "SpiderWoman",
@@ -1199,7 +1199,7 @@ const expansionData=[
    27
   ],
   "skill": "Plano B",
-  "effect": "Alterna entre pistolas à distância e katanas em combate corpo a corpo. Na primeira vez que recebe dano fatal, cai por um instante e retorna com parte da Vida.",
+  "effect": "Alterna entre pistolas à distância e katanas de perto, causando dano físico em dois golpes por conjuração.",
   "cost": 5,
   "i": 91,
   "slug": "Deadpool",
@@ -1214,7 +1214,7 @@ const expansionData=[
    23
   ],
   "skill": "Colapso magnético",
-  "effect": "Puxa os inimigos ao redor de uma casa para o centro e comprime metal sobre eles. O dano mágico aumenta com a quantidade de alvos reunidos.",
+  "effect": "Puxa os inimigos para o centro e comprime metal sobre eles, causando dano mágico que aumenta com o número de alvos reunidos.",
   "cost": 5,
   "i": 92,
   "slug": "Magneto",
@@ -1229,7 +1229,7 @@ const expansionData=[
    35
   ],
   "skill": "Confusão Mental",
-  "effect": "Confunde por 3 s o inimigo vivo que mais causou dano nesta rodada. Ele alterna os ataques básicos entre 1, 2 ou 3 companheiros diferentes sorteados, conforme as estrelas de Xavier, respeitando seu alcance e sua velocidade de ataque.",
+  "effect": "Confunde por 3 s o inimigo que mais causou dano na rodada. Ele ataca os próprios aliados, causando dano físico com seus ataques básicos. Alterna entre 1, 2 ou 3 alvos sorteados conforme as estrelas de Xavier.",
   "cost": 5,
   "i": 93,
   "slug": "ProfessorX",
@@ -1244,7 +1244,7 @@ const expansionData=[
    26
   ],
   "skill": "Poder Cósmico",
-  "effect": "Atravessa a arena sobre a prancha. Na ida, causa dano mágico aos inimigos; na volta, cura os aliados no caminho.",
+  "effect": "Atravessa a arena sobre a prancha, causando dano mágico aos inimigos na ida e curando os aliados na volta.",
   "cost": 5,
   "i": 94,
   "slug": "SilverSurfer",

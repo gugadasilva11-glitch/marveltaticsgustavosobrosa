@@ -14,7 +14,7 @@ function shove(u,t){
  if(p==null)return null;const other=units.find(v=>v.hp>0&&v.pos===p);
  if(!other&&travel(t,p))t.displaced=elapsed;return other;
 }
-function guard(u,n){u.shield=(u.shield||0)+n;u.until=Math.max(u.until||0,elapsed+4);fx('area',u.pos,u.pos,'#8ce3ec')}
+function guard(u,n,source=u){u.shieldSkill=roster[source.id].action;u.shield=(u.shield||0)+n;u.until=Math.max(u.until||0,elapsed+4);fx('area',u.pos,u.pos,'#8ce3ec')}
 function boostSpeed(u,n){u.speed+=n;later(4,()=>u.speed-=n)}
 function modifyIncoming(a,b,n,basic,proc){
  if(basic&&b.evade){b.evade=false;b.evade45=elapsed+.24;fx('label',b.pos,b.pos,'#9be3e6','Esquiva');return 0}
@@ -146,7 +146,7 @@ function castExpansion(u,t,foes,friends,amt){
  case 'Cannonball':guard(u,amt*.65);flank(u,t);attack();break;
  case 'Karnak':attackEffect(u,t,true);t.fracture=true;fx('area',t.pos,t.pos,h.b);break;
  case 'MistyKnight':attack(t,1,v=>{if(near(u,v)<=1)v.stun=elapsed+1});break;
- case 'Patriot':guard(u,amt);if(behind)guard(behind,amt);u.counter=true;break;
+ case 'Patriot':guard(u,amt);if(behind)guard(behind,amt,u);u.counter=true;break;
  case 'NovaSamAlexander':attack(t,1,v=>{const p=neighbors(v.pos).find(p=>dist(u.pos,p)>near(u,v));foes.filter(x=>x.pos===p).forEach(x=>attack(x,.7))});break;
  case 'Nakia':{const path=foes.filter(v=>line(v,t));const fire=elapsed+.15;u.ringUntil=fire+.72;u.releaseAt=fire;effects.push({kind:'strike',weapon:'ring',path:[u.pos,t.pos],targets:[t],origin:actorPoint(u,elapsed),t:fire,end:fire+.72,color:h.b,ability:true});for(const v of path){const k=near(u,v)/Math.max(1,near(u,t));later(.15+.36*k,()=>hit(u,v,amt*.6,false));later(.87-.36*k,()=>hit(u,v,amt*.6,false))}break}
  case 'LadySif':u.parry=true;guard(u,amt*.3);break;
@@ -158,7 +158,7 @@ function castExpansion(u,t,foes,friends,amt){
  case 'Wong':weak.ward=u;fx('area',weak.pos,weak.pos,'#f0bc73');break;
  case 'Namorita':flank(u,t);attack(t,elapsed-(t.displaced??-10)<4?1.5:1);break;
  case 'ElsaBloodstone':{const v=foes.filter(v=>near(v,u)<=u.range).sort((a,b)=>b.max-a.max)[0]||t;attack(v,1+v.max/5000);break}
- case 'Shuri':if(weak.hp<weak.max*.5)guard(weak,amt*1.4);else attack();break;
+ case 'Shuri':if(weak.hp<weak.max*.5)guard(weak,amt*1.4,u);else attack();break;
  case 'Valkyrie':{const path=foes.filter(v=>line(v)&&near(v,u)<=3);for(const v of path)attack(v);travel(u,neighbors(t.pos).filter(p=>dist(p,u.pos)<=3&&openCell(p,u))[0]);break}
  case 'Magik':flank(u,t);attack(t,shieldTotal(t)?1.6:1);break;
  case 'Blade':repeat(2,()=>attack(t,.6,(v,d)=>{if(v.spirit||v.confusion?.until>elapsed||v.burnUntil>elapsed)heal(u,d*.5)}));break;
@@ -196,7 +196,7 @@ function castExpansion(u,t,foes,friends,amt){
   later(.5,()=>wave(1,1.55));later(.95,()=>wave(2,.95));break;
  }
  case 'Odin':(closest||u).spearCharges=3;fx('beam',u.pos,(closest||u).pos,'#ffe884');break;
- case 'BetaRayBill':{const allies=friends.filter(v=>line(v,far));attack(far);later(.68,()=>allies.forEach(v=>guard(v,amt*.7)));break}
+ case 'BetaRayBill':{const allies=friends.filter(v=>line(v,far));attack(far);later(.68,()=>allies.forEach(v=>guard(v,amt*.7,u)));break}
  case 'Nova':flank(u,far);zone(far.pos);u.novaLegacy=true;break;
  case 'BlackBolt':{const vs=foes.filter(v=>line(v,far)||near(t,v)<=1);later(.55,()=>vs.forEach(v=>attack(v,v===t?1.5:.85)));break}
  case 'Ikaris':{const row=Math.floor(t.pos/7);u.jumpAt=elapsed;foes.filter(v=>Math.floor(v.pos/7)===row).forEach(v=>attack(v,1,w=>{if(w===t&&w.hp<=0)foes.filter(x=>Math.floor(x.pos/7)===row+(u.side?1:-1)).forEach(x=>attack(x,.8))}));break}
