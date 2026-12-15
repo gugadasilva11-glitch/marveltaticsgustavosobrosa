@@ -159,21 +159,20 @@ for(const h of playable)if(['NovaSamAlexander','Magik','Shuri','Crystal','MilesM
 // Role modifiers apply to a hero's naked base stats. Armor and MR are flat additions
 // to the common 20. Equipment, affiliations and Stark forms are applied separately.
 const roleProfiles={
- Tanque:    {role:'Tanque',    hp:1.54,atk:.74,ap:.90,armor:21,mr:18,speed:.90},
- Briguento: {role:'Briguento', hp:1.23,atk:1.04,ap:1,armor:8,mr:6,speed:1},
+ Brutamonte:    {role:'Brutamonte',    hp:1.54,atk:.74,ap:.90,armor:21,mr:18,speed:.90},
+ Lutador: {role:'Lutador', hp:1.23,atk:1.04,ap:1,armor:8,mr:6,speed:1},
  Atirador:  {role:'Atirador',  hp:.88,atk:1.23,ap:.88,armor:-4,mr:-4,speed:1.14},
  Mago:      {role:'Mago',      hp:.90,atk:.78,ap:1.30,armor:-3,mr:2,speed:.98},
- Suporte:   {role:'Suporte',   hp:1,atk:.80,ap:1.08,armor:3,mr:6,speed:.99},
  Hydra:     {role:'Hydra',     hp:1,atk:1,ap:1,armor:0,mr:0,speed:1}
 };
 // Basic attacks deal physical damage independently of spell scaling.
 const heroRoleGroups={
- Tanque:[
-  'Capitão América','Hulk','Colossus','Drax','Groot','Coisa','Luke Cage','Volstagg',
+ Brutamonte:[
+  'Odin','Hulk','Colossus','Drax','Groot','Coisa','Luke Cage','Volstagg',
   'Míssil','Patriota','Lady Sif','Ms. Marvel','Namora','Hulkling','Bill Raio Beta','Blue Marvel'
  ],
- Briguento:[
-  'Harpia','Okoye','Viúva Negra','Thor','Pantera Negra','Wolverine','Kitty Pryde','Noturno','Fera','Gamora',
+ Lutador:[
+  'Capitão América','Senhor Fantástico','Karnak','Harpia','Okoye','Viúva Negra','Thor','Pantera Negra','Wolverine','Kitty Pryde','Noturno','Fera','Gamora',
   'Demolidor','Jessica Jones','Punho de Ferro','Vampira','Gwen-Aranha','Nakia','Miles Morales',
   'Mancha Solar','Colleen Wing','Namorita','Valquíria','Magia','Blade','Homem-Aranha — Peter Parker',
   'X-23','Cavaleiro da Lua','Célere — Speed','Mulher-Hulk','Thena','Makkari','América Chávez',
@@ -188,10 +187,8 @@ const heroRoleGroups={
   'Homem de Ferro','Feiticeira Escarlate','Ciclope','Tempestade','Jean Grey',
   'Tocha Humana','Nova — Sam Alexander','Cristal','Sersi','Nova — Richard Rider',
   'Raio Negro','Ikaris','Wiccano','Capitã Marvel — Carol Danvers','Magneto'
- ],
- Suporte:[
-  'Mantis','Senhor Fantástico','Mulher Invisível','Karnak','Wong','Shuri','Irmão Vodu',
-  'Irani Rael','Doutor Estranho','Odin','Spectrum — Monica Rambeau','Professor X','Surfista Prateado'
+, 'Mantis','Mulher Invisível','Wong','Shuri','Irmão Vodu',
+  'Irani Rael','Doutor Estranho','Spectrum — Monica Rambeau','Professor X','Surfista Prateado'
  ]
 };
 const profileByName=new Map(Object.entries(heroRoleGroups).flatMap(([role,names])=>
@@ -204,6 +201,8 @@ function combatProfile(id){
 }
 
 roster[31].range=1;
+for(const h of playable)h.tank=combatProfile(h.i).role==='Brutamonte';
+for(const h of playable)if(['Capitão América','Karnak','Senhor Fantástico','Odin'].includes(h.name))h.range=1;
 // Opposite corners of row 9 and row 3 are nine hexes apart.
 const backlineMages=new Set(playable.filter(h=>combatProfile(h.i).role==='Mago').map(h=>h.i));
 for(const id of backlineMages)roster[id].range=9;
@@ -227,15 +226,15 @@ const sentinelLevels=[
  [750,30,40],[1500,50,65],[2800,80,100],[5000,120,180]
 ];
 const avengerValues={
- Tanque:[10,20,35,60],Briguento:[8,15,25,45],Atirador:[10,20,30,50],Mago:[15,30,50,85],Suporte:[10,20,35,60]
+ Brutamonte:[10,20,35,60],Lutador:[8,15,25,45],Atirador:[10,20,30,50],Mago:[15,30,50,85]
 };
 const sentinelId=98;
 roster.push({i:98,name:'Sentinela',npc:true,cost:0,tank:true,range:3,energyCost:120,teams:[],skill:'Protocolo de Contenção',action:'contain',weapon:'palm',a:'#864579',b:'#ffbb56'});
 descriptions.contain='Provoca todos os inimigos por 2,5 s. Começa com 40 de Energia e dispara um feixe pela palma da mão.';
 Object.assign(traitDefs[0],{
- effect:'Cada Vingador recebe o bônus da própria função. Tanque ganha Vida em % e defesas em pontos. Briguento ganha Vida e ataque. Atirador ganha ataque e velocidade. Mago ganha PH. Suporte ganha geração de Energia.',
- summary:'Bônus por função. Tanques ganham Vida em % e o mesmo número em armadura e resistência mágica.',
- values:[0,1,2,3].map(i=>'Tanque '+avengerValues.Tanque[i]+' · Briguento '+avengerValues.Briguento[i]+'% · Atirador '+avengerValues.Atirador[i]+'% · Mago '+avengerValues.Mago[i]+'% · Suporte '+avengerValues.Suporte[i]+'%')
+ effect:'Cada Vingador recebe o bônus da própria função. Brutamonte ganha Vida em % e defesas em pontos. Lutador ganha Vida e ataque. Atirador ganha ataque e velocidade. Mago ganha PH.',
+ summary:'Bônus por função. Brutamontes ganham Vida em % e o mesmo número em armadura e resistência mágica.',
+ values:[0,1,2,3].map(i=>'Brutamonte '+avengerValues.Brutamonte[i]+' · Lutador '+avengerValues.Lutador[i]+'% · Atirador '+avengerValues.Atirador[i]+'% · Mago '+avengerValues.Mago[i]+'%')
 });
 Object.assign(traitDefs[1],{
  effect:'Invoca um Sentinela sem ocupar vaga. Arraste-o para uma casa livre. Com 120 de Energia, provoca todos os inimigos por 2,5 s. Começa com 40.',
@@ -265,11 +264,10 @@ function applyAvengers(s,b){
 function avengerMod(role,index){
  const value=avengerValues[role][index],factor=1+value/100;
  switch(role){
- case 'Tanque':return {hp:factor,def:value};
- case 'Briguento':return {hp:factor,ad:factor};
+ case 'Brutamonte':return {hp:factor,def:value};
+ case 'Lutador':return {hp:factor,ad:factor};
  case 'Atirador':return {ad:factor,speed:factor};
  case 'Mago':return {ap:factor};
- case 'Suporte':return {energy:factor};
  }
 }
 

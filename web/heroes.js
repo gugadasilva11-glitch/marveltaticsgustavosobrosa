@@ -1,4 +1,4 @@
-const teams=['Vingadores','X-Men','Guardiões','Quarteto','Defensores','S.H.I.E.L.D.']; const legacyRoles=['Tático','Detonador','Brutamontes','Infiltrador','Briguento','Generalista'];
+const teams=['Vingadores','X-Men','Guardiões','Quarteto','Defensores','S.H.I.E.L.D.']; const legacyRoles=['Tático','Detonador','Brutamontes','Infiltrador','Lutador','Generalista'];
 // name, class, cost, main, accent, hair, skill, behavior
 const roster=[
 ['Capitão América',0,3,'305aa8','efebd4','31559c','Escudo ricochete','chain'],

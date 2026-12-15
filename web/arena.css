@@ -515,3 +515,147 @@ main #pilot49 #gold{font-size:1.55cqw;color:#ffda75}
 @keyframes flare49{25%{box-shadow:0 0 1cqw var(--edge);filter:brightness(1.45)}}
 @keyframes hit49{30%{color:#ff714f;transform:translateX(-.15cqw)}65%{transform:translateX(.11cqw)}}
 @keyframes money49{40%{transform:scale(1.15);color:#fff}}
+
+/* Interface da partida */
+main .battleSurface{top:4.7%;bottom:23%}
+main #farBench{top:0}
+main .synergyRail{top:9%;max-height:51%}
+main #traits [hidden],#inside .heroentry[hidden]{display:none}
+main .exclusive52{flex:none;width:100%;padding:4px 2px;color:#f4d292;background:#131c2eed;border:1px solid #887051;font:bold clamp(10px,.83cqw,14px) 'Segoe UI'}
+main #cards .card[data-price] strong span{white-space:normal;line-height:1.02;overflow-wrap:anywhere}
+main #cards .card[data-price] strong{font-size:.79cqw}
+main #cards .card[data-price]::before{top:76%}
+main #cards .card[data-price] :is(strong,.cost){height:24%}
+main #cards .card[data-price] small{bottom:27%}
+#result52{position:absolute;inset:0;z-index:100;display:grid;place-items:center;background:#050c19b8;backdrop-filter:blur(3px);text-align:center}
+#result52 article{padding:clamp(20px,4vw,55px);border:1px solid #b19058;border-top:4px solid #ffcf72;background:linear-gradient(150deg,#22344a,#0b111f);box-shadow:0 18px 65px #0009}
+#result52 h2{font:italic clamp(32px,5vw,74px) Impact;margin:12px 0;text-transform:uppercase;color:#fff6e5}
+#result52 strong,#result52 small{letter-spacing:.1em;color:#ffce77}
+#result52 div{margin-top:24px;display:flex;gap:10px}
+#modal{padding:0;overflow:hidden;max-height:94dvh;border:1px solid #957748;border-top:3px solid #e5ba68;background:#101a28}
+#modal #inside{max-height:calc(94dvh - 6px);box-sizing:border-box;overflow:auto;padding:19px;scrollbar-width:thin;scrollbar-color:#857357 #101a28}
+#modal #close{position:absolute;top:8px;right:10px;z-index:20;background:#202e3e;border:1px solid #786749}
+#inside h2{font:italic 28px/1.12 Impact,sans-serif;color:#ffdf98;margin:0 42px 16px 0;letter-spacing:.03em}
+#inside .filter52,#inside .room52{position:sticky;top:-19px;background:#101a28;z-index:5;padding:9px 34px 10px 0}
+#inside .filter52{display:grid;grid-template-columns:.85fr 1.1fr 1.35fr;gap:6px}
+.filter52 .catalogSearch{grid-column:1/-1;margin:0}
+#inside .filter52 select{font:600 13px 'Segoe UI';margin:0;padding:6px 2px;width:100%;min-width:0}
+#inside .lessons{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0}
+#inside .lessons li{padding:12px;background:#1a293b;border-left:2px solid #deb66b;margin:0}
+#inside .lessons b{display:block;color:#ffd17b}
+#inside .join52{margin-top:22px;padding-top:16px;border-top:1px solid #514939}
+#inside :is(#newRoom,#beginRoom,#save){background:linear-gradient(#ffdf96,#e9ad49);color:#181e28;font-weight:800;padding:10px 18px}
+#inside #joinRoom{border-color:#b8965d;color:#ffdf9f;padding:10px 18px}
+#inside #roomCode{text-transform:uppercase;letter-spacing:.15em}
+#inside #color{height:36px;padding:3px}
+.colors52,.scenes52{display:flex;gap:8px;margin:7px 0 14px}
+.colors52 button{width:31px;height:31px;border-radius:50%;border:2px solid #b1bcc7}
+.scenes52{display:grid;grid-template-columns:repeat(4,1fr)}
+.scenes52 button{height:90px;padding:6px;background-position:center;background-size:cover;color:white;display:flex;align-items:end;font-size:13px;text-shadow:0 1px 3px black}
+.scenes52 button[aria-pressed=true]{outline:2px solid #ffcb61}
+@media(max-width:550px){
+ #inside .poseButtons,#inside .lessons,.scenes52{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+ #inside .poseButtons button{min-width:0;padding:8px 3px;white-space:normal}
+ #inside .armorForms{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #inside .lessons{grid-template-columns:1fr}
+ #inside .filter52{padding-right:0}
+ #inside .filter52 .catalogSearch{margin-right:33px}
+}
+@media(orientation:landscape) and (max-height:555px){
+ body.inLobby #lobby{min-height:100dvh;gap:7px;padding:6px 2vw}
+ #lobby .missionCover{height:59dvh;min-height:0}
+ #lobby .hubTop{height:11dvh;min-height:0}
+ #lobby .navCard{height:19dvh;min-height:0;padding:8px 12px}
+ #lobby .navCard strong{font-size:clamp(15px,4.7dvh,24px)}
+ #lobby .missionCopy{padding:12px 4vw}
+ #lobby .missionCopy h1{font-size:18dvh}
+ #lobby .playChoices{gap:6px;flex-wrap:wrap;margin-top:10px}
+ #lobby .playChoices button{font-size:13px;padding:6px 10px;min-height:34px;height:auto}
+ #inside .lessons{grid-template-columns:repeat(3,1fr);font-size:13px}
+}
+@media(max-height:550px),(max-width:900px){
+ body:not(.inLobby) main{width:100vw;height:100dvh;aspect-ratio:auto}
+ main .hud .gameTools button{width:28px;height:25px;font-size:14px}
+ main .stage b,main .stage #phase,main #clock{font-size:11px}
+ main .hud .stage{padding:5px 8px}
+ main #launch{font-size:11px;min-height:28px}
+ main .battleSurface{top:7%;bottom:25%}
+ main .synergyRail{width:15%;max-height:48%}
+ main .agentRail,main .agentRail[open]{width:13%}
+ main #agentLives li,main #agentLives b,main .agentRail summary{font-size:9px}
+ main #bench{top:67%;height:9%;width:64%;left:18%}
+ main #items{top:58%;width:16%;max-height:18%}
+ main #items .bagItem{width:21px;height:21px}
+ main .shop{top:77%;left:14%;width:85%;grid-template-rows:29% 71%;grid-template-columns:18% 1fr}
+ main #pilot49{top:77%;height:22%;width:13%}
+ main #status{bottom:24%;font-size:9px}
+ main .shop .shoprail,main .shop .actions :is(#xp,#roll){font-size:11px}
+ main .shop #shopOdds{font-size:10px}
+ main #lock{height:26px;width:32px;font-size:13px}
+ main #xpReadout{width:22%}
+ main #cards .card[data-price] small{display:flex;bottom:32%;gap:2px}
+ main #cards .card[data-price] small .traitName{font-size:0}
+ main #cards .card[data-price] small :is(.insignia,.crest){width:12px!important;height:12px!important}
+ main #cards .card[data-price]::before{top:69%}
+ main #cards .card[data-price] :is(strong,.cost){height:31%;font-size:clamp(8px,1.15cqw,11px)}
+}
+@media(orientation:portrait) and (max-width:900px){
+ main:before{inset:3% -26% 30%}
+ main .hud .stage{left:44%;gap:4px}
+ main .hud #launch{padding:0 6px;font-size:10px}
+ main .battleSurface{inset:16% -22% 36%}
+ main .synergyRail{top:5%;width:98%;height:9%;max-height:none;flex-direction:row;align-items:center}
+ main #traits{display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,24px);grid-auto-columns:105px;overflow:auto}
+ main .synergyRail #units{flex:none;font-size:11px}
+ main .agentRail,main .agentRail[open]{top:14%;width:99%;max-height:5%;overflow:auto;background:#0f1927ee}
+ main .agentRail summary{display:none}
+ main #agentLives{display:flex;overflow:auto}
+ main #agentLives li{flex:none;display:flex;gap:4px;padding:4px 7px}
+ main #agentLives img{width:15px;height:15px}
+ main #bench{left:1%;width:98%;top:60%;height:7%}
+ main #items{left:1%;top:68%;width:67%;max-height:9%}
+ main #items .bagItem{width:26px;height:26px}
+ main #pilot49{left:69%;top:68%;width:30%;height:9%}
+ main #status{top:77%;left:2%;width:96%;font:11px 'Segoe UI';height:4%;bottom:auto}
+ main .shop{top:81%;left:.5%;width:99%;grid-template-columns:1fr 1fr;grid-template-rows:21% 23% 56%}
+ main .shop .actions{grid-column:1/-1;grid-row:2;display:flex}
+ main .shop .actions button{width:50%;height:100%}
+ main .shop #cards{grid-column:1/-1;grid-row:3}
+ main .shop #shopOdds{font-size:9px;gap:3px}
+ main #xpReadout{width:31%}
+ main #cards .card[data-price] strong{font-size:9px}
+ main #cards .card[data-price] .cost{font-size:10px}
+ main #cards .card[data-price] small{bottom:35%}
+}
+main .arena:has(.agentRail) .hud{width:100%;max-width:none}
+main #farBench{display:none}
+main #cards .card[data-price] strong{font-family:Arial,sans-serif}
+@media(max-height:550px),(max-width:900px){
+ main .synergyRail{top:12%;max-height:45%}
+ main .hud #launch{top:0}
+ main #pilot49 :is(#agentHealth,#gold){font-size:16px}
+ main #pilot49 .money49 svg{width:16px;height:16px}
+ main .battleSurface{top:8.5%;bottom:25%}
+}
+@media(orientation:portrait) and (max-width:900px){
+ main .battleSurface{inset:17% -19% 37%;width:138%;max-width:none}
+ main .synergyRail{top:5%;height:8.5%}
+ main .synergyRail #units{position:static;align-self:center;max-width:15%;white-space:normal;text-align:center}
+ main .hud .stage{left:45%;gap:3px;max-width:34%;padding-inline:4px}
+ main .hud .stage #phase{font-size:10px}
+ main .hud #launch{font-size:9px;max-width:32%;right:1%}
+ main .shop .actions{flex-direction:row}
+ main #pilot49 #gold,main #pilot49 #agentHealth{font-size:17px}
+ main .shop #cards .card[data-price] strong{font-size:clamp(8px,2.2vw,11px)}
+ main .hud .gameTools button{width:25px}
+ main .hud .stage #dots{display:none}
+ main .synergyRail #guide{height:26px;width:26px}
+}
+main #farBench:has(i[style]){display:flex;left:12%;right:auto;top:-6%;width:24%;height:5%;pointer-events:auto}
+@media(max-width:900px),(max-height:550px){
+ main #farBench:has(i[style]){top:-10%;left:14%;width:22%;height:7%}
+}
+@media(orientation:portrait) and (max-width:900px){
+ main #farBench:has(i[style]){top:2%;width:12%;left:14%;height:14%;display:grid;grid-template-columns:repeat(3,1fr)}
+ main #timeline{display:none}
+}

@@ -12,13 +12,13 @@ function networkTick(dt){
  room.debt+=dt;while(room.debt>=1/30&&phase==='fight'){tick(1/30);room.debt-=1/30}
 }
 function onlineMenu(){
- $('inside').innerHTML='<h2>Jogar online</h2><p>Até sete pessoas na mesma partida. Ao iniciar, as vagas livres recebem bots.</p><button id="newRoom">Criar sala</button><label>Código da sala<input id="roomCode" maxlength="8"></label><button id="joinRoom">Entrar</button><p id="roomNote" role="status"></p>';
+ $('inside').innerHTML='<h2>Jogar online</h2><p>Até sete pessoas na mesma partida. Ao iniciar, as vagas livres recebem bots.</p><button id="newRoom">Criar nova sala</button><label class="join52">Já tem um código?<input id="roomCode" maxlength="8"></label><button id="joinRoom">Entrar com código</button><p id="roomNote" role="status"></p>';
  $('modal').showModal();
  async function enter(path){
   const version=room.version,code=$('roomCode').value.trim().toUpperCase();
   $('newRoom').disabled=$('joinRoom').disabled=true;
   try{const s=await roomPost(path,{code,name:profile.name,timed:true});if(version!==room.version||!$('modal').open){fetch('/api/leave',{method:'POST',body:JSON.stringify(s)});return}
-   room.session=s;$('inside').innerHTML='<h2>Sala '+s.code+'</h2><p>Envie o endereço do jogo e este código aos amigos.</p><ul id="roomPeople"></ul><p id="vacancies"></p><button id="beginRoom" hidden>Iniciar partida</button><p id="roomNote" role="status"></p>';
+   room.session=s;$('inside').innerHTML='<h2 class="room52">Sala '+s.code+'</h2><p>Envie o endereço do jogo e este código aos amigos.</p><ul id="roomPeople"></ul><p id="vacancies"></p><button id="beginRoom" hidden>Iniciar partida</button><p id="roomNote" role="status"></p>';
    $('beginRoom').onclick=()=>{room.request={path:'start'};$('beginRoom').disabled=true;pollRoom()};
    pollRoom()
   }catch(e){if($('roomNote')){$('roomNote').textContent=e.message;$('newRoom').disabled=$('joinRoom').disabled=false}}

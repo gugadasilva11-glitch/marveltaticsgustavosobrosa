@@ -11,7 +11,10 @@ document.getElementById('armory').onclick=()=>{
   for(const tile of el.querySelectorAll('.itemTile'))tile.setAttribute('aria-pressed',String(tile===b&&!closing));
   detail.hidden=closing;if(closing)return;
   detail.innerHTML=itemDetail(id);
-  b.after(detail);
+  detail.remove();
+  const row=[...b.parentElement.children].filter(tile=>tile.offsetTop===b.offsetTop);
+  row.at(-1).after(detail);
+  detail.scrollIntoView({block:'nearest'});
  };
  document.getElementById('modal').showModal()
 };
