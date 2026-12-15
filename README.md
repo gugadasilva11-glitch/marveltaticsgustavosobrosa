@@ -17,7 +17,7 @@ Abra **Marvel tatics.exe** no Windows 64 bits. Ele inicia o servidor no computad
 ## Onde encontrar os arquivos
 
 - [Guias](Guias/) contém o [manual do jogador](Guias/Manual%20do%20jogador.pdf) e as listas de heróis.
-- [Galeria](Galeria/) reúne os [94 retratos](Galeria/HQ-94.png), os movimentos e as fontes das artes.
+- [Galeria](Galeria/) reúne os [94 retratos](Galeria/HQ-94.png), os movimentos, a [revisão de layout](Galeria/Revisao-de-layout.html) e as fontes das artes.
 - [pacotes](pacotes/) guarda as partes dos instaladores. Depois de executar **Preparar jogo.cmd**, o APK fica nessa pasta e o executável fica na raiz.
 - [Balanceamento](Balanceamento/) contém os simuladores e os resultados das ligas.
 - **web**, **servidor** e **android** contêm o código do jogo.
@@ -59,7 +59,7 @@ python -m pip install pyinstaller==6.22.3
 python -m PyInstaller --onefile --name "Marvel tatics" --add-data "web;web" servidor/servidor.py
 ~~~
 
-O executável fica em **dist/**. Para publicar, coloque o código, os inicializadores e os recursos autorizados no repositório. Crie uma versão em **Releases** e anexe o ZIP para download. Os jogadores extraem o ZIP e executam o jogo sem instalar Python.
+O executável fica em **dist/**. O GitHub Actions publica uma nova versão quando a branch **main** recebe alterações nas partes dos instaladores, no script de montagem, no manual ou no fluxo de publicação. O processo confere o SHA-256 dos instaladores e oferece o ZIP completo, o EXE, o APK e o PDF em [Releases](https://github.com/gugadasilva11-glitch/marveltaticsgustavosobrosa/releases/latest). Alterações apenas no código ficam disponíveis na branch até a próxima atualização dos pacotes.
 
 Este projeto de fã utiliza personagens Marvel e arte de terceiros. O menu Heróis inclui os créditos existentes. Confira as permissões de redistribuição das imagens antes de publicar o pacote.
 
