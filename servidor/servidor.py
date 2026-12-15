@@ -3,7 +3,7 @@ import argparse, functools, hashlib, json, os, re, secrets, sys, threading, time
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit
 
-ROOT = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent)) / "web"
+ROOT = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parents[1])) / "web"
 from salas import action
 LOCK = threading.Lock()
 COSTS = json.loads((ROOT / "precos.json").read_text("utf-8"))

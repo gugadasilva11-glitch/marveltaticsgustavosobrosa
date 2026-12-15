@@ -28,6 +28,7 @@ with tempfile.TemporaryDirectory() as tmp:
  run(jdk/'bin/java.exe','-cp',tools/'lib/d8.jar','com.android.tools.r8.D8','--min-api','26','--lib',jar,'--output',d,d/'classes.jar')
  with zipfile.ZipFile(d/'base.apk','a') as z:z.write(d/'classes.dex','classes.dex')
  run(tools/'zipalign.exe','-f','4',d/'base.apk',d/'aligned.apk')
- key=os.environ['MT_KEYSTORE'];target=here.parent/'Marvel tatics.apk'
+ key=os.environ['MT_KEYSTORE'];target=here.parent/'pacotes'/'Marvel tatics.apk'
+ target.parent.mkdir(exist_ok=True)
  run(jdk/'bin/java.exe','-jar',tools/'lib/apksigner.jar','sign','--v4-signing-enabled','false','--ks',key,'--ks-key-alias','marveltatics','--ks-pass','env:MT_KEYPASS','--out',target,d/'aligned.apk')
  run(jdk/'bin/java.exe','-jar',tools/'lib/apksigner.jar','verify','--verbose',target)
