@@ -114,7 +114,7 @@ function memberAbility(h){
  return '<b>'+h.name+' · '+h.skill+'</b><span>'+abilityDescription(h)+'</span>';
 }
 // Keep shop, tooltip, roster and trait portraits on the same cache key.
-function heroPortraitURL(id){return 'card-'+id+'.webp?v=ink67'}
+function heroPortraitURL(id){return 'card-'+id+'.webp?v=edition68'}
 function traitGallery(d,compact=false){
  const members=d.members.slice().sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
  const owned=me&&!document.body.classList.contains('inLobby')?new Set(me.pieces.map(u=>u.id)):null;

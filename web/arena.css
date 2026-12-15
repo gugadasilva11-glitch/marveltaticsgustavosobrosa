@@ -123,7 +123,7 @@ body.inLobby #lobby{box-sizing:border-box;display:flex;flex-direction:column;ali
 .hubNav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
 #lobby .navCard{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:end;justify-content:space-between;box-sizing:border-box;width:auto;height:clamp(112px,16vh,176px);border:1px solid #565864;border-radius:1px;padding:clamp(13px,1.6vw,26px);text-align:left;color:#fffbf3;background:#262b38}
 .navCard:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(70deg,#171921 4%,#171921c9 46%,#17192124),var(--tile-art) 80% 36%/cover;transition:transform .24s ease,filter .24s ease}
-.rosterCard{--tile-art:url(card-14.webp?v=ink67)}.gearCard{--tile-art:url(item-44.webp)}.manualCard{--tile-art:url(scene-1.webp)}
+.rosterCard{--tile-art:url(card-14.webp?v=edition68)}.gearCard{--tile-art:url(item-44.webp)}.manualCard{--tile-art:url(scene-1.webp)}
 .navCard small{color:#eac79b;margin-bottom:6px}.navCard strong{font:italic 28px/1 Impact,'Arial Black',sans-serif;text-transform:uppercase}.navCard b{display:grid;place-items:center;width:25px;height:25px;border:1px solid #ccc3b88c;background:#17192299;color:#f6d299}.hubNav button:hover:before,.hubNav button:focus-visible:before{transform:scale(1.045);filter:brightness(1.15)}#lobby button:focus-visible{outline:3px solid #ffce75;outline-offset:3px}
 #lobby .navCard:hover,#lobby .agentAccess:hover,.coverChoices button:hover{border-color:#ffce75}
 @media(max-width:760px){body.inLobby #lobby{padding:14px;gap:12px}.missionCopy{padding:24px;max-width:60%}#lobby .missionCopy h1{font-size:clamp(62px,11vw,92px)}#lobby .missionCopy p{font-size:14px}.navCard strong{font-size:21px}.hubNav{gap:7px}.featuredName{display:none}}
@@ -202,7 +202,7 @@ main #guide{display:grid;place-items:center;padding:0}main #guide .uiIcon{width:
 #tutorialLinks{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
 @media(max-width:500px){#modal .rosterGrid{grid-template-columns:repeat(2,minmax(0,1fr))}#modal .heroentry{grid-template-columns:30px minmax(0,1fr);font-size:12px}#modal .heroentry img{grid-row:span 2;width:30px;height:43px}#modal .catalogCost{grid-column:2}.missionCopy .playChoices button{padding:9px 12px}}
 
-main .card.unaffordable .portrait{filter:saturate(.35) brightness(.72)}
+main .card.unaffordable .portrait{filter:saturate(.71) brightness(.88)}
 main .card.unaffordable .cost{color:#edb3a3}
 
 main #newMatch[hidden],main #prepTrack[hidden]{display:none}
@@ -463,8 +463,8 @@ main #cards .card[data-price="2"]{--tint:#8195ac;--shade:#293544;--shine:#e4efff
 main #cards .card[data-price="3"]{--tint:#e8771d;--shade:#7e2c07;--shine:#ffbf63}
 main #cards .card[data-price="4"]{--tint:#ad29bd;--shade:#48114c;--shine:#f48aff}
 main #cards .card[data-price="5"]{--tint:#eebe3e;--shade:#704409;--shine:#fff18c}
-main #cards .card[data-price] .portrait{inset:1px 1px 19%;width:auto;height:auto;background-position:center 27%;box-shadow:inset 0 0 0 1px #12121d}
-main #cards .card[data-price]::after{inset:1px 1px 19%;z-index:1;background:linear-gradient(30deg,#080912e8,#07091045 52%,transparent 75%),linear-gradient(0deg,#0c0b16b8,transparent 56%);box-shadow:inset 0 0 0 1px #17101f}
+main #cards .card[data-price] .portrait{inset:1px 1px 19%;width:auto;height:auto;background-position:center 78%;box-shadow:inset 0 0 0 1px #12121d}
+main #cards .card[data-price]::after{inset:1px 1px 19%;z-index:1;background:linear-gradient(28deg,#070910ec,transparent 55%),linear-gradient(0deg,#0c0b16ad,transparent 49%);box-shadow:inset 0 0 0 1px #17101f}
 main #cards .card[data-price]::before{content:'';position:absolute;inset:81% 0 0;z-index:2;background:linear-gradient(100deg,var(--shade),color-mix(in srgb,var(--shade) 73%,var(--tint)) 56%,var(--tint));border-top:1px solid var(--tint);box-shadow:inset 0 1px #ffffff33}
 main #cards .card[data-price] :is(strong,.cost){height:19%;bottom:0;z-index:3;color:#fff8eb;line-height:1;text-shadow:0 1px 2px #170e1f;display:flex;align-items:center;font:700 .89cqw/1 "Segoe UI"}
 main #cards .card[data-price] strong{left:4%;right:23%;white-space:nowrap;overflow:hidden}
@@ -673,5 +673,10 @@ img[src*="card-"],.equipped img,#passive63 img{image-rendering:auto!important}
 #passive63 header{height:auto;min-height:0;background:none;margin:0;padding:0;border:0}
 
 
-.memberIcon img{image-rendering:auto!important;object-fit:cover;object-position:54% 24%}
+.memberIcon img{image-rendering:auto!important;object-fit:cover;object-position:50% 37%}
 #passive63[hidden]{display:none!important}#passive63:not([hidden]){display:block}
+
+/* Retratos HQ — mantenha os olhos acima das características. */
+main #cards .card[data-price] small{gap:.06cqw;text-shadow:0 1px 2px #000,0 0 3px #000,1px 1px 1px #000}
+main #cards .card[data-price]:has(.traitName:nth-child(3)) small{font-size:.61cqw;gap:0}
+@media(min-width:1000px){main #cards .card[data-price]:has(.traitName:nth-child(3)) small :is(.insignia,.crest){max-height:.88cqw;max-width:.88cqw}}

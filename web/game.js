@@ -59,7 +59,7 @@ function move(from,to){if(phase!=='prep'||from==null||to==null)return;const a=me
 function choose(pos){if(phase!=='prep')return;if(heldItem){equipAt(pos);return}if(sel!==null&&sel!==pos){move(sel,pos);return}sel=me.pieces.some(u=>u.pos===pos)&&sel!==pos?pos:null;update()}
 function salePrice(u){return roster[u.id].cost*3**(u.star-1)-(u.star>1&&roster[u.id].cost>1?1:0)}
 function sell(){if(sel===null||phase!=='prep')return;const u=me.pieces.find(x=>x.pos===sel);if(!u)return;const remainingSlots=cap()-equipment(u).filter(id=>id===53).length;if(board(me).length-(u.pos<28?1:0)>remainingSlots)return msg('Mova um herói para a reserva antes de vender o Helicarrier.');const value=salePrice(u);gold+=value;equipment(u).forEach(grant);me.pieces=me.pieces.filter(x=>x!==u);sel=null;update();msg(roster[u.id].name+" · +"+value+" de ouro")}
-function art(id){return 'unit-'+id+'.webp?v=ink67'}
+function art(id){return 'unit-'+id+'.webp?v=edition68'}
 function stats(u){
  const h=roster[u.id];
  if(u.id===98){const [hp,def,atk]=sentinelLevels[(u.grade||1)-1];return {hp,atk,ap:0,range:3}}
@@ -1375,7 +1375,7 @@ function arenaPicker52(){
 if(typeof MutationObserver==='function')new MutationObserver(()=>{$('inside').scrollTop=0}).observe($('inside'),{childList:true});
 
 function portrait63(id){
- return '<span class="face63"><img alt="" src="'+heroPortraitURL(id)+'" style="width:122px;left:-35px;top:-5px"></span>'
+ return '<span class="face63"><img alt="" src="'+heroPortraitURL(id)+'" style="width:102px;left:50%;transform:translateX(-50%);top:-3px"></span>'
 }
 const passive63=document.createElement('aside');
 passive63.id='passive63';passive63.hidden=true;passive63.setAttribute('role','tooltip');document.body.append(passive63);
