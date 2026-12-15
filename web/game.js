@@ -1244,12 +1244,34 @@ function resources49(){
  if(fresh||Number(previous)!==hp){
   bar.owner49=me;bar.dataset.band=hp>60?'high':hp>25?'mid':'low';
   bar.setAttribute('aria-valuenow',hp);bar.title='Vida do agente · '+hp+'/100';
-  bar.style.setProperty('--hp',hp/100);$('agentHealth').textContent=hp;
+  bar.style.setProperty('--hp',hp/100);digits50($('agentHealth'),hp);
   if(!fresh)animate(bar,hp<Number(previous))
  }
  if(wallet.textContent!==String(gold)){
-  wallet.textContent=gold;
+  digits50(wallet,gold);
   if(!fresh)animate(wallet.parentElement)
  }
 }
 
+
+function digits50(node,value){
+ const glyphs=[
+  'M3 0H13L16 3V21L13 24H3L0 21V3ZM5 5V19H11V5Z',
+  'M0 4L6 0H10V24H4V6L0 8Z',
+  'M0 3L3 0H13L16 3V11L5 18V19H16V24H0V16L11 9V5H5V8H0Z',
+  'M0 0H13L16 3V10L13 12L16 14V21L13 24H0V19H10V14H3V10H10V5H0Z',
+  'M6 0H12L5 14H10V8H15V14H17V19H15V24H10V19H0V14Z',
+  'M0 0H16V5H5V9H13L16 12V21L13 24H0V19H10V14H0Z',
+  'M3 0H16V5H5V9H13L16 12V21L13 24H3L0 21V3ZM5 14V19H11V14Z',
+  'M0 0H16V5L8 24H2L10 5H0Z',
+  'M3 0H13L16 3V10L14 12L16 14V21L13 24H3L0 21V14L2 12L0 10V3ZM5 5V10H11V5ZM5 14V19H11V14Z',
+  'M3 0H13L16 3V21L13 24H0V19H11V15H3L0 12V3ZM5 5V10H11V5Z'
+ ];
+ let width=0,paths='';
+ for(const digit of String(value)){
+  if(!glyphs[digit]){node.textContent=value;return}
+  paths+='<path transform="translate('+width+' 0)" d="'+glyphs[digit]+'"/>';
+  width+=digit==='1'?12:19;
+ }
+ node.innerHTML='<span class="read50">'+value+'</span><svg class="digits50" aria-hidden="true" viewBox="0 0 '+(width+2)+' 24" style="width:'+((width+2)/24)+'em"><g fill="currentColor" fill-rule="evenodd" transform="translate(4 0) skewX(-9)">'+paths+'</g></svg>';
+}
