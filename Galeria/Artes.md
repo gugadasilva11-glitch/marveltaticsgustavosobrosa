@@ -96,3 +96,7 @@ Referências de capas, painéis e ilustrações. As imagens e os personagens per
 - **Magneto** — [X-Men Vol 7 15 Unknown Comic Books Exclusive Virgin Variant](https://marvel.fandom.com/wiki/File:X-Men_Vol_7_15_Unknown_Comic_Books_Exclusive_Virgin_Variant.jpg)
 - **Professor X** — [Charles Xavier (Earth-616) from Astonishing X-Men Vol 3 10 001](https://marvel.fandom.com/wiki/File:Charles_Xavier_%28Earth-616%29_from_Astonishing_X-Men_Vol_3_10_001.jpg)
 - **Surfista Prateado** — [Silver Surfer The Best Defense Vol 1 1 Skan Variant Textless](https://marvel.fandom.com/wiki/File:Silver_Surfer_The_Best_Defense_Vol_1_1_Skan_Variant_Textless.jpg)
+
+## Patrulhas da Hydra
+
+Os quatro retratos de recruta, fuzileiro, escudeiro e granadeiro foram gerados para este projeto com base na referência visual fornecida pelo jogador.
