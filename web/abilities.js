@@ -66,14 +66,10 @@ function castSignature(u,t,foes,friends){
   fx('beam',u.pos,ally.pos,'#8cdb99');pulse();later(1,pulse);later(2,pulse);break;
  }
  case 'shadowDive':{
-  const target=foes.filter(v=>v.hp>0).sort((a,b)=>a.hp-b.hp||dist(a.pos,u.pos)-dist(b.pos,u.pos)||a.pos-b.pos)[0];
+  const target=weak48(u,foes);
   if(!target)break;
-  const cells=Array.from({length:70},(_,i)=>i).filter(n=>openCell(n,u));
-  cells.sort((a,b)=>dist(a,target.pos)-dist(b,target.pos)||dist(a,u.pos)-dist(b,u.pos));
-  u.phaseVictim=target;u.phaseCharge=true;u.motionTarget=target;
-  beginDisplacement(u,cells[0]??u.pos);u.phaseStart=elapsed;
-  u.target=target;u.face=hex(target.pos).x<hex(u.pos).x;
-  u.end=elapsed+.62;u.cd=.63;
+  u.phaseVictim=u.target=u.motionTarget=target;u.phaseCharge=true;
+  u.phaseStart=elapsed;u.risen48=false;u.end=elapsed+diveEnd48;u.cd=diveEnd48;
   break;
  }
  case 'crossBatons':{
@@ -217,3 +213,38 @@ function castExpansion(u,t,foes,friends,amt){
  }
 }
 
+
+const diveDown48=.24,diveRise48=diveDown48+1,diveEnd48=diveRise48+.24;
+function below48(u,time=elapsed){
+ if(u.phaseStart==null)return false;
+ const age=time-u.phaseStart;
+ return age>=diveDown48-1e-8&&age<diveRise48-1e-8;
+}
+function weak48(u,foes){
+ return foes.filter(v=>v.hp>0&&!below48(v)).sort((a,b)=>a.hp-b.hp||dist(a.pos,u.pos)-dist(b.pos,u.pos)||a.pos-b.pos)[0]
+}
+function behind48(u,t){
+ // Choose in canonical coordinates so both seats agree, even when the board is mirrored.
+ const p=boardPoint(t.pos),front=boardPoint(t.target?.hp>0?t.target.pos:u.pos);
+ let dx=p.x-front.x,dy=p.y-front.y;
+ if(!dx&&!dy)dy=t.side?-1:1;
+ const angle=n=>{const q=boardPoint(n),x=q.x-p.x,y=q.y-p.y;return (x*dx+y*dy)/Math.hypot(x,y)};
+ const cells=Array.from({length:70},(_,i)=>i).filter(n=>n!==t.pos&&openCell(n,u));
+ cells.sort((a,b)=>dist(a,t.pos)-dist(b,t.pos)||angle(b)-angle(a)||a-b);
+ return cells[0]??u.pos;
+}
+function advanceDive48(u){
+ if(u.phaseStart==null||u.hp<=0)return;
+ const age=elapsed-u.phaseStart;
+ if(!u.risen48&&age>=diveRise48-1e-8){
+  u.risen48=true;
+  const t=u.phaseVictim?.hp>0&&!below48(u.phaseVictim)?u.phaseVictim:weak48(u,units.filter(v=>v.side!==u.side));
+  if(t){
+   u.target=u.phaseVictim=u.motionTarget=t;
+   u.pos=behind48(u,t);
+   u.face=hex(t.pos).x<hex(u.pos).x;
+  }else u.phaseVictim=null;
+  u.from=u.pos;u.visualOrigin=null;u.moveAt=-2;u.leg=null;
+ }
+ if(age>=diveEnd48-1e-8){u.phaseStart=null;u.cd=0}
+}

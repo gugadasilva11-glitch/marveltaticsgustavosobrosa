@@ -39,7 +39,7 @@ Object.assign(descriptions,{
  "widowSiphon": "Dispara uma descarga de 160% de PH. Ao atingir, transfere até 14 de Energia do alvo para a Viúva.",
  "cableArrow": "Acerta o inimigo mais distante por 150% de AD e o puxa uma casa na sua direção se o caminho estiver livre.",
  "empathy": "Cria um vínculo com o aliado de menor porcentagem de Vida. Recupera 70% de PH na hora e em mais dois pulsos, um por segundo.",
- "shadowDive": "Atravessa o chão e reaparece ao lado do inimigo com menos Vida. Seu próximo ataque básico causa 100% de dano físico adicional.",
+ "shadowDive": "Mergulha no chão por 1 segundo e reaparece atrás do inimigo com menos Vida ou na casa livre mais próxima. Seu próximo ataque básico causa 100% de dano físico adicional.",
  "crossBatons": "Golpeia com os bastões duas vezes, causando 95% do ataque físico por golpe. Se atingir dois inimigos adjacentes, ganha 25% de velocidade de ataque por 4 s.",
  "beastVault": "Salta para o outro lado do alvo e o golpeia por 170% de AD. Ao pousar, ganha escudo de 50% de AD por inimigo adjacente, até três.",
  "barBrawl": "Quebra até 120% de AD do escudo do alvo e ganha um escudo desse valor. Em seguida, dá um golpe físico de 175% de AD."

@@ -65,8 +65,9 @@ function poseStyle(u,anim){
 }
 function drawCombatPose(ctx,u,anim,f,size,time,aim=0){
  if(u.id===11&&anim==='cast'){
-  const t=Math.min(1,Math.max(0,(time-u.motionStart)/Math.max(.01,u.end-u.motionStart)));
-  const depth=Math.min(1,t*3,(1-t)*3);
+  const age=time-(u.phaseStart??u.motionStart);
+  if(age>=diveDown48&&age<diveRise48)return;
+  const depth=age<diveDown48?poseEase(age/diveDown48):1-poseEase((age-diveRise48)/(diveEnd48-diveRise48));
   ctx.save();ctx.globalAlpha=.45+.55*depth;ctx.strokeStyle='#ffe177';ctx.lineWidth=2;
   ctx.beginPath();ctx.ellipse(0,0,9+depth*14,3+depth*3,0,0,Math.PI*2);ctx.stroke();
   ctx.beginPath();ctx.rect(-size.side,-size.side,size.side*2,size.side);ctx.clip();

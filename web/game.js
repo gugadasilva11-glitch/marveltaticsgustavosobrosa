@@ -463,7 +463,7 @@ function effectiveDefense(u,magic,enemies){
  return (base+(has(u,20)?15*enemies.filter(v=>v.target===u).length:0))*(1+(u.intellect||0));
 }
 function hit(a,b,n,magic,basic=false,proc=false,ignoreArmor=false){
- if(b.hp<=0)return 0;
+ if(b.hp<=0||below48(b))return 0;
  const powered=basic&&!proc&&a.cageCharged;
  if(powered)n+=a.atk;
  n=modifyIncoming(a,b,n,basic,proc);if(n<=0)return 0;
@@ -619,12 +619,12 @@ function tick(dt){
  if(elapsed>=limit47-1e-8){closeBattle47();return}
 
  if(elapsed>=3){refreshHunt(0);refreshHunt(1)}
- for(const v of units){tickStarkBurn(v);uniquePulse45(v)}
+ for(const v of units){advanceDive48(v);tickStarkBurn(v);uniquePulse45(v)}
  for(const e of effects)if(e.kind==='strike'&&!e.played45&&e.t<=elapsed){e.played45=true;sfx45(e.weapon,e.source?.id)}
  for(const e of [...effects])if(e.events)while(e.events.length&&e.events[0].at<=elapsed)e.events.shift().apply();
- effects=effects.filter(e=>e.end>elapsed);for(const u of units){gearPulse(u);if(has(u,18)&&u.hp>0&&elapsed>=(u.flareAt??2.5)){u.flareAt=elapsed+2.5;const t=units.find(v=>v.side!==u.side&&v.hp>0&&dist(u.pos,v.pos)<=2);if(t)hit(u,t,40,true,false,true)}if(u.shield&&elapsed>=u.until)explode(u);if(u.hp<=0||u.stun>elapsed||u.seed45||u.return45)continue;const enemies=units.filter(v=>v.side!==u.side&&v.hp>0);
+ effects=effects.filter(e=>e.end>elapsed);for(const u of units){if(u.phaseStart!=null)continue;gearPulse(u);if(has(u,18)&&u.hp>0&&elapsed>=(u.flareAt??2.5)){u.flareAt=elapsed+2.5;const t=units.find(v=>v.side!==u.side&&v.hp>0&&dist(u.pos,v.pos)<=2);if(t)hit(u,t,40,true,false,true)}if(u.shield&&elapsed>=u.until)explode(u);if(u.hp<=0||u.stun>elapsed||u.seed45||u.return45)continue;const enemies=units.filter(v=>v.side!==u.side&&v.hp>0&&!below48(v));
  if(!enemies.length)continue;
- const forced=forcedTarget(u,enemies)||(u.phaseCharge&&u.phaseVictim?.hp>0?u.phaseVictim:null);
+ const forced=u.phaseCharge&&enemies.includes(u.phaseVictim)?u.phaseVictim:forcedTarget(u,enemies);
  const rotation=forced?.summon&&forced.tauntUntil>elapsed?null:confusionTargets(u);
  // Keep shooting from cover instead of chasing a marked enemy outside range.
  const shooter=shooterStats.has(u.id)||backlineMages.has(u.id);
@@ -653,6 +653,7 @@ let previewHero=null,previewStar=1,previewAnim='idle';
 function drawPreview(ms){
  const c=$('motion');if(!c)return;const g=c.getContext('2d'),t=(ms%1600)/1600;
  g.setTransform(3,0,0,3,0,0);g.clearRect(0,0,256,96);g.imageSmoothingEnabled=true;
+ if(previewHero===11&&previewAnim==='cast')return previewDive48(g,ms);
  const run=previewAnim==='run',atk=previewAnim==='attack'||previewAnim==='cast',n=framesFor(previewHero),cycle=t*1.45,mode=atk&&cycle>=1?'idle':previewAnim;
  const f=(mode==='attack'||mode==='cast')?Math.floor(cycle*n):(run?Math.floor(ms*n/(gaitSeconds*1000)):Math.floor(ms/100))%n;
  const hero=roster[previewHero],ability=previewAnim==='cast';
@@ -734,7 +735,7 @@ function frame(ms){refreshSheet(ms);if(mobileScreen.matches&&ms-last<32){request
   ctx.fill();ctx.strokeStyle=dragging?'#a7e3f59c':'#d1efff52';ctx.lineWidth=dragging?1.6:1.15;ctx.stroke();
  }
 
- const display=phase==='fight'?units.filter(u=>u.hp>0):[...deployment(me).map(u=>({...u,side:0,pos:posOf(u,0)})),...deployment(enemy).map(u=>({...u,side:1,pos:posOf(u,1)}))];
+ const display=phase==='fight'?units.filter(u=>u.hp>0&&!below48(u)):[...deployment(me).map(u=>({...u,side:0,pos:posOf(u,0)})),...deployment(enemy).map(u=>({...u,side:1,pos:posOf(u,1)}))];
  const hovered=barPointer&&!carry?.moving&&!heldItem&&!pinnedHero?hitPos({clientX:barPointer.x,clientY:barPointer.y}):null;
  if(hoverCell!==hovered){hoverCell=hovered;hoverStart=ms}
  const blend=lessMotion.matches?1:Math.min(1,(ms-hoverStart)/160);
@@ -759,7 +760,7 @@ function frame(ms){refreshSheet(ms);if(mobileScreen.matches&&ms-last<32){request
   if(anim==='run'&&!lessMotion.matches){
    const stride45=Math.min(1,Math.max(0,(elapsed-u.motionStart)/walkSeconds));
    if(u.id===12){const mist=Math.sin(stride45*Math.PI);ctx.fillStyle='#a055db85';for(let j=0;j<5;j++){ctx.beginPath();ctx.arc(Math.cos(j*5)*18,-10-j*13,Math.max(0,14*mist),0,7);ctx.fill()}ctx.globalAlpha=1-.96*mist}
-   if(u.id===11){ctx.beginPath();ctx.rect(-80,-145,160,145);ctx.clip();ctx.translate(0,Math.sin(Math.PI*stride45)*size.visible*.68)}
+
   }
   drawCombatPose(ctx,u,anim,f,size,elapsed,aim)
  }ctx.restore();if(u.confusion?.until>elapsed){ctx.save();ctx.strokeStyle='#df87fa';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y-sz+16,12,4,0,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#f4bcff';ctx.beginPath();ctx.arc(x+11*Math.cos(elapsed*7),y-sz+16+3*Math.sin(elapsed*7),2.5,0,Math.PI*2);ctx.fill();ctx.restore()}if(u.starkBurn){ctx.fillStyle='#ffb35e';ctx.font='bold 11px Consolas';ctx.textAlign='center';ctx.fillText('QUEIMADURA',x,y+14)}const by=Math.max(4,y-sz+10);drawVitals(u,x,by);teamVisual(u,x,y,by);equipment(u).slice(0,3).forEach((id,i)=>{const icon=gearArt[id];if(icon.complete&&icon.naturalWidth)ctx.drawImage(icon,x-18+i*13,by+11,12,12)});
@@ -938,7 +939,7 @@ function contain(u){
 }
 function forcedTarget(u,enemies){
  return enemies.find(v=>v.summon&&v.tauntUntil>elapsed)||
-  (u.quarry?.hp>0&&u.quarry.side!==u.side?u.quarry:null);
+  (u.quarry?.hp>0&&!below48(u.quarry)&&u.quarry.side!==u.side?u.quarry:null);
 }
 function teamVisual(u,x,y,by){
  if(phase!=='fight')return;
@@ -1213,4 +1214,19 @@ if(typeof document!=='undefined'&&typeof window!=='undefined')soundSetup45();
 
 function gem45(){
  return '<svg class="gem45" viewBox="0 0 84 18" aria-hidden="true"><path fill="#120e1c" d="M0 0H84L76 8H55L50 17H34L29 8H8Z"/><path fill="#b59257" d="M3 0H81L75 6H53L48 15H36L31 6H9Z"/><path fill="#f6d791" d="M5 0H30L26 3H9ZM54 0H79L75 3H58Z"/><path fill="#201428" d="M32 0H52L47 13H37Z"/><path fill="var(--tint)" d="M42 0L49 5L42 14L35 5Z"/><path fill="currentColor" d="M42 0L45 5L42 13L38 5Z"/><path fill="#fff9cd" d="M42 0L41 5H37Z"/></svg>';
+}
+
+function previewDive48(g,ms){
+ const t=(ms%3000)/1000,emerged=t>=diveRise48;
+ const target=142,hitAt=diveEnd48+.19;
+ g.fillStyle='#253748';g.fillRect(0,0,256,96);g.fillStyle='#53695c';g.fillRect(0,84,256,2);
+ g.save();g.translate(target,85);g.scale(-1,1);
+ if(t>=hitAt&&t<hitAt+.14)g.filter='brightness(1.6)';
+ g.drawImage(sprite(33,'idle',Math.floor(ms/100)),-38,-73,78,78);g.restore();
+ if(t>=diveDown48&&!emerged)return;
+ const attack=t>=diveEnd48&&t<diveEnd48+.56;
+ const actor={id:11,range:1,star:previewStar,phaseStart:0,motionStart:attack?diveEnd48:0,end:attack?diveEnd48+.56:diveEnd48,releaseAt:hitAt,strikeKind:attack?'brawl':'phase'};
+ g.save();g.translate(emerged?204:53,85);if(emerged)g.scale(-1,1);
+ drawCombatPose(g,actor,t<diveEnd48?'cast':attack?'attack':'idle',Math.floor(t*12),{side:94,foot:87,visible:77},t,0);g.restore();
+ if(t>=hitAt&&t<hitAt+.23)paintStrike(g,{weapon:'brawl',actorId:11,path:[0,1],ability:false,t:hitAt,end:hitAt+.23,color:'#ffe177'},t,n=>({x:n?target:204,y:68}));
 }

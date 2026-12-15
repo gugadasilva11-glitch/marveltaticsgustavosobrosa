@@ -18,7 +18,7 @@ const expansionData=[
    23
   ],
   "skill": "Intangibilidade",
-  "effect": "Atravessa o chão e reaparece ao lado do inimigo com menos Vida. Seu próximo ataque básico causa 100% de dano físico adicional.",
+  "effect": "Mergulha no chão por 1 segundo e reaparece atrás do inimigo com menos Vida ou na casa livre mais próxima. Seu próximo ataque básico causa 100% de dano físico adicional.",
   "cost": 1
  },
  {

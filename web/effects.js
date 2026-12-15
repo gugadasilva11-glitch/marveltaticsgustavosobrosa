@@ -18,11 +18,6 @@ function walkTo(u,dest){
  u.leg={at:elapsed,to:dest};u.anim='run';u.motionStart=elapsed;u.end=elapsed+walkSeconds;
 }
 function actorPoint(unit,time){
- if(unit.phaseStart!=null&&time-unit.phaseStart<.62){
-  const progress=Math.min(1,Math.max(0,(time-unit.phaseStart-.20)/.22));
-  const from=unit.visualOrigin,to=hex(unit.pos);
-  return {x:from.x+(to.x-from.x)*progress,y:from.y+(to.y-from.y)*progress};
- }
  const to=hex(unit.pos),from=unit.visualOrigin??hex(unit.from??unit.pos),blend=Math.min(1,Math.max(0,(time-(unit.moveAt??-2))/(walkingLeg(unit)?walkSeconds:.32)));
  return {x:from.x+(to.x-from.x)*blend,y:from.y+(to.y-from.y)*blend};
 }
