@@ -1,6 +1,14 @@
 # Marvel tatics
 
-**Baixar no PC** — Clique em **Code → Download ZIP** e extraia a pasta inteira. Execute **Preparar jogo.cmd** uma vez no Windows. Ele reúne as partes do EXE e do APK e verifica os dois arquivos com SHA-256. Para jogar sozinho, basta o executável. Para criar uma sala, siga as instruções abaixo.
+## [Baixar a versão mais recente para Windows e Android](https://github.com/gugadasilva11-glitch/marveltaticsgustavosobrosa/releases/latest)
+
+No Windows, baixe o ZIP da versão, extraia tudo e abra o executável. Para jogar sozinho, você também pode baixar apenas o EXE. No Android, escolha o APK.
+
+A versão atual inclui os [94 retratos dos heróis](Galeria/HQ-94.png) e as [quatro fichas da Hydra](Galeria/Patrulhas%20da%20Hydra.png).
+
+### Baixar o código do jogo
+
+Clique em **Code → Download ZIP** e extraia a pasta inteira. Execute **Preparar jogo.cmd** uma vez no Windows. Ele reúne as partes do EXE e do APK e verifica os dois arquivos com SHA-256. Para jogar sozinho, basta o executável. Para criar uma sala, siga as instruções abaixo.
 
 Se preferir usar o código-fonte, execute `python servidor/servidor.py` com Python 3 instalado na pasta do jogo.
 
@@ -11,6 +19,7 @@ Abra **Marvel tatics.exe** no Windows 64 bits. Ele inicia o servidor no computad
 - [Guias](Guias/) contém o [manual do jogador](Guias/Manual%20do%20jogador.pdf) e as listas de heróis.
 - [Galeria](Galeria/) reúne os [94 retratos](Galeria/HQ-94.png), os movimentos e as fontes das artes.
 - [pacotes](pacotes/) guarda as partes dos instaladores. Depois de executar **Preparar jogo.cmd**, o APK fica nessa pasta e o executável fica na raiz.
+- [Balanceamento](Balanceamento/) contém os simuladores e os resultados das ligas.
 - **web**, **servidor** e **android** contêm o código do jogo.
 
 ## Como jogar com amigos

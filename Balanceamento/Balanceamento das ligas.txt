@@ -1,0 +1,210 @@
+﻿MARVEL TATICS | TESTE DE BALANCEAMENTO
+Cable e as características em lobbies completos de sete agentes
+
+RESULTADO PARA CABLE
+Em 90 pares, Cable terminou em 3,99º lugar em média. Os comparadores terminaram em 3,94º. Uma colocação menor é melhor.
+Diferença pareada (Cable menos comparador): 0,04 posição. Intervalo de 95% por reamostragem das sementes: -0,13 a 0,21.
+Cable chegou ao top 3 em 40/90 ligas e venceu 12. Os comparadores chegaram ao top 3 em 38/90 e venceram 11.
+Decisão sugerida: manter Cable como está. Os resultados também são compatíveis com pequenas vantagens ou desvantagens.
+
+COMPARADORES • 30 pares por herói
+Tremor — Daisy Johnson  |  Cable 4,23º  |  Comparador 4,03º  |  vitórias na liga 1 x 1
+Coração de Ferro  |  Cable 4,13º  |  Comparador 3,97º  |  vitórias na liga 3 x 4
+Dominó  |  Cable 3,60º  |  Comparador 3,83º  |  vitórias na liga 8 x 6
+
+PRIORIDADES PARA TESTAR
+A prioridade é reduzir levemente o dano de ataque dos patamares iniciais de Heróis de Aluguel e Artistas Marciais. O teste de valores abaixo foi feito somente no simulador.
+O ganho em pontos percentuais mede quantas vitórias o patamar acrescentou nas mesmas lutas, alternando os lados da arena.
+
+Heróis de Aluguel  |  proposta para 2/4 integrantes: +9/+18 para +8/+15 de AD
+  Patamar 1: 303 formações em 60 ligas. Atual contra o patamar anterior: 8,3 p.p. (IC 95% 5,9 a 11,0). Atual contra a proposta: 1,5 p.p.
+  Patamar 2: 72 formações em 36 ligas. Atual contra o patamar anterior: 11,8 p.p. (IC 95% 6,3 a 17,7). Atual contra a proposta: 4,2 p.p.
+
+Artistas Marciais  |  proposta para 2/4 integrantes: +10/+20 para +8/+17 de AD
+  Patamar 1: 362 formações em 60 ligas. Atual contra o patamar anterior: 7,3 p.p. (IC 95% 5,5 a 9,3). Atual contra a proposta: 1,5 p.p.
+  Patamar 2: 29 formações em 19 ligas. Atual contra o patamar anterior: 13,8 p.p. (IC 95% 5,0 a 21,2). Atual contra a proposta: 3,4 p.p.
+
+Os valores dos dois grupos foram testados separadamente. Há heróis que ativam ambos. Somar os dois resultados superestimaria a precisão da estimativa.
+Asgard teve um sinal positivo que merece outra amostra. Para grupos raros ou patamares com poucas formações, vale montar ligas direcionadas antes de alterar o bônus.
+
+COMO O ESTUDO FOI FEITO
+• 180 ligas pareadas (sementes 1000–1089) e 60 orgânicas (2000–2059). Cada liga começou com sete agentes e terminou com um vencedor. As três primeiras rodadas foram contra a Hydra.
+• Em cada par, o mesmo assento priorizou Cable ou um comparador, com o mesmo orçamento e semente. A primeira vaga elegível de custo 4 foi controlada. O agente pagou o preço normal e retirou uma cópia da reserva compartilhada. Os 180 agentes focais colocaram o herói em campo.
+• Os bots variaram o foco em economia, pressão e compra de cópias, as características preferidas e a formação. Usaram componentes, receitas, itens, banco, experiência e promoções do jogo. Quando restou um número ímpar de jogadores, o agente adicional enfrentou uma cópia de outra formação.
+• As 60 ligas orgânicas sortearam a loja normalmente. Nos confrontos reais entre dois assentos das rodadas 4, 7 e 11, foram repetidos os dois lados do tabuleiro. Em cada repetição, somente a equipe em análise perdeu o patamar mais alto de uma sinergia. Heróis, itens, posições e semente foram preservados.
+• Houve 6324 replays de diagnóstico e 2616 no teste de valores alternativos, incluindo os respectivos controles. Os intervalos das sinergias usam a liga como unidade de reamostragem. São comparações exploratórias, sem correção por múltiplos testes.
+• Os bots usam posicionamentos e prioridades predefinidos. Os resultados medem esse ambiente e esses marcos; jogadores humanos podem explorar formações, emblemas e picos tardios diferentes.
+
+TODAS AS CARACTERÍSTICAS • ganho atual em relação ao patamar imediatamente anterior
+Formato: integrantes necessários | formações | ligas | ganho em p.p.
+
+Vingadores
+  3 integrantes | 16 formações | 12 ligas | 0,0 p.p.
+  5 integrantes | sem observações nos marcos avaliados
+  7 integrantes | sem observações nos marcos avaliados
+  9 integrantes | sem observações nos marcos avaliados
+
+X-Men
+  3 integrantes | 19 formações | 15 ligas | 5,3 p.p.
+  5 integrantes | 1 formações | 1 ligas | 0,0 p.p.
+  7 integrantes | sem observações nos marcos avaliados
+  9 integrantes | sem observações nos marcos avaliados
+
+Guardiões
+  2 integrantes | 182 formações | 55 ligas | 1,9 p.p.
+  4 integrantes | 13 formações | 9 ligas | 7,7 p.p.
+  6 integrantes | sem observações nos marcos avaliados
+
+Quarteto
+  2 integrantes | 24 formações | 18 ligas | 0,0 p.p.
+  4 integrantes | sem observações nos marcos avaliados
+  6 integrantes | sem observações nos marcos avaliados
+
+Defensores
+  2 integrantes | 294 formações | 58 ligas | 3,1 p.p.
+  4 integrantes | 65 formações | 32 ligas | 3,8 p.p.
+  6 integrantes | sem observações nos marcos avaliados
+
+S.H.I.E.L.D.
+  2 integrantes | 159 formações | 51 ligas | 3,1 p.p.
+  4 integrantes | 18 formações | 15 ligas | 0,0 p.p.
+  6 integrantes | sem observações nos marcos avaliados
+
+Wakanda
+  2 integrantes | 92 formações | 43 ligas | 3,3 p.p.
+  4 integrantes | 2 formações | 1 ligas | 0,0 p.p.
+
+Asgard
+  2 integrantes | 50 formações | 21 ligas | 9,0 p.p.
+  4 integrantes | sem observações nos marcos avaliados
+  6 integrantes | sem observações nos marcos avaliados
+
+Aranhaverso
+  2 integrantes | 65 formações | 32 ligas | 0,0 p.p.
+  4 integrantes | sem observações nos marcos avaliados
+
+X-Force
+  2 integrantes | 32 formações | 21 ligas | 1,6 p.p.
+  4 integrantes | sem observações nos marcos avaliados
+  6 integrantes | sem observações nos marcos avaliados
+
+Novos Mutantes
+  2 integrantes | 41 formações | 21 ligas | 3,7 p.p.
+  3 integrantes | 6 formações | 5 ligas | 0,0 p.p.
+  5 integrantes | sem observações nos marcos avaliados
+
+Inumanos
+  2 integrantes | 56 formações | 30 ligas | 0,0 p.p.
+  4 integrantes | sem observações nos marcos avaliados
+  6 integrantes | sem observações nos marcos avaliados
+
+Eternos
+  2 integrantes | 3 formações | 3 ligas | 0,0 p.p.
+  3 integrantes | sem observações nos marcos avaliados
+  5 integrantes | sem observações nos marcos avaliados
+
+Filhos da Meia-Noite
+  2 integrantes | 38 formações | 23 ligas | 2,6 p.p.
+  4 integrantes | sem observações nos marcos avaliados
+  6 integrantes | sem observações nos marcos avaliados
+
+Mestres das Artes Místicas
+  2 integrantes | 2 formações | 2 ligas | 0,0 p.p.
+  3 integrantes | sem observações nos marcos avaliados
+  5 integrantes | sem observações nos marcos avaliados
+
+Tropa Nova
+  2 integrantes | sem observações nos marcos avaliados
+  3 integrantes | sem observações nos marcos avaliados
+
+Atlântida
+  2 integrantes | 14 formações | 9 ligas | 7,1 p.p.
+  3 integrantes | sem observações nos marcos avaliados
+
+Campeões
+  2 integrantes | 185 formações | 55 ligas | 1,6 p.p.
+  4 integrantes | 28 formações | 20 ligas | 0,0 p.p.
+  6 integrantes | sem observações nos marcos avaliados
+
+Jovens Vingadores
+  2 integrantes | 37 formações | 20 ligas | 1,4 p.p.
+  4 integrantes | sem observações nos marcos avaliados
+  6 integrantes | sem observações nos marcos avaliados
+
+Heróis de Aluguel
+  2 integrantes | 303 formações | 60 ligas | 8,3 p.p.
+  4 integrantes | 72 formações | 36 ligas | 11,8 p.p.
+  6 integrantes | 1 formações | 1 ligas | 100,0 p.p.
+
+A-Force
+  2 integrantes | sem observações nos marcos avaliados
+  4 integrantes | sem observações nos marcos avaliados
+
+Iluminati
+  2 integrantes | 23 formações | 17 ligas | 0,0 p.p.
+  4 integrantes | sem observações nos marcos avaliados
+  6 integrantes | sem observações nos marcos avaliados
+
+Vingadores da Costa Oeste
+  2 integrantes | 112 formações | 46 ligas | 0,4 p.p.
+  3 integrantes | 35 formações | 21 ligas | -4,3 p.p.
+  5 integrantes | sem observações nos marcos avaliados
+
+Excalibur
+  2 integrantes | 44 formações | 26 ligas | 5,7 p.p.
+  3 integrantes | 17 formações | 12 ligas | 0,0 p.p.
+  5 integrantes | sem observações nos marcos avaliados
+
+Força Fênix
+  2 integrantes | 19 formações | 15 ligas | -2,6 p.p.
+  3 integrantes | 3 formações | 3 ligas | 0,0 p.p.
+  5 integrantes | sem observações nos marcos avaliados
+
+Ultimates
+  2 integrantes | 4 formações | 4 ligas | 0,0 p.p.
+  3 integrantes | sem observações nos marcos avaliados
+  5 integrantes | sem observações nos marcos avaliados
+
+Poder Cósmico
+  2 integrantes | sem observações nos marcos avaliados
+  4 integrantes | sem observações nos marcos avaliados
+
+Arma X
+  2 integrantes | 1 formações | 1 ligas | 0,0 p.p.
+  3 integrantes | sem observações nos marcos avaliados
+
+Arsenal
+  2 integrantes | 60 formações | 30 ligas | 2,5 p.p.
+  4 integrantes | 2 formações | 2 ligas | 0,0 p.p.
+  6 integrantes | sem observações nos marcos avaliados
+
+Realeza
+  2 integrantes | 17 formações | 12 ligas | 5,9 p.p.
+  4 integrantes | sem observações nos marcos avaliados
+  6 integrantes | sem observações nos marcos avaliados
+
+Imortais
+  2 integrantes | 43 formações | 24 ligas | 4,7 p.p.
+  3 integrantes | 5 formações | 5 ligas | 0,0 p.p.
+  5 integrantes | sem observações nos marcos avaliados
+
+Artistas Marciais
+  2 integrantes | 362 formações | 60 ligas | 7,3 p.p.
+  4 integrantes | 29 formações | 19 ligas | 13,8 p.p.
+  6 integrantes | 1 formações | 1 ligas | 0,0 p.p.
+
+Dupla de Contrabandistas
+  2 integrantes | 20 formações | 14 ligas | 0,0 p.p.
+
+Velocistas
+  2 integrantes | sem observações nos marcos avaliados
+
+Energia Solar
+  2 integrantes | 7 formações | 7 ligas | 0,0 p.p.
+  3 integrantes | sem observações nos marcos avaliados
+
+REPETIR NA PASTA DO JOGO (NODE.JS)
+node simular-ligas.cjs --seed 1000 --pairs 90 --workers 4 --out pareadas.json
+node simular-ligas.cjs --seed 2000 --pairs 60 --workers 2 --natural --out organicas.json
+node medir-sinergias.cjs organicas.json patamares.json 4
+node medir-sinergias.cjs organicas.json proposta.json 4 --proposta

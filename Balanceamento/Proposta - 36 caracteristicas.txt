@@ -1,0 +1,539 @@
+﻿MARVEL TATICS   /   36 CARACTERÍSTICAS
+Proposta para revisão   •   94 heróis   •   bônus ainda não aplicados
+
+Os grupos, integrantes e quantidades para ativar cada nível são os atuais.
+Conte cada herói diferente em campo uma vez. Reserva e cópias repetidas não contam.
+Nos níveis 9 dos Vingadores e X-Men, o nono membro precisa de emblema.
+Cada nível conserva o anterior, salvo quando muda o valor ou a regra do mesmo efeito.
+Valores iniciais para teste. Por padrão, o efeito vale para os membros do grupo.
+Uma mesma morte só pode acionar uma fonte de ressurreição. Efeitos extras não ativam a si próprios.
+
+ÍNDICE   /   integrantes disponíveis   /   níveis de ativação
+
+01   Vingadores   •   8 heróis   •   3/5/7/9
+02   X-Men   •   8 heróis   •   3/5/7/9
+03   Guardiões   •   7 heróis   •   2/4/6
+04   Quarteto   •   8 heróis   •   2/4/6
+05   Defensores   •   8 heróis   •   2/4/6
+06   S.H.I.E.L.D.   •   7 heróis   •   2/4/6
+07   Wakanda   •   4 heróis   •   2/4
+08   Asgard   •   6 heróis   •   2/4/6
+09   Aranhaverso   •   4 heróis   •   2/4
+10   X-Force   •   6 heróis   •   2/4/6
+11   Novos Mutantes   •   4 heróis   •   2/3/4
+12   Inumanos   •   6 heróis   •   2/4/6
+13   Eternos   •   5 heróis   •   2/3/5
+14   Filhos da Meia-Noite   •   6 heróis   •   2/4/6
+15   Mestres das Artes Místicas   •   5 heróis   •   2/3/5
+16   Tropa Nova   •   3 heróis   •   2/3
+17   Atlântida   •   3 heróis   •   2/3
+18   Campeões   •   7 heróis   •   2/4/6
+19   Jovens Vingadores   •   6 heróis   •   2/4/6
+20   Heróis de Aluguel   •   8 heróis   •   2/4/6
+21   A-Force   •   5 heróis   •   2/4
+22   Iluminati   •   5 heróis   •   2/4/5
+23   Vingadores da Costa Oeste   •   5 heróis   •   2/3/5
+24   Excalibur   •   5 heróis   •   2/3/5
+25   Força Fênix   •   5 heróis   •   2/3/5
+26   Ultimates   •   5 heróis   •   2/3/5
+27   Poder Cósmico   •   4 heróis   •   2/4
+28   Arma X   •   3 heróis   •   2/3
+29   Arsenal   •   8 heróis   •   2/4/6
+30   Realeza   •   8 heróis   •   2/4/6
+31   Imortais   •   5 heróis   •   2/3/5
+32   Artistas Marciais   •   8 heróis   •   2/4/6
+33   Dupla de Contrabandistas   •   2 heróis   •   2
+34   Velocistas   •   2 heróis   •   2
+35   Energia Solar   •   3 heróis   •   2/3
+36   Super Inteligência   •   3 heróis   •   3
+
+──────────────────────────────────────────────────────────────
+01   VINGADORES   /   8 HERÓIS
+Formação de combate
+
+Quando um Vingador cai abaixo de 40% de Vida, o mais próximo o protege por 3 s. Cada protegido só pode acionar o resgate uma vez.
+
+(3)  O parceiro intercepta 25% do dano.
+(5)  Também ganha escudo de 12% da própria Vida.
+(7)  Os dois recuperam 20 de Energia.
+(9)  O primeiro resgate se estende a toda a equipe por 3 s.
+
+Integrantes
+   Capitão América · Homem de Ferro · Hulk · Viúva Negra · Thor · Feiticeira Escarlate · Gavião Arqueiro · Nick Fury
+
+
+──────────────────────────────────────────────────────────────
+02   X-MEN   /   8 HERÓIS
+Genes em evolução
+
+Cada X-Men se adapta ao primeiro tipo de dano recebido. O efeito dura até o fim da luta.
+
+(3)  Físico dá 20 de armadura. Mágico dá 20 de resistência mágica.
+(5)  A segunda exposição diferente desbloqueia a outra defesa.
+(7)  Ao mudar de adaptação, recupera 15% da Vida perdida uma vez.
+(9)  Todos os X-Men começam com ambas as defesas e a primeira habilidade custa 20 de Energia a menos.
+
+Integrantes
+   Ciclope · Wolverine · Kitty Pryde · Noturno · Tempestade · Jean Grey · Vampira · Professor X
+
+
+──────────────────────────────────────────────────────────────
+03   GUARDIÕES   /   7 HERÓIS
+Fogo coordenado
+
+Cada Guardião diferente que acerta o mesmo alvo adiciona uma marca por 4 s. Ao completar a sequência, as marcas são consumidas.
+
+(2)  2 marcas disparam um tiro de 60 de dano físico.
+(4)  3 marcas disparam um tiro de 150 que ricocheteia para outro inimigo com metade do dano.
+(6)  3 marcas convocam uma salva de 210 que atinge também os vizinhos com metade do dano.
+
+Integrantes
+   Senhor das Estrelas · Rocket · Gamora · Drax · Groot · Mantis · Nova — Richard Rider
+
+
+──────────────────────────────────────────────────────────────
+04   QUARTETO   /   8 HERÓIS
+Família fantástica
+
+Os integrantes dividem uma reserva de escudo. Ela protege primeiro o membro com menor porcentagem de Vida.
+
+(2)  A reserva vale 8% da soma da Vida máxima dos membros.
+(4)  Sobe para 12% e se redistribui ao mudar o aliado mais ferido.
+(6)  Sobe para 16% e recupera metade do valor uma vez aos 10 s.
+
+Integrantes
+   Tempestade · Senhor Fantástico · Mulher Invisível · Tocha Humana · Coisa · Homem-Aranha — Peter Parker · Mulher-Hulk · Motoqueiro Fantasma — Johnny Blaze
+
+
+──────────────────────────────────────────────────────────────
+05   DEFENSORES   /   8 HERÓIS
+Guarda de bairro
+
+Cada Defensor da frente escolhe o aliado mais próximo atrás dele. Um aliado só pode ter um guarda.
+
+(2)  O guarda absorve 15% do dano do protegido.
+(4)  Absorve 25% e cura 10% do dano que intercepta.
+(6)  Quando o protegido cai abaixo de 35%, o guarda troca de lugar com ele e ambos recebem escudo de 15% por 4 s, uma vez.
+
+Integrantes
+   Hulk · Demolidor · Jessica Jones · Luke Cage · Punho de Ferro · Misty Knight · Valquíria · Surfista Prateado
+
+
+──────────────────────────────────────────────────────────────
+06   S.H.I.E.L.D.   /   7 HERÓIS
+Alvo prioritário
+
+No início da luta, marca por 6 s o inimigo de maior ataque físico. Agentes ao alcance priorizam a marca, sem sair da posição.
+
+(2)  O primeiro disparo de cada agente na marca tem crítico garantido.
+(4)  Ao eliminar o alvo, a marca passa ao próximo por 4 s.
+(6)  Cada transferência concede 15 de Energia aos agentes e renova o crítico inicial.
+
+Integrantes
+   Capitão América · Viúva Negra · Gavião Arqueiro · Nick Fury · Harpia · Nakia · Tremor — Daisy Johnson
+
+
+──────────────────────────────────────────────────────────────
+07   WAKANDA   /   4 HERÓIS
+Vibranium
+
+Os wakandanos armazenam parte do dano sofrido após as defesas. A cada 5 s liberam a energia acumulada.
+
+(2)  Guardam 20%, até 15% da Vida máxima, e devolvem como dano mágico dividido entre vizinhos inimigos.
+(4)  Guardam 35%, até 25% da Vida. A descarga também protege o aliado mais próximo com escudo de mesmo valor por 3 s.
+
+Integrantes
+   Pantera Negra · Okoye · Nakia · Shuri
+
+
+──────────────────────────────────────────────────────────────
+08   ASGARD   /   6 HERÓIS
+Bifrost
+
+Cada asgardiano derrotado envia sua força ao aliado asgardiano mais ferido.
+
+(2)  O aliado recupera 12% da Vida máxima.
+(4)  Recupera 18% e recebe 20 de Energia.
+(6)  O primeiro asgardiano derrotado retorna após 3 s com 35% da Vida, sem repetir a herança.
+
+Integrantes
+   Thor · Volstagg · Lady Sif · Valquíria · Odin · Bill Raio Beta
+
+
+──────────────────────────────────────────────────────────────
+09   ARANHAVERSO   /   4 HERÓIS
+Sentido aranha
+
+O primeiro golpe que derrubaria um membro abaixo de 50% de Vida ativa uma esquiva e uma reação.
+
+(2)  Evita o golpe e salta uma casa livre para longe do agressor.
+(4)  Também prende o agressor ao chão por 2 s e dispara uma teia de 100 de dano mágico.
+
+Integrantes
+   Gwen-Aranha · Miles Morales · Homem-Aranha — Peter Parker · Mulher-Aranha — Jessica Drew
+
+
+──────────────────────────────────────────────────────────────
+10   X-FORCE   /   6 HERÓIS
+Operação de extração
+
+Ao cair abaixo de 25% da Vida, um inimigo fica marcado para execução. A equipe só pode marcar um por vez.
+
+(2)  O próximo ataque de X-Force contra a marca causa mais 8% da Vida perdida do alvo.
+(4)  O ataque causa 15% e cura o executor no mesmo valor.
+(6)  Ao eliminar a marca, os membros avançam até uma casa se necessário e recebem 35% de velocidade de ataque por 3 s.
+
+Integrantes
+   Wolverine · Míssil · Cable · Dominó · X-23 · Deadpool
+
+
+──────────────────────────────────────────────────────────────
+11   NOVOS MUTANTES   /   4 HERÓIS
+Sala de treinamento
+
+O primeiro integrante a usar uma habilidade vira mentor naquela luta.
+
+(2)  Os demais recebem 8 de Energia.
+(3)  O último a conjurar também recupera 25 de Energia após a primeira habilidade.
+(4)  Quando todos os membros vivos tiverem conjurado, o mentor repete sua habilidade uma vez com 60% da potência.
+
+Integrantes
+   Míssil · Mancha Solar · Magia · Magneto
+
+
+──────────────────────────────────────────────────────────────
+12   INUMANOS   /   6 HERÓIS
+Névoa terrígena
+
+Uma nuvem cobre o grupo mais numeroso de Inumanos por 6 s no início da luta.
+
+(2)  Quem começa na névoa ganha escudo de 10% da Vida.
+(4)  Ao sair da névoa, o membro libera uma onda de 80 de dano mágico em uma casa.
+(6)  Uma segunda nuvem aparece aos 8 s sobre o Inumano mais ferido.
+
+Integrantes
+   Karnak · Cristal · Ms. Marvel · Medusa · Tremor — Daisy Johnson · Raio Negro
+
+
+──────────────────────────────────────────────────────────────
+13   ETERNOS   /   5 HERÓIS
+Uni-Mente
+
+Cada primeira conjuração de um Eterno contribui com uma carga para o grupo.
+
+(2)  Com 2 cargas, todos os Eternos recuperam 12% da Vida perdida.
+(3)  Com 3, o próximo feitiço de cada um ganha 25% de potência.
+(5)  Com 5, um pulso de 250 de dano mágico atinge os três inimigos mais próximos do centro. Uma vez por combate.
+
+Integrantes
+   Sersi · Thena · Makkari · Ikaris · Gilgamesh
+
+
+──────────────────────────────────────────────────────────────
+14   FILHOS DA MEIA-NOITE   /   6 HERÓIS
+Dívida sobrenatural
+
+Cada inimigo derrotado deixa uma alma para o membro vivo mais ferido.
+
+(2)  Cada alma cura 8% da Vida máxima.
+(4)  Também dá 15 de Energia.
+(6)  A cada 3 almas, invoca um espírito por 5 s que ataca o adversário mais próximo por 65 de dano mágico por segundo.
+
+Integrantes
+   Wong · Elsa Bloodstone · Blade · Cavaleiro da Lua · Irmão Vodu · Motoqueiro Fantasma — Johnny Blaze
+
+
+──────────────────────────────────────────────────────────────
+15   MESTRES DAS ARTES MÍSTICAS   /   5 HERÓIS
+Círculo de conjuração
+
+O primeiro mestre a conjurar abre um círculo de uma casa ao seu redor por 5 s.
+
+(2)  Mestres no círculo recuperam 5 de Energia por segundo.
+(3)  O círculo acompanha o conjurador e também protege contra o primeiro efeito de controle.
+(5)  Quando fecha, repete a primeira habilidade ofensiva lançada dentro dele com 50% da potência, sem repetir controles ou ressurreições.
+
+Integrantes
+   Feiticeira Escarlate · Wong · Irmão Vodu · Doutor Estranho · Wiccano
+
+
+──────────────────────────────────────────────────────────────
+16   TROPA NOVA   /   3 HERÓIS
+Centurião
+
+O membro de maior nível começa como centurião. Desempate pelo custo e depois pela posição mais à frente.
+
+(2)  O centurião recebe 25 de Energia inicial e transfere o título ao cair.
+(3)  Ao receber o título, também dispara uma explosão de 140 de dano mágico em volta do alvo atual.
+
+Integrantes
+   Nova — Sam Alexander · Irani Rael · Nova — Richard Rider
+
+
+──────────────────────────────────────────────────────────────
+17   ATLÂNTIDA   /   3 HERÓIS
+Maré alta
+
+Uma onda atravessa a arena na direção inimiga aos 5 s.
+
+(2)  Empurra uma casa os inimigos da primeira linha e concede 15 de Energia aos atlantes.
+(3)  A onda retorna aos 10 s e cura cada atlante em 20% da Vida perdida.
+
+Integrantes
+   Namorita · Namora · Namor
+
+
+──────────────────────────────────────────────────────────────
+18   CAMPEÕES   /   7 HERÓIS
+Segunda chance
+
+O primeiro Campeão que cair abaixo de 35% da Vida pede reforço ao mais próximo.
+
+(2)  O parceiro concede escudo de 15% da Vida do protegido por 4 s.
+(4)  Os dois também ganham 30% de velocidade de ataque durante o escudo.
+(6)  Cada Campeão pode pedir reforço uma vez por combate.
+
+Integrantes
+   Gwen-Aranha · Patriota · Nova — Sam Alexander · Miles Morales · Namorita · Ms. Marvel · Coração de Ferro
+
+
+──────────────────────────────────────────────────────────────
+19   JOVENS VINGADORES   /   6 HERÓIS
+Passagem de bastão
+
+Uma carga começa no Jovem Vingador mais à frente e passa a outro membro após a conjuração.
+
+(2)  O portador recebe 10 de Energia ao pegar a carga.
+(4)  Recebe 18 e um escudo de 120 por 3 s.
+(6)  Quando todos os vivos receberam a carga, ganham 25 de Energia. Uma vez por combate.
+
+Integrantes
+   Patriota · Kate Bishop · Célere — Speed · Hulkling · América Chávez · Wiccano
+
+
+──────────────────────────────────────────────────────────────
+20   HERÓIS DE ALUGUEL   /   8 HERÓIS
+Contrato
+
+Um inimigo aleatório é marcado antes da luta. A recompensa exige que um membro participe da eliminação.
+
+(2)  Receba 1 de ouro se cumprir o contrato.
+(4)  O alvo passa a ser o inimigo com maior Vida e a recompensa sobe para 2.
+(6)  Ao cumprir o contrato, ganhe também uma atualização grátis na próxima loja. Limite de um contrato por rodada contra jogadores.
+
+Integrantes
+   Demolidor · Jessica Jones · Luke Cage · Punho de Ferro · Misty Knight · Colleen Wing · Shang-Chi · Hércules
+
+
+──────────────────────────────────────────────────────────────
+21   A-FORCE   /   5 HERÓIS
+Rede de proteção
+
+Cada escudo que expira ou quebra em uma integrante transfere parte do valor inicial à aliada mais ferida. Escudos transferidos não geram outros.
+
+(2)  Transfere 30% por 3 s. As integrantes começam com 80 de escudo.
+(4)  Transfere 50% e cura a protegida em 8% da Vida perdida.
+
+Integrantes
+   Mulher Invisível · Mulher-Hulk · Capitã Marvel — Carol Danvers · Spectrum — Monica Rambeau · Mulher-Aranha — Jessica Drew
+
+
+──────────────────────────────────────────────────────────────
+22   ILUMINATI   /   5 HERÓIS
+Plano de contingência
+
+O grupo analisa os primeiros 4 s de combate e identifica a principal fonte de dano inimiga.
+
+(2)  Os membros ganham 25 de defesa contra o tipo predominante por 8 s.
+(4)  Também reduzem em 20% o dano do maior agressor por 5 s.
+(5)  A análise se repete aos 12 s e a segunda proteção vale para toda a equipe.
+
+Integrantes
+   Pantera Negra · Fera · Doutor Estranho · Namor · Raio Negro
+
+
+──────────────────────────────────────────────────────────────
+23   VINGADORES DA COSTA OESTE   /   5 HERÓIS
+Fogo cruzado
+
+Dois membros em colunas diferentes que acertam o mesmo alvo em até 2 s ativam um disparo cruzado. Recarga de 2 s por alvo.
+
+(2)  O segundo acerto provoca um tiro extra de 50% do ataque do primeiro.
+(3)  O tiro extra pode causar crítico e reduz 20% da armadura por 3 s.
+(5)  O tiro atravessa o alvo e acerta o inimigo seguinte na mesma direção.
+
+Integrantes
+   Gavião Arqueiro · Coisa · Harpia · Kate Bishop · Cavaleiro da Lua
+
+
+──────────────────────────────────────────────────────────────
+24   EXCALIBUR   /   5 HERÓIS
+Outro Mundo
+
+Ao sofrer dano letal, o primeiro integrante entra em outra dimensão por 1,5 s.
+
+(2)  Retorna com 20% da Vida na casa livre mais próxima.
+(3)  Retorna com 35% e limpa efeitos negativos.
+(5)  Uma segunda pessoa diferente pode atravessar o portal. Cada herói só pode retornar uma vez.
+
+Integrantes
+   Colossus · Kitty Pryde · Noturno · Vampira · Magneto
+
+
+──────────────────────────────────────────────────────────────
+25   FORÇA FÊNIX   /   5 HERÓIS
+Centelha da Fênix
+
+Cada aliado que cai alimenta uma chama coletiva. Heróis revividos não geram outra chama.
+
+(2)  A primeira queda incendeia o agressor por 3 s, causando 3% da Vida máxima por segundo.
+(3)  Cada queda diferente também restaura 10 de Energia aos portadores.
+(5)  A terceira queda libera uma onda de fogo de 180 de dano mágico e cura os sobreviventes em 15%. A passiva de Jean continua independente.
+
+Integrantes
+   Ciclope · Colossus · Jean Grey · Magia · Namor
+
+
+──────────────────────────────────────────────────────────────
+26   ULTIMATES   /   5 HERÓIS
+Resposta global
+
+O grupo responde às conjurações inimigas com uma contraofensiva. A contagem é compartilhada.
+
+(2)  A cada 5 conjurações inimigas, o membro mais próximo dispara 120 de dano mágico contra o conjurador.
+(3)  Exige 4 e também reduz a velocidade de ataque do alvo em 25% por 3 s.
+(5)  Exige 3 e o disparo atinge inimigos adjacentes com metade do dano.
+
+Integrantes
+   Pantera Negra · América Chávez · Capitã Marvel — Carol Danvers · Spectrum — Monica Rambeau · Blue Marvel
+
+
+──────────────────────────────────────────────────────────────
+27   PODER CÓSMICO   /   4 HERÓIS
+Órbita
+
+Cada portador recebe um satélite que intercepta o primeiro projétil de ataque básico contra ele.
+
+(2)  O satélite absorve o disparo e devolve 50% do dano ao atacante.
+(4)  Recarga de 7 s e devolução de 80%. Golpes corpo a corpo continuam atravessando a órbita.
+
+Integrantes
+   Drax · Bill Raio Beta · Blue Marvel · Surfista Prateado
+
+
+──────────────────────────────────────────────────────────────
+28   ARMA X   /   3 HERÓIS
+Fator de cura
+
+Os três recuperam ferimentos ao permanecerem em combate. A regeneração para quando não há inimigo ao alcance.
+
+(2)  Após 3 ataques, recuperam 12% da Vida perdida.
+(3)  Abaixo de 40% da Vida, passam a se curar a cada 2 ataques e ganham 20% de velocidade de ataque.
+
+Integrantes
+   Wolverine · X-23 · Deadpool
+
+
+──────────────────────────────────────────────────────────────
+29   ARSENAL   /   8 HERÓIS
+Munição especial
+
+Os ataques básicos alternam tipos de munição. Disparos extras não avançam o contador.
+
+(2)  Cada 4º ataque perfura 35% da armadura.
+(4)  Cada 3º ataque alterna perfurante e incendiário. O incendiário causa 90 de dano mágico em 3 s.
+(6)  Cada 3º ataque reúne os dois efeitos e ricocheteia uma vez com metade do dano.
+
+Integrantes
+   Fera · Senhor das Estrelas · Elsa Bloodstone · Shuri · Cable · Dominó · Irani Rael · Coração de Ferro
+
+
+──────────────────────────────────────────────────────────────
+30   REALEZA   /   8 HERÓIS
+Sucessão
+
+O integrante de maior custo recebe a coroa. Desempate por estrelas e posição mais à frente.
+
+(2)  A coroa concede 15% de Vida máxima. Quando o portador cai, passa ao próximo.
+(4)  A cada sucessão, quem recebe a coroa também ganha 30 de Energia.
+(6)  Os súditos bloqueiam em conjunto o primeiro golpe letal no monarca, dividindo o dano restante sem cair abaixo de 1 de Vida. Uma vez por combate.
+
+Integrantes
+   Thor · Cristal · Namora · Medusa · Hulkling · Thena · Odin · Raio Negro
+
+
+──────────────────────────────────────────────────────────────
+31   IMORTAIS   /   5 HERÓIS
+Último fôlego
+
+Ao sofrerem dano letal, os Imortais continuam lutando com 1 de Vida por um curto período, sem receber cura.
+
+(2)  Duram 1,5 s.
+(3)  Duram 2,5 s e recebem 25% de velocidade de ataque.
+(5)  Se participarem de uma eliminação nesse intervalo, sobrevivem com 20% de Vida. Uma vez por membro.
+
+Integrantes
+   Volstagg · Lady Sif · Sersi · Gilgamesh · Hércules
+
+
+──────────────────────────────────────────────────────────────
+32   ARTISTAS MARCIAIS   /   8 HERÓIS
+Sequência de golpes
+
+Ataques consecutivos contra o mesmo alvo formam uma sequência. Trocar de alvo reinicia o contador.
+
+(2)  O terceiro golpe causa 50% de dano físico adicional.
+(4)  O terceiro também desarma o alvo por 1 s, com recarga de 5 s por inimigo.
+(6)  O quinto finaliza a sequência atingindo também os inimigos nas duas casas laterais por 100% do ataque.
+
+Integrantes
+   Gamora · Mantis · Punho de Ferro · Okoye · Karnak · Colleen Wing · Blade · Shang-Chi
+
+
+──────────────────────────────────────────────────────────────
+33   DUPLA DE CONTRABANDISTAS   /   2 HERÓIS
+Cobertura de Groot
+
+Rocket e Groot precisam começar em casas adjacentes.
+
+(2)  Groot absorve 25% do dano que Rocket receberia. A cada 4 tiros básicos de Rocket, Groot recebe um escudo de 12% da própria Vida por 3 s. O vínculo termina se um dos dois cair.
+
+Integrantes
+   Rocket · Groot
+
+
+──────────────────────────────────────────────────────────────
+34   VELOCISTAS   /   2 HERÓIS
+Corrida de revezamento
+
+Os dois velocistas precisam iniciar em metades opostas da arena, à esquerda e à direita.
+
+(2)  Cada vez que um conjura, o outro corre até o flanco livre do alvo e dá um ataque básico extra. A corrida não pode ativar outra corrida.
+
+Integrantes
+   Célere — Speed · Makkari
+
+
+──────────────────────────────────────────────────────────────
+35   ENERGIA SOLAR   /   3 HERÓIS
+Sobrecarga solar
+
+Os portadores carregam energia solar durante 6 s e depois liberam o calor acumulado.
+
+(2)  Por 3 s, ataques queimam o alvo por 2% da Vida máxima por segundo. Novos acertos renovam a duração.
+(3)  Ao final, explodem em uma casa por 120 de dano mágico. O ciclo recomeça após 6 s.
+
+Integrantes
+   Tocha Humana · Mancha Solar · Ikaris
+
+
+──────────────────────────────────────────────────────────────
+36   SUPER INTELIGÊNCIA   /   3 HERÓIS
+Super Inteligência
+
+Manter o efeito que você definiu. Exige Professor X, Homem de Ferro e Senhor Fantástico em campo.
+
+(3)  Toda a equipe ganha 2% de armadura, resistência mágica, ataque físico e dano mágico por característica ativa na formação inicial, incluindo esta. Cada característica conta uma vez.
+
+Integrantes
+   Homem de Ferro · Senhor Fantástico · Professor X
