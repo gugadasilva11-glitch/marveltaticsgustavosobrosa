@@ -59,7 +59,7 @@ function move(from,to){if(phase!=='prep'||from==null||to==null)return;const a=me
 function choose(pos){if(phase!=='prep')return;if(heldItem){equipAt(pos);return}if(sel!==null&&sel!==pos){move(sel,pos);return}sel=me.pieces.some(u=>u.pos===pos)&&sel!==pos?pos:null;update()}
 function salePrice(u){return roster[u.id].cost*3**(u.star-1)-(u.star>1&&roster[u.id].cost>1?1:0)}
 function sell(){if(sel===null||phase!=='prep')return;const u=me.pieces.find(x=>x.pos===sel);if(!u)return;const remainingSlots=cap()-equipment(u).filter(id=>id===53).length;if(board(me).length-(u.pos<28?1:0)>remainingSlots)return msg('Mova um herói para a reserva antes de vender o Helicarrier.');const value=salePrice(u);gold+=value;equipment(u).forEach(grant);me.pieces=me.pieces.filter(x=>x!==u);sel=null;update();msg(roster[u.id].name+" · +"+value+" de ouro")}
-function art(id){return 'unit-'+id+'.webp?v=portraits63'}
+function art(id){return 'unit-'+id+'.webp?v=comic65'}
 function stats(u){
  const h=roster[u.id];
  if(u.id===98){const [hp,def,atk]=sentinelLevels[(u.grade||1)-1];return {hp,atk,ap:0,range:3}}
@@ -128,7 +128,7 @@ function update(){document.querySelector('main').style.setProperty('--scene', 'u
 const actorMetrics=[[120,134],[120,134],[113,132],[120,134],[120,134],[120,134],[119,134],[119,134],[120,134],[110,134],[120,134],[119,134],[119,133],[118,133],[120,134],[119,133],[120,134],[82,134],[114,134],[120,134],[121,133],[118,134],[120,134],[119,133],[120,134],[120,134],[119,134],[120,134],[120,134],[119,133],[120,134],[120,134],[118,133],[118,133],[118,134],[119,134],[106,134],[120,134],[119,133],[120,134],[120,134],[119,133],[119,134],[119,134],[100,134],[118,133],[120,134],[120,134],[120,134],[120,134],[120,134],[119,134],[120,134],[119,134],[119,133],[112,134],[120,134],[119,134],[120,134],[115,133],[120,134],[120,134],[118,133],[120,134],[120,134],[120,134],[107,134],[119,134],[120,134],[120,134],[120,134],[120,134],[120,134],[120,134],[119,134],[120,134],[119,134],[120,134],[120,134],[120,134],[119,134],[119,134],[120,134],[120,134],[95,134],[120,134],[120,134],[119,134],[120,134],[120,134],[120,134],[120,134],[120,134],[112,134],[117,134],[118,133],[117,133],[118,133]];
 for(const i of [30,49,52,82,85,87])actorMetrics[i]=[114,130];actorMetrics[34]=[114,130];actorMetrics[40]=[114,130];actorMetrics[58]=[114,130];actorMetrics[93]=[114,130];actorMetrics[50]=[114,127];actorMetrics[45]=[118,133];actorMetrics[71]=[94,112];actorMetrics[42]=[118,132];actorMetrics[77]=[118,129];actorMetrics[83]=[116,133];actorMetrics[18]=[106,132];actorMetrics[67]=[115,131];actorMetrics[75]=[114,129];
 function actorSize(id,star,grade=star){
- if(id===98){const visible=90+7*(grade-1);return {visible,side:visible*96/85,foot:visible*89/85}}
+ if(id===98){const visible=142+8*(grade-1);return {visible,side:visible*144/114,foot:visible*129/114}}
  const [height,feet]=id===1&&star===3?[114,134]:actorMetrics[id],visible=82*(id===36 ? 0.8 : 1)*(1+.065*(star-1)),side=144*visible/height;
  return {visible,side,foot:feet*visible/height};
 }
@@ -288,7 +288,7 @@ function showTrait(button){
  const owner=button.closest('#modal')||document.body;
  owner.append(traitDetail);traitTrigger=button;
  const counts=me?countTraits(me):{},count=counts[d.name]||0,active=tier(d.name,counts);
- const stat=traitStats[d.stat][1].replace(/\.$/,'');
+ const stat=(traitStats[d.stat]?.[1]||'').replace(/\.$/,'');
  const summary=d===traitDefs[0]?'Cada Vingador recebe o bônus da sua função. As defesas do brutamonte aumentam em pontos.':d.summary||(d===traitDefs[1]||d===traitDefs[2]?d.effect:d.stat==='intellect'?'O trio aumenta a armadura, a resistência mágica, o ataque e o dano mágico da equipe por característica ativa.':'Bônus '+stat+' para integrantes de '+d.name+'.');
  const levels=d.thresholds.map((n,i)=>{
   const current=active===i+1;
@@ -456,7 +456,7 @@ function start(){if(finished){document.body.classList.add('inLobby');return}if(p
  units=(room.battle?room.battle.seats.map(i=>players[i]):[me,enemy]).flatMap((p,side)=>{const counts=countTraits(p);return deployment(p,counts).map(u=>{
  const gear=[...equipment(u)];if(gear.includes(42))gear.push(...[0,1].map(()=>9+Math.floor(fightRandom()*32)));const holder={...u,gear},h=roster[u.id],pos=posOf(u,side),mods=bonuses(h,counts,withEmblems(holder)),s=applyAvengers(stats(holder),mods);
  return {...holder,...s,...mods,max:s.hp,side,pos,from:pos,moveAt:-2,atk:(s.atk+mods.adBonus)*(1+mods.intellect),ap:s.ap+mods.apBonus,mana:0,cd:fightRandom()*.5,anim:'idle',end:0,motionStart:0,stun:0,shield:Math.round(s.hp*mods.barrier),until:6,owner:null,mark:0}
- })});equipCombat();for(const u of units){u.baseAD45=u.atk;u.baseAP45=u.ap;u.baseSpeed45=u.speed}update();msg('Combate contra '+enemy.name+'.');}
+ })});equipCombat();for(const u of units){u.baseAD45=u.atk;u.baseAP45=u.ap;u.baseSpeed45=u.speed}trait65Start();update();msg('Combate contra '+enemy.name+'.');}
 $('launch').onclick=confirmFormation;
 $('newMatch').onclick=()=>{if(finished){document.body.classList.add('inLobby');$('deploy').focus()}};
 function fx(kind,a,b,color,value){effects.push({kind,a,b,color,value,t:elapsed,end:elapsed+(kind==='label'?.75:.32)})}
@@ -492,6 +492,7 @@ function hit(a,b,n,magic,basic=false,proc=false,ignoreArmor=false){
  if(!basic&&!proc&&b.spellGuard){b.spellGuard=false;fx('label',b.pos,b.pos,'#aaffea','Bloqueio');return 0}if(basic&&!has(a,39)&&((b.id===59&&!proc&&(b.spider45=(b.spider45||0)+1)%4===0)||fightRandom()<b.dodge)){b.evade45=elapsed+.24;fx('label',b.pos,b.pos,'#93dfcd','Esquiva');return 0}
  if(powered){a.cageCharged=false;fx('area',a.pos,b.pos,'#ffd36d')}
  const critical=(!magic||has(a,33))&&fightRandom()<a.crit;
+ n=trait65Damage(a,b,n,magic,basic,proc);
  const raw=n*ramp47()*(a.quarry===b?[1,1.10,1.20,1.35][a.hunt]:1)*(magic?1+(a.intellect||0):a.physical)*(critical&&!has(b,17)?criticalMultiplier(a,a.crit):1)*(has(a,14)?(b.max>1600?1.45:1.2):1);
  const live=units.filter(v=>v.side!==b.side&&v.hp>0);
  let defense=effectiveDefense(b,magic,live);
@@ -501,7 +502,7 @@ function hit(a,b,n,magic,basic=false,proc=false,ignoreArmor=false){
  if(shieldTotal(b)>0)d-=breakShield(b,d);
  d=Math.min(b.hp,d);b.hp-=d;b.mana=Math.min(energyLimit(b),b.mana+5*(b.avenger?.energy||1));
  if(d){b.heavy45=d>=b.max*.14;sfx45(b.armor>=45?'metal':'punch');if(basic&&!proc){a.basicDealt=(a.basicDealt||0)+d;if(critical&&!has(b,17))a.basicCrits=(a.basicCrits||0)+1}if(magic)a.magicDealt=(a.magicDealt||0)+d;else a.physicalDealt=(a.physicalDealt||0)+d;b.flashUntil=elapsed+.14;b.hitFrom=hex(a.pos).x<=hex(b.pos).x?1:-1;fx('label',b.pos,b.pos,magic?'#52baff':'#ff683b',Math.round(d)+(critical?'!':''));if(a.hp>0)healUnit(a,d*(a.leech+(a.hp<a.max*.5?(a.lowLeech||0):0)))}
- if(b.hp<=0){b.starkBurn=null;b.confusion=null}gearAfterHit(a,b,d,magic,basic,proc,critical);afterExpansionHit(a,b,d,basic,proc);finishHit45(a,b,d,proc);if(b.inSight&&(b.hp<=0||b.decoy))refreshHunt(1-b.side,b);if(b.hp<=0&&!b.decoy)dropComponent(b);return d
+ if(b.hp<=0){b.starkBurn=null;b.confusion=null}gearAfterHit(a,b,d,magic,basic,proc,critical);afterExpansionHit(a,b,d,basic,proc);finishHit45(a,b,d,proc);if(b.inSight&&(b.hp<=0||b.decoy))refreshHunt(1-b.side,b);if(b.hp<=0&&!b.decoy)dropComponent(b);trait65Hit(a,b,d,magic,basic,proc,critical&&!has(b,17));return d
 }
 function basicAttack(u,t,foes){u.swingSide=(u.swings||0)%2;gearStartAttack(u,t,foes);onExpandedBasic(u,t,foes);const blast=u.id===17&&u.swings%4===0;attackEffect(u,t,false,[],()=>{const boosted=u.phaseCharge;
  if(boosted){u.phaseCharge=false;u.phaseVictim=null}
@@ -587,7 +588,7 @@ function castStark(u,target){
   for(const foe of units)if(foe.hp>0&&foe.side!==u.side&&dist(foe.pos,v.pos)<=1)burnImpact(u,foe,amount);
  });
 }
-function cast(u,t,foes){sfx45('charge');const h=roster[u.id],a=h.action, friends=units.filter(v=>v.side===u.side&&v.hp>0),magical=magicIds.has(u.id),amt=(magical?u.ap:u.atk)*2.1*(isPhoenix(u)?1.15:1);u.mana=has(u,44)?20:0;u.manaLimit=h.energyCost;gearCast(u);if(u.spearCharges>0){u.spearCharges--;fx("beam",u.pos,t.pos,"#ffdb78");hit(u,t,u.ap*.65,true,false,true)}if(u.hp<=0)return;u.anim='cast';u.motionStart=elapsed;u.motionTarget=t;u.releaseAt=null;u.strikeKind=strikeKind(u,true,t);u.end=elapsed+.52;fx('label',u.pos,u.pos,'#ffde75',skillName(u));
+function cast(u,t,foes){sfx45('charge');const h=roster[u.id],a=h.action, friends=units.filter(v=>v.side===u.side&&v.hp>0),magical=magicIds.has(u.id),amt=(magical?u.ap:u.atk)*2.1*(isPhoenix(u)?1.15:1);u.mana=has(u,44)?20:0;u.manaLimit=h.energyCost;gearCast(u);if(u.spearCharges>0){u.spearCharges--;fx("beam",u.pos,t.pos,"#ffdb78");hit(u,t,u.ap*.65,true,false,true)}if(u.hp<=0)return;trait65Cast(u,t);u.anim='cast';u.motionStart=elapsed;u.motionTarget=t;u.releaseAt=null;u.strikeKind=strikeKind(u,true,t);u.end=elapsed+.52;fx('label',u.pos,u.pos,'#ffde75',skillName(u));
  if(u.id===30){
   u.orderUntil=elapsed+5;
   fx('area',u.pos,u.pos,'#ffce59');
@@ -650,6 +651,7 @@ function tick(dt){
  }
  if(elapsed>=limit47-1e-8){closeBattle47();return}
 
+ trait65Tick();
  if(elapsed>=3){refreshHunt(0);refreshHunt(1)}
  for(const v of units){advanceDive48(v);tickStarkBurn(v);uniquePulse45(v)}
  for(const e of effects)if(e.kind==='strike'&&!e.played45&&e.t<=elapsed){e.played45=true;sfx45(e.weapon,e.source?.id)}
@@ -1042,7 +1044,7 @@ function statRows41(statsList){
 function heroHead41(u,owner){
  const h=roster[u.id],role=u.summon?'Sentinela':h.npc?'Hydra':combatProfile(u.id).role;
  
- const portrait=u.summon?'<span class="s41bot" style="background-image:url('+(heroHead41.botImage??=sheetFor(98).image.toDataURL())+')"></span>':u.id===1&&u.star>1?armorIcon(u):portrait63(u.id);
+ const portrait=u.summon?'<span class="s41bot" style="background-size:185%;background-position:50% 5%;background-image:url('+(heroHead41.botImage??=sprite(98,'idle',0).toDataURL())+')"></span>':u.id===1&&u.star>1?armorIcon(u):portrait63(u.id);
  return '<button type="button" class="sheetClose" aria-label="Fechar ficha">×</button><header class="s41head" style="--rarity:'+(coins[h.cost-1]||'#b49adb')+'"><div class="s41art">'+portrait+'</div><div><div class="s41legend">'+role+'</div><strong>'+heroName(u)+'</strong><div class="s41rank">'+(h.npc?'':('★'.repeat(u.star||1)+'<span>'+uiIcon('coins')+h.cost+'</span>'))+'</div></div></header><div class="s41traits">'+traitsOf(h,true,withEmblems(u))+'</div>';
 }
 
@@ -1372,25 +1374,8 @@ function arenaPicker52(){
 }
 if(typeof MutationObserver==='function')new MutationObserver(()=>{$('inside').scrollTop=0}).observe($('inside'),{childList:true});
 
-// Face coordinates are percentages in the original shop illustration.
-const portraitFocus=[
- [45,41],[47,18],[51,19],[39,23],[55,22],[44,15],[51,14],[48,29],[42,22],[55,18],
- [50,20],[46,8],[40,26],[55,34],[52,16],[57,47],[63,21],[53,29],[51,37],[53,23],
- [51,28],[36,45],[36,47],[45,22],[57,30],[51,13],[53,19],[50,18],[47,25],[50,20],
- [45,23],[48,20],[45,19],[47,37],[51,27],[49,50],[51,22],[56,20],[50,26],[49,23],
- [53,27],[54,29],[62,39],[51,20],[49,16],[47,29],[40,29],[54,25],[44,26],[48,22],
- [54,32],[50,19],[44,20],[58,24],[53,22],[67,26],[51,25],[51,22],[51,31],[40,23],
- [44,29],[51,25],[44,28],[48,38],[43,19],[45,35],[52,24],[61,26],[56,18],[55,19],
- [53,14],[70,42],[48,19],[53,24],[45,29],[83,21],[52,23],[45,33],[55,16],[51,29],
- [50,29],[49,30],[49,19],[48,21],[48,25],[40,15],[52,21],[51,31],[44,15],[52,13],
- [49,16],[51,25],[49,15],[47,31],[49,19]
-];
 function portrait63(id){
- const full={25:[45,122],68:[56,133],88:[43,116]}[id];
- if(full)return '<span class="face63"><img alt="" src="'+heroPortraitURL(id)+'" style="width:'+full[1]+'px;left:'+(30-full[0]*full[1]/100)+'px;top:0"></span>';
- const [x,y]=portraitFocus[id]||[50,35],width=[18,34,40,42,45,58,71,77,83,93].includes(id)?150:202;
- const left=Math.max(61-width,Math.min(0,30.5-width*x/100)),top=Math.min(0,21-width*.65*y/100);
- return '<span class="face63"><img alt="" src="'+heroPortraitURL(id)+'" style="width:'+width+'px;left:'+left+'px;top:'+top+'px"></span>'
+ return '<span class="face63"><img alt="" src="'+heroPortraitURL(id)+'" style="width:122px;left:-35px;top:-5px"></span>'
 }
 const passive63=document.createElement('aside');
 passive63.id='passive63';passive63.hidden=true;passive63.setAttribute('role','tooltip');document.body.append(passive63);

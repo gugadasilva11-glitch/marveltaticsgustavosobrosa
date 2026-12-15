@@ -123,7 +123,7 @@ body.inLobby #lobby{box-sizing:border-box;display:flex;flex-direction:column;ali
 .hubNav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
 #lobby .navCard{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:end;justify-content:space-between;box-sizing:border-box;width:auto;height:clamp(112px,16vh,176px);border:1px solid #565864;border-radius:1px;padding:clamp(13px,1.6vw,26px);text-align:left;color:#fffbf3;background:#262b38}
 .navCard:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(70deg,#171921 4%,#171921c9 46%,#17192124),var(--tile-art) 80% 36%/cover;transition:transform .24s ease,filter .24s ease}
-.rosterCard{--tile-art:url(card-14.webp?v=portraits63)}.gearCard{--tile-art:url(item-44.webp)}.manualCard{--tile-art:url(scene-1.webp)}
+.rosterCard{--tile-art:url(card-14.webp?v=comic65)}.gearCard{--tile-art:url(item-44.webp)}.manualCard{--tile-art:url(scene-1.webp)}
 .navCard small{color:#eac79b;margin-bottom:6px}.navCard strong{font:italic 28px/1 Impact,'Arial Black',sans-serif;text-transform:uppercase}.navCard b{display:grid;place-items:center;width:25px;height:25px;border:1px solid #ccc3b88c;background:#17192299;color:#f6d299}.hubNav button:hover:before,.hubNav button:focus-visible:before{transform:scale(1.045);filter:brightness(1.15)}#lobby button:focus-visible{outline:3px solid #ffce75;outline-offset:3px}
 #lobby .navCard:hover,#lobby .agentAccess:hover,.coverChoices button:hover{border-color:#ffce75}
 @media(max-width:760px){body.inLobby #lobby{padding:14px;gap:12px}.missionCopy{padding:24px;max-width:60%}#lobby .missionCopy h1{font-size:clamp(62px,11vw,92px)}#lobby .missionCopy p{font-size:14px}.navCard strong{font-size:21px}.hubNav{gap:7px}.featuredName{display:none}}
@@ -672,5 +672,6 @@ img[src*="card-"],.equipped img,#passive63 img{image-rendering:auto!important}
 #passive63 p{margin:9px 0 0;padding-top:7px;border-top:1px solid #ffffff20}
 #passive63 header{height:auto;min-height:0;background:none;margin:0;padding:0;border:0}
 
-.card .portrait[style*="card-25."],.card .portrait[style*="card-68."],.card .portrait[style*="card-88."]{background-position:center top!important;background-color:#334663}
-img[src*="card-25."],img[src*="card-68."],img[src*="card-88."]{object-position:50% 0!important;image-rendering:auto!important}
+
+.memberIcon img{image-rendering:auto!important;object-fit:cover;object-position:54% 24%}
+#passive63[hidden]{display:none!important}#passive63:not([hidden]){display:block}

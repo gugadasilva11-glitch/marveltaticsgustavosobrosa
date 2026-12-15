@@ -304,27 +304,7 @@ function paintStrike(g,e,time,project=hex){
   line([[px-(t.x-s.x)*.05,py+2],[px,py]],'#e9ddaf',2);g.translate(px,py);g.rotate(12*k);
   if(kind==='ring'){ring(0,0,12,8,'#163a35',5);ring(0,0,13,9,'#c8efed',1.7)}else if(kind==='shield'){g.scale(.88,1);for(const [r,c] of [[14,'#2c2028'],[12,'#bb3042'],[9,'#ebe6d9'],[7,'#c52d39'],[4.6,'#2867ae']])disc(0,0,r,c);g.fillStyle='white';g.beginPath();for(let i=0;i<10;i++){const t=i*Math.PI/5-Math.PI/2,r=i%2?1.8:4;g.lineTo(r*Math.cos(t),r*Math.sin(t))}g.fill()}else{g.fillStyle='#9e7152';g.fillRect(-2,-3,4,22);g.fillStyle='#ccd8df';g.fillRect(-10,-9,21,12);g.fillStyle='#798b9d';g.fillRect(-10,0,21,3)}
  }else if(kind==='optic'&&id===8){
-  const preview=!e.targets,ox=a.x,oy=a.y-(preview?8:0);
-  const dx=b.x-ox,dy=b.y-oy,length=Math.hypot(dx,dy)||1;
-  g.globalAlpha=Math.min(1,(1-k)*4);
-  g.shadowColor='#ff102c';g.shadowBlur=e.ability?9:4;
-  if(!e.ability){
-   line([[ox,oy],[b.x,b.y]],'#f51933',3.4);line([[ox,oy],[b.x,b.y]],'#ffe9cf',1.15);
-   disc(b.x,b.y,2+pulse*2,'#fff2da');
-  }else{
-   const shape=preview?null:opticCone(e.path[0],e.path[1]);
-   const reach=preview?length+13:shape.reach;
-   const scale=preview?1:reach/shape.len;
-   const aim=preview?b:project(e.path[1]);
-   const ex=ox+(aim.x-ox)*scale,ey=preview?oy+dy*scale:oy+(aim.y-e.origin.y)*scale+82*(1+.065*(e.source.star-1))*.32;
-   const w=reach*opticSlope,angle=Math.atan2(ey-oy,ex-ox),nx=-Math.sin(angle)*w,ny=Math.cos(angle)*w;
-   for(const [r,color] of [[1,'#ff143d99'],[.88,'#ff202fbb'],[.59,'#ff773ace'],[.31+.05*pulse,'#fff1bc']]){
-    g.fillStyle=color;g.beginPath();g.moveTo(ox,oy);g.lineTo(ex+nx*r,ey+ny*r);g.lineTo(ex-nx*r,ey-ny*r);g.closePath();g.fill();
-   }
-   for(const edge of [-1,1])line([[ox,oy],[ex+edge*nx,ey+edge*ny]],'#ff5862',1.4);
-   line([[ox,oy],[ex,ey]],'#fff9ec',2+pulse*2);
-  }
-  disc(ox,oy,(e.ability?5:2)+pulse,'#fff7cf');
+  paintVisorRay(g,e,k,project,b);
  }else if(kind==='optic'||kind==='repulsor'){
   const c=kind==='optic'?'#fc263e':id===1?'#6be9ff':tint, oy=kind==='optic'?-2:0,dx=b.x-a.x,dy=b.y-a.y-oy,len=Math.hypot(dx,dy)||1,tip=e.ability&&kind==='optic'?45:0,ax=a.x,ay=a.y+oy,bx=b.x+dx/len*tip,by=b.y+dy/len*tip;
   g.globalAlpha=.52+.4*Math.sin(k*Math.PI);line([[ax,ay],[bx,by]],c,kind==='optic'?10:7);g.globalAlpha=1;line([[ax,ay],[bx,by]],'#fff4d6',2+2*Math.sin(Math.PI*k));disc(ax,ay,3.5,'#fff3a9')
@@ -378,4 +358,90 @@ function paintStrike(g,e,time,project=hex){
   for(let j=0;j<3;j++){const t=k*5+j*2;disc(x+Math.cos(t)*6,y+Math.sin(t)*6,4,col)}ring(b.x,b.y,22*k,18*k,col,2)
  }
  g.restore()
+}
+
+
+// Draw in beam-local coordinates so the glow, spray and falloff rotate together.
+// The cast uses the original board cells. A basic shot tracks its moving target.
+function paintVisorRay(g,e,k,project,b){
+ const preview=!e.targets,cast=e.ability,u=e.source;
+ const height=82*(preview?.86:1)*(1+.065*((u?.star||1)-1));
+ const foot=preview?project(e.path[0]):e.origin;
+ const facing=u?.face?-1:1;
+ const ox=foot.x+(preview?-5:0)+facing*height*.14,oy=foot.y-height*.922;
+ const aim=cast&&!preview?project(e.path[1]):null;
+ const tx=aim?aim.x:b.x,ty=aim?aim.y-46*(1+.065*((e.targets[0]?.star||1)-1)):b.y;
+ const dx=tx-ox,dy=ty-oy,hit=Math.hypot(dx,dy)||1;
+ let endX=dx,endY=dy,width=0;
+ if(cast){
+  if(preview){
+   endX*=1.08;endY*=1.08;width=hit*opticSlope;
+  }else{
+   const shape=opticCone(e.path[0],e.path[1]),start=project(e.path[0]);
+   // Project the far edge at torso height instead of amplifying visor offset.
+   const stretch=shape.reach/shape.len;
+   endX=start.x+(aim.x-start.x)*stretch-ox;
+   endY=start.y+(aim.y-start.y)*stretch-oy-46;
+   width=shape.reach*opticSlope;
+  }
+ }
+ const range=Math.max(1,Math.hypot(endX,endY)),angle=Math.atan2(endY,endX);
+ const fade=Math.min(1,(1-k)*(cast?4:3)),pulse=Math.sin(Math.PI*k);
+ const spin=typeof lessMotion!=='undefined'&&lessMotion.matches?0:k;
+ const beam=(cast?1.85+pulse*.64: .7)*(1+.05*Math.sin(41*spin));
+ g.save();g.translate(ox,oy);g.rotate(angle);
+ g.globalCompositeOperation='lighter';g.globalAlpha*=fade;
+ function bloom(x,y,w,h){
+  g.save();g.translate(x,y);g.scale(w,h);
+  const grad=g.createRadialGradient(0,0,0,0,0,1);
+  grad.addColorStop(0,'#fff6d8');grad.addColorStop(.09,'#ff9a62de');
+  grad.addColorStop(.24,'#ff2a1e90');grad.addColorStop(.57,'#ff051a32');grad.addColorStop(1,'#fa002000');
+  g.fillStyle=grad;g.fillRect(-1,-1,2,2);g.restore();
+ }
+ if(cast){
+  // A single translucent volume with elliptical falloff, clipped to the hit cone.
+  g.save();g.beginPath();g.moveTo(0,0);g.lineTo(range,width);g.lineTo(range,-width);g.closePath();g.clip();
+  g.save();g.scale(range,Math.max(1,width));
+  const wash=g.createRadialGradient(.39,0,0,.39,0,1.15);
+  wash.addColorStop(0,'#ff391370');wash.addColorStop(.36,'#ff0c254c');
+  wash.addColorStop(.67,'#ff002226');wash.addColorStop(1,'#ff003000');
+  g.fillStyle=wash;g.fillRect(0,-1,1,2);g.restore();
+  const rim=g.createLinearGradient(0,0,range,0);
+  rim.addColorStop(0,'#ff170900');rim.addColorStop(.28,'#ff633e85');
+  rim.addColorStop(.78,'#ff331e52');rim.addColorStop(1,'#ff191000');
+  g.strokeStyle=rim;g.lineWidth=2;
+  g.beginPath();g.moveTo(range,width);g.lineTo(0,0);g.lineTo(range,-width);g.stroke();
+  // Deterministic embers, with independent velocities and short trails.
+  for(let j=0;j<22;j++){
+   const f=(j*.618+spin*(1.25+j%5*.23))%1,slope=Math.sin(j*71.36)*.88;
+   const d=f*range,h=f*width*slope,tail=Math.min(d,3+(j%6)*1.9);
+   g.globalAlpha=fade*Math.sin(f*Math.PI)*(.35+.1*(j%4));
+   g.strokeStyle=j%3?'#ff4a1b':'#ffbb75';g.lineWidth=.65+(j%3)*.33;
+   g.beginPath();g.moveTo(d-tail,h-tail*slope*width/range);g.lineTo(d,h);g.stroke();
+  }
+  g.restore();
+ }
+ // Focused white-hot core. Keep the underlying actors visible across the fan.
+ const radius=beam*7,light=g.createLinearGradient(0,-radius,0,radius);
+ for(const [t,c] of [[0,'#ff001400'],[.29,'#ff00193b'],[.42,'#ff1416b5'],[.47,'#ff8252'],[.5,'#fffde0']]){
+  light.addColorStop(t,c);if(t!==.5)light.addColorStop(1-t,c);
+ }
+ g.fillStyle=light;g.fillRect(0,-radius,range,radius*2);
+ if(!cast){
+  g.strokeStyle='#ffd7bead';g.lineWidth=1;
+  g.beginPath();g.moveTo(0,0);g.lineTo(range,0);g.stroke();
+ }
+ const ix=dx*Math.cos(angle)+dy*Math.sin(angle),iy=dy*Math.cos(angle)-dx*Math.sin(angle);
+ bloom(ix,iy,cast?20:8,cast?14:6);
+ bloom(0,0,cast?21:11,cast?13:6);
+ if(cast){
+  bloom(0,0,3,21);
+  for(let n=0;n<9;n++){
+   const a=n*2.4,life=(spin*2+n*.31)%1,d=3+life*(12+n%4*3);
+   g.globalAlpha=fade*(1-life);g.strokeStyle=n%2?'#ff7843':'#fff1b0';g.lineWidth=1.3;
+   g.beginPath();g.moveTo(ix+Math.cos(a)*d,iy+Math.sin(a)*d);
+   g.lineTo(ix+Math.cos(a)*(d+4),iy+Math.sin(a)*(d+4));g.stroke();
+  }
+ }
+ g.restore();
 }

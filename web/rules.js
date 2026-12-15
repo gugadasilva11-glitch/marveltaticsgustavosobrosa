@@ -96,6 +96,7 @@ function bonuses(h,counts,names=new Set(h.teams.map(i=>teams[i]))){
  for(const name of names){
   const d=traitByName.get(name),active=tier(name,counts);
   if(!active||d.stat==='unique'||d.stat==='intellect')continue;
+  if(d.stat==='trait65'){(mods.traits65??={})[d.id65]=d.amounts[active-1];continue}
   if(d===traitDefs[0]){
    const av=mods.avenger=avengerMod(combatProfile(h.i).role,active-1);
    mods.armor+=av.def||0;mods.mr+=av.def||0;continue;
@@ -113,7 +114,7 @@ function memberAbility(h){
  return '<b>'+h.name+' · '+h.skill+'</b><span>'+abilityDescription(h)+'</span>';
 }
 // Keep shop, tooltip, roster and trait portraits on the same cache key.
-function heroPortraitURL(id){return 'card-'+id+'.webp?v=portraits63'}
+function heroPortraitURL(id){return 'card-'+id+'.webp?v=comic65'}
 function traitGallery(d,compact=false){
  const members=d.members.slice().sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
  const owned=me&&!document.body.classList.contains('inLobby')?new Set(me.pieces.map(u=>u.id)):null;
@@ -295,3 +296,229 @@ for(const [id,name,icon,effect,amount] of [
 descriptions[roster[91].action]='Alterna entre pistolas à distância e katanas no corpo a corpo. Ataca duas vezes.';
 
 magicIds.delete(34);
+
+// Shared by the guide, equipment emblems and the combat engine. Each entry lists
+// the amount at the existing breakpoints; changing a number updates both views.
+const trait65Rules={
+ 3:['Circuito do Quarteto',[6,10,16],'Energia','Cada conjuração passa Energia a outro integrante com a barra menos cheia. A cada quatro conjurações do Quarteto, seus integrantes vivos também recuperam 8% da Vida máxima.'],
+ 4:['Intervenção',[18,30,42],'% de interceptação','Um Defensor adjacente intercepta esta parcela de um golpe contra outro aliado abaixo de 50% de Vida. Cada Defensor pode intervir uma vez a cada 3 s. O dano interceptado passa pelas defesas dele.'],
+ 5:['Apoio aéreo',[65,100,145],'% de AD','A habilidade de um agente sinaliza a casa do alvo. Após 1 s, a S.H.I.E.L.D. bombardeia essa casa e as adjacentes com dano físico baseado no AD do agente. Recarga da equipe de 7 s.'],
+ 6:['Resposta de vibranium',[30,50],'% do dano recebido','A cada três ataques básicos que tiram Vida de um wakandano, seu traje devolve ao agressor uma descarga mágica proporcional à Vida perdida nesses três golpes.'],
+ 7:['Bifrost',[55,85,120],'% de força','Na primeira conjuração de cada asgardiano, o Bifrost atinge o inimigo mais distante com dano mágico e cura o asgardiano mais ferido pelo mesmo valor base. Usa o maior entre AD e PH de quem conjurou.'],
+ 8:['Teia de contenção',[1,1.8],'s de imobilização','No terceiro ataque básico que tirar Vida, o integrante prende o alvo e até um inimigo adjacente entre si. Eles podem atacar e conjurar, mas ficam presos à casa durante o efeito.'],
+ 9:['Ordem de execução',[4,7,10],'% da Vida máxima','Na primeira vez que um integrante fere um inimigo e o deixa vivo com até 35% de Vida, desfere um golpe físico extra proporcional à Vida máxima desse inimigo. Uma execução por inimigo.'],
+ 10:['Aula prática',[4,7,11],'AD e PH por lição','Quando um Novo Mutante conjura pela primeira vez, os outros Novos Mutantes vivos aprendem com ele e recebem AD e PH até o fim do combate. Até três lições por integrante.'],
+ 11:['Névoa Terrígena',[2,4,6],'Energia por pulso','Na primeira conjuração, cada Inumano cria uma nuvem na própria casa. Emite quatro pulsos, um por segundo. Aliados a até duas casas recebem Energia. Nuvens que pulsam juntas não acumulam no mesmo aliado.'],
+ 12:['Uni-Mente',[105,155,210],'% de PH','A cada três conjurações dos Eternos, o último a conjurar dispara um raio contra o inimigo de maior Vida máxima. O raio causa dano mágico baseado no PH do conjurador.'],
+ 13:['Exorcismo',[6,10,15],'% da Vida máxima','Quando um integrante tira Vida com uma habilidade, marca o inimigo por 4 s. Se ele cair marcado, os integrantes vivos recuperam esta porcentagem de sua própria Vida máxima.'],
+ 14:['Eco astral',[18,28,40],'% da Vida perdida','Quando uma habilidade mágica de um Mestre tira Vida, cria um eco no alvo. Após 0,7 s, ele sofre um novo golpe mágico proporcional à Vida perdida. Cada Mestre cria no máximo um eco por segundo.'],
+ 15:['Patrulha orbital',[10,17],'dano por casa','A cada 5 s, o oficial vivo com maior porcentagem de Energia dispara no inimigo mais distante. O disparo causa dano mágico por casa de distância, contando entre duas e sete casas.'],
+ 16:['Ciclo das marés',[12,20],'% por maré','A maré alterna a cada 4 s. Na maré alta, os atlantes sofrem menos dano. Na maré baixa, seus ataques básicos causam mais dano. Começa na maré alta.'],
+ 17:['Resgate',[12,19,27],'% de cura','Uma vez por equipe, quando um aliado é ferido e sobrevive com até 40% de Vida, um Campeão vivo o resgata, curando parte da Vida máxima do aliado. Cada Campeão vivo também recebe 10 de Energia.'],
+ 18:['Legado',[60,95,140],'% de força','Quando um aliado real cai, os Jovens Vingadores marcam o agressor. O primeiro golpe de cada integrante nessa vingança causa dano mágico adicional baseado no maior valor entre seu AD e PH. Uma marca por integrante de cada vez.'],
+ 19:['Contrato',[12,20,32],'Energia por recompensa','No início do combate, os Heróis de Aluguel escolhem o inimigo de maior Vida máxima. Quando ele cai, os integrantes vivos recebem Energia e curam 8% de sua própria Vida máxima. Um contrato por combate.'],
+ 20:['Ataque combinado',[55,85],'% de PH','Quando duas integrantes diferentes conjuram em sequência para a A-Force, a segunda lança um pulso nos dois inimigos mais próximos, causando dano mágico baseado no seu PH. Depois começa outra dupla.'],
+ 21:['Plano de contingência',[23,37,52],'% de redução','Enquanto um Iluminati estiver vivo, a primeira habilidade inimiga que acertar um aliado tem o dano daquele impacto reduzido. Os Iluminati preparam outro plano após 5 s.'],
+ 22:['Fogo cruzado',[8,14,22],'% de dano','Golpes diretos dos integrantes contra inimigos em outra coluna causam mais dano. Trocar de coluna durante o combate também recupera 7 de Energia, no máximo uma vez a cada 3 s por integrante.'],
+ 23:['Riposta feérica',[55,85,125],'% de força','Ao perder Vida para uma habilidade, o integrante prepara uma riposta. Seu próximo ataque básico que tirar Vida causa dano mágico extra baseado no maior entre AD e PH, e cura metade do dano extra que atingir a Vida. Recarga de 4 s.'],
+ 24:['Cinzas vivas',[9,15,22],'% da Vida do integrante','Cada integrante derrotado libera cinzas uma vez. As cinzas atingem inimigos a até uma casa com dano mágico e curam o aliado sobrevivente mais ferido. O valor base usa a Vida máxima do integrante que caiu.'],
+ 25:['Protocolo de ameaça',[4,7,10],'% da Vida máxima','Ataques básicos dos Ultimates contra um inimigo de maior Vida máxima deixam marcas nele. A terceira marca dispara um golpe mágico proporcional à Vida máxima do alvo, limitado a 250 de poder base, e reinicia a contagem.'],
+ 26:['Órbita cósmica',[50,80],'% de PH','A cada 5 s, o integrante vivo com maior PH lança energia entre o inimigo mais próximo e o mais distante. Cada alvo recebe um golpe mágico baseado no PH desse integrante.'],
+ 27:['Instinto de sobrevivência',[6,10],'% de velocidade por carga','A cada 20% de Vida máxima que um integrante perde pela primeira vez, ganha velocidade de ataque baseada no valor inicial até o fim da luta. Até quatro cargas. Curar não reinicia os marcos.'],
+ 28:['Munição perfurante',[50,75,110],'% de AD','No quarto ataque básico que tirar Vida, o integrante dispara outro projétil físico que ignora armadura. Atinge o primeiro inimigo atrás da vítima a até duas casas. Sem alvo atrás, atinge a própria vítima.'],
+ 29:['Linha de sucessão',[9,15,22],'% de redução','O integrante de maior Vida máxima começa coroado. Os outros aliados adjacentes a ele sofrem menos dano. Se cair, a coroa passa ao próximo integrante de maior Vida máxima, que recupera 10% de sua Vida máxima.'],
+ 30:['Segundo fôlego',[4,6,9],'% de Vida por pulso','Uma vez por combate, ao sofrer dano e sobreviver com até um terço da Vida, cada Imortal recupera esta porcentagem de sua Vida máxima por segundo durante 3 s.'],
+ 31:['Sequência marcial',[45,75,110],'% de AD','Três ataques básicos do mesmo artista que tirem Vida do mesmo inimigo completam um combo e causam um golpe físico extra. Trocar de alvo reinicia a sequência.'],
+ 32:['Tiro de cobertura',[75],'% de AD','Se dois parceiros diferentes começarem adjacentes, o primeiro básico que tirar Vida chama um disparo de cobertura do parceiro vivo contra a mesma vítima. Cada parceiro pode dar cobertura a cada 3 s.'],
+ 33:['Impulso',[80],'% de AD','Percorrer ao menos duas casas carrega o próximo básico que tirar Vida. Ele causa dano físico adicional e recupera 8 de Energia. Só é possível guardar uma carga.'],
+ 34:['Reserva solar',[18,30],'% de PH por carga','Cada integrante armazena uma carga solar a cada 2 s, até três. Ao conjurar, consome todas e lança uma descarga mágica no alvo, baseada no PH e no número de cargas.']
+};
+for(const [key,[title,amounts,unit,description]] of Object.entries(trait65Rules)){
+ const id=Number(key),def=traitDefs[id];
+ if(def.thresholds.length!==amounts.length)throw Error('Patamares incompatíveis para '+def.name);
+ Object.assign(def,{id65:id,stat:'trait65',amounts,summary:title+'. '+description,effect:title+'. '+description,
+  values:amounts.map(n=>String(n).replace('.',',')+(unit.startsWith('%')?'':' ')+unit)});
+}
+
+let teams65=[],next65=0,inside65=false;
+function alive65(u){return u&&u.hp>0&&!u.decoy&&!below48(u)}
+function ready65(u){return alive65(u)&&!u.seed45&&!u.return45&&u.phaseStart==null}
+function opponents65(u){return units.filter(v=>v.side!==u.side&&alive65(v))}
+function allies65(u){return units.filter(v=>v.side===u.side&&alive65(v))}
+function weakest65(group){return [...group].sort((a,b)=>a.hp/a.max-b.hp/b.max)[0]}
+function biggest65(group){return [...group].sort((a,b)=>b.max-a.max)[0]}
+function members65(side,id){return (teams65[side]?.groups[id]||[]).filter(ready65)}
+function potency65(u){return Math.max(u.atk,u.ap)}
+function energy65(u,n){if(ready65(u))u.mana=Math.min(energyLimit(u),u.mana+n)}
+function mark65(u,msg,color='#e6cc8c'){fx('label',u.pos,u.pos,color,msg)}
+function pulse65(source,target,amount,magic,skipArmor=false){
+ if(!alive65(target)||!(amount>0))return 0;
+ const prev=inside65;inside65=true;
+ try{fx('beam',source.pos,target.pos,magic?'#ab9cf7':'#f1ba70');return hit(source,target,amount,magic,false,true,skipArmor)}
+ finally{inside65=prev}
+}
+function trait65Start(){
+ teams65=[0,1].map(()=>({groups:{},quartet:0,eternals:0,airAt:0,planAt:0,novaAt:5,orbitAt:5,mists:[],ult:new Map()}));
+ next65=0;inside65=false;
+ for(const u of units){
+  u.k65={lastPos:u.pos,steps:0,solar:0,sunAt:2};const side=teams65[u.side];
+  for(const id of Object.keys(u.traits65||{}))(side.groups[id]??=[]).push(u);
+ }
+ for(const side of teams65){
+  const hires=side.groups[19],royals=side.groups[29];
+  if(hires?.length){side.contract=biggest65(opponents65(hires[0]));if(side.contract)mark65(side.contract,'Contrato')}
+  if(royals?.length){side.crown=biggest65(royals);mark65(side.crown,'Coroa')}
+  for(const u of side.groups[32]||[]){
+   if(u.k65.partner)continue;
+   const p=side.groups[32].find(v=>v.id!==u.id&&!v.k65.partner&&dist(v.pos,u.pos)===1);
+   if(p){u.k65.partner=p;p.k65.partner=u}
+  }
+ }
+}
+
+function trait65Damage(a,b,n,magic,basic,proc){
+ if(!teams65[b.side]||a.side===b.side)return n;
+ const as=a.traits65||{},bs=b.traits65||{},side=teams65[b.side],crown=side.crown;
+ const high=Math.floor(elapsed/4)%2===0;
+ if(bs[16]&&high)n*=1-bs[16]/100;
+ if(as[16]&&basic&&!high)n*=1+as[16]/100;
+ if(!proc&&as[22]&&a.pos%7!==b.pos%7)n*=1+as[22]/100;
+ if(ready65(crown)&&crown!==b&&dist(crown.pos,b.pos)===1)n*=1-crown.traits65[29]/100;
+ if(proc||inside65)return n;
+ if(!basic&&elapsed>=side.planAt){
+  const planner=members65(b.side,21)[0];
+  if(planner){n*=1-planner.traits65[21]/100;side.planAt=elapsed+5;mark65(b,'Contingência')}
+ }
+ if(b.hp<=b.max*.5){
+  const defender=members65(b.side,4).find(v=>v!==b&&dist(v.pos,b.pos)===1&&elapsed>=(v.k65.interceptAt||0));
+  if(defender){defender.k65.interceptAt=elapsed+3;const part=n*defender.traits65[4]/100;mark65(defender,'Intervenção');pulse65(a,defender,part,magic);n-=part}
+ }
+ return n;
+}
+
+function fallen65(a,b){
+ if(!b.k65||b.k65.rewarded||b.summon||(b.hp>0&&!b.decoy))return;
+ b.k65.rewarded=true;
+ const friends=teams65[b.side],foes=teams65[a.side];
+ if(foes.contract===b){foes.contract=null;for(const v of members65(a.side,19)){energy65(v,v.traits65[19]);healUnit(v,v.max*.08);mark65(v,'Contrato cumprido')}}
+ if(b.k65.exorcism?.until>=elapsed)for(const v of members65(b.k65.exorcism.side,13))healUnit(v,v.max*v.traits65[13]/100);
+ for(const v of members65(b.side,18))v.k65.vengeance=a;
+ if(b.traits65?.[24]){
+  const amount=b.max*b.traits65[24]/100,ally=weakest65(allies65(b));
+  if(ally)healUnit(ally,amount);fx('area',b.pos,b.pos,'#fe9348');
+  for(const v of opponents65(b).filter(v=>dist(v.pos,b.pos)<=1))pulse65(b,v,amount,true);
+ }
+ if(friends.crown===b){
+  friends.crown=biggest65(members65(b.side,29));
+  if(friends.crown){healUnit(friends.crown,friends.crown.max*.1);mark65(friends.crown,'Sucessão')}
+ }
+}
+
+function trait65Hit(a,b,d,magic,basic,proc,critical){
+ if(!teams65[b.side]||!b.k65||a.side===b.side)return;
+ const as=a.traits65||{},bs=b.traits65||{},ak=a.k65,bk=b.k65,side=teams65[a.side],def=teams65[b.side];
+ if(d>0&&!basic&&!proc&&!inside65&&as[13])bk.exorcism={side:a.side,until:elapsed+4};
+ fallen65(a,b);
+ if(!(d>0))return;
+ if(ready65(b)){
+  if(bs[27]){const step=Math.min(4,Math.floor((1-b.hp/b.max+1e-8)*5)),previous=bk.scars||0;if(step>previous){b.speed+=(step-previous)*b.baseSpeed45*bs[27]/100;bk.scars=step}}
+  if(bs[30]&&b.hp<=b.max/3&&!bk.secondWind){bk.secondWind=true;mark65(b,'Segundo fôlego');for(let i=1;i<=3;i++)later(i,()=>{if(ready65(b))healUnit(b,b.max*bs[30]/100)})}
+  if(!def.rescued&&b.hp<=b.max*.4){
+   const heroes=members65(b.side,17);if(heroes.length){def.rescued=true;healUnit(b,b.max*heroes[0].traits65[17]/100);heroes.forEach(v=>energy65(v,10));mark65(b,'Resgate')}
+  }
+ }
+ if(!ak||proc||inside65)return;
+ if(!basic&&bs[23]&&ready65(b)&&elapsed>=(bk.riposteAt||0)){bk.riposte=true;bk.riposteAt=elapsed+4}
+ if(!ready65(a))return;
+ if(!basic&&magic&&as[14]&&elapsed>=(ak.echoAt||0)){ak.echoAt=elapsed+1;later(.7,()=>pulse65(a,b,d*as[14]/100,true))}
+ if(as[9]&&!bk.executed&&alive65(b)&&b.hp<=b.max*.35){bk.executed=true;pulse65(a,b,b.max*as[9]/100,false)}
+ if(as[18]&&ak.vengeance===b){ak.vengeance=null;pulse65(a,b,potency65(a)*as[18]/100,true)}
+ if(!basic)return;
+ ak.hits=(ak.hits||0)+1;
+ if(bs[6]&&ready65(b)){
+  bk.absorbed=(bk.absorbed||0)+d;bk.received=(bk.received||0)+1;
+  if(bk.received%3===0){const amount=bk.absorbed*bs[6]/100;bk.absorbed=0;pulse65(b,a,amount,true)}
+ }
+ if(as[8]&&ak.hits%3===0&&alive65(b)){
+  const adjacent=opponents65(a).find(v=>v!==b&&dist(v.pos,b.pos)===1);
+  for(const v of [b,adjacent].filter(Boolean)){v.rootUntil=Math.max(v.rootUntil||0,elapsed+as[8]);fx('area',v.pos,v.pos,'#cdd6eb')}
+ }
+ if(as[23]&&ak.riposte){ak.riposte=false;const bonus=pulse65(a,b,potency65(a)*as[23]/100,true);healUnit(a,bonus*.5)}
+ if(as[25]&&b.max>a.max){
+  const hits=(side.ult.get(b)||0)+1;side.ult.set(b,hits%3);
+  if(hits===3)pulse65(a,b,Math.min(250,b.max*as[25]/100),true);
+ }
+ if(as[28]&&ak.hits%4===0){
+  const beyond=opponents65(a).filter(v=>v!==b&&dist(v.pos,b.pos)<=2&&dist(a.pos,v.pos)===dist(a.pos,b.pos)+dist(b.pos,v.pos)).sort((x,y)=>dist(x.pos,b.pos)-dist(y.pos,b.pos))[0];
+  pulse65(a,beyond||b,a.atk*as[28]/100,false,true);
+ }
+ if(as[31]){
+  ak.combo=(ak.comboTarget===b?(ak.combo||0):0)+1;ak.comboTarget=b;
+  if(ak.combo===3){ak.combo=0;pulse65(a,b,a.atk*as[31]/100,false)}
+ }
+ const partner=ak.partner;
+ if(ready65(partner)&&elapsed>=(partner.k65.coverAt||0)&&alive65(b)){
+  partner.k65.coverAt=elapsed+3;pulse65(partner,b,partner.atk*partner.traits65[32]/100,false);
+ }
+ if(as[33]&&ak.steps>=2){ak.steps=0;pulse65(a,b,a.atk*as[33]/100,false);energy65(a,8)}
+}
+
+function trait65Cast(u,target){
+ if(!u.k65||!ready65(u)||!teams65[u.side])return;
+ const v=u.traits65||{},k=u.k65,side=teams65[u.side],foes=opponents65(u);
+ if(v[3]){
+  const next=members65(u.side,3).filter(x=>x!==u).sort((a,b)=>a.mana/energyLimit(a)-b.mana/energyLimit(b))[0];
+  energy65(next,v[3]);if(++side.quartet%4===0)for(const x of members65(u.side,3))healUnit(x,x.max*.08);
+ }
+ if(v[5]&&target&&elapsed>=side.airAt){
+  const p=target.pos,amount=u.atk*v[5]/100;side.airAt=elapsed+7;effects.push({kind:'warning',a:p,b:p,t:elapsed,end:elapsed+1,color:'#fabc58'});
+  later(1,()=>{fx('area',p,p,'#fabc58');for(const x of opponents65(u).filter(x=>dist(x.pos,p)<=1))pulse65(u,x,amount,false)});
+ }
+ if(v[7]&&!k.bifrost){
+  k.bifrost=true;const far=foes.sort((a,b)=>dist(b.pos,u.pos)-dist(a.pos,u.pos))[0],ally=weakest65(members65(u.side,7)),amount=potency65(u)*v[7]/100;
+  if(ally)healUnit(ally,amount);if(far)later(.3,()=>pulse65(u,far,amount,true));
+ }
+ if(v[10]&&!k.taught){k.taught=true;for(const x of members65(u.side,10))if(x!==u&&(x.k65.lessons||0)<3){x.k65.lessons=(x.k65.lessons||0)+1;x.atk+=v[10];x.ap+=v[10];mark65(x,'Lição')}}
+ if(v[11]&&!k.mist){k.mist=true;side.mists.push({p:u.pos,amount:v[11],next:elapsed+1,left:4});fx('area',u.pos,u.pos,'#87dbb1')}
+ if(v[12]&&++side.eternals%3===0){
+  const x=biggest65(foes);if(x){mark65(u,'Uni-Mente');later(.25,()=>pulse65(u,x,u.ap*v[12]/100,true))}
+ }
+ if(v[20]){
+  if(side.relay!=null&&side.relay!==u.id){side.relay=null;const near=opponents65(u).sort((a,b)=>dist(a.pos,u.pos)-dist(b.pos,u.pos)).slice(0,2);later(.3,()=>near.forEach(x=>pulse65(u,x,u.ap*v[20]/100,true)))}
+  else side.relay=u.id;
+ }
+ if(v[34]&&k.solar>0){const amount=u.ap*k.solar*v[34]/100;k.solar=0;if(target)later(.3,()=>pulse65(u,target,amount,true))}
+}
+
+function trait65Tick(){
+ if(elapsed<next65)return;next65=elapsed+.1;
+ for(const [index,side] of teams65.entries()){
+  if(side.groups[15]&&elapsed>=side.novaAt){
+   side.novaAt+=5;const captain=members65(index,15).sort((a,b)=>b.mana/energyLimit(b)-a.mana/energyLimit(a))[0];
+   if(captain){const far=opponents65(captain).sort((a,b)=>dist(b.pos,captain.pos)-dist(a.pos,captain.pos))[0];if(far)pulse65(captain,far,Math.min(7,Math.max(2,dist(captain.pos,far.pos)))*captain.traits65[15],true)}
+  }
+  if(side.groups[26]&&elapsed>=side.orbitAt){
+   side.orbitAt+=5;const pilot=members65(index,26).sort((a,b)=>b.ap-a.ap)[0];
+   if(pilot){const foes=opponents65(pilot).sort((a,b)=>dist(a.pos,pilot.pos)-dist(b.pos,pilot.pos));for(const x of new Set([foes[0],foes.at(-1)]))if(x)pulse65(pilot,x,pilot.ap*pilot.traits65[26]/100,true)}
+  }
+  if(side.mists.length){
+   const pulses=new Map();
+   for(const mist of side.mists)if(elapsed>=mist.next){
+    mist.next+=1;mist.left--;fx('area',mist.p,mist.p,'#87dbb1');
+    for(const x of units)if(x.side===index&&ready65(x)&&dist(x.pos,mist.p)<=2)pulses.set(x,Math.max(mist.amount,pulses.get(x)||0));
+   }
+   for(const [x,n] of pulses)energy65(x,n);
+   side.mists=side.mists.filter(m=>m.left>0);
+  }
+ }
+ for(const u of units){
+  const k=u.k65,v=u.traits65;
+  if(!k||!v||!ready65(u))continue;
+  if(v[34]&&elapsed>=k.sunAt){k.sunAt+=2;k.solar=Math.min(3,k.solar+1)}
+  if(u.pos!==k.lastPos){
+   if(v[33])k.steps=Math.min(2,k.steps+dist(u.pos,k.lastPos));
+   if(v[22]&&u.pos%7!==k.lastPos%7&&elapsed>=(k.flankAt||0)){k.flankAt=elapsed+3;energy65(u,7)}
+   k.lastPos=u.pos;
+  }
+ }
+}
