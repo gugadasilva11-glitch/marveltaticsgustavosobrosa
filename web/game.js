@@ -126,7 +126,7 @@ function paintReserveActor(actor,ms){
  const frame=lessMotion.matches?0:Math.floor(ms/95+actor.id);
  const image=sprite(actor.id,'idle',frame,actor.star);
  if(image===actor.lastImage)return;
- actor.ctx.clearRect(0,0,144,144);actor.ctx.imageSmoothingEnabled=false;
+ actor.ctx.clearRect(0,0,144,144);actor.ctx.imageSmoothingEnabled=true;
  actor.ctx.drawImage(image,0,0,144,144);actor.lastImage=image;
 }
 function renderReserve(){
@@ -616,7 +616,7 @@ function pathHex(x,y){ctx.beginPath();for(const [i,[dx,dy]] of [[0,-34],[45,-17]
 let previewHero=null,previewStar=1,previewAnim='idle';
 function drawPreview(ms){
  const c=$('motion');if(!c)return;const g=c.getContext('2d'),t=(ms%1600)/1600;
- g.clearRect(0,0,c.width,c.height);g.imageSmoothingEnabled=false;
+ g.setTransform(3,0,0,3,0,0);g.clearRect(0,0,256,96);g.imageSmoothingEnabled=true;
  const run=previewAnim==='run',atk=previewAnim==='attack'||previewAnim==='cast',n=framesFor(previewHero),cycle=t*1.45,mode=atk&&cycle>=1?'idle':previewAnim;
  const f=(mode==='attack'||mode==='cast')?Math.floor(cycle*n):(run?Math.floor(ms*n/(gaitSeconds*1000)):Math.floor(ms/100))%n;
  const hero=roster[previewHero],ability=previewAnim==='cast';
@@ -626,11 +626,11 @@ function drawPreview(ms){
  const close=hero.range<=1||contactKinds.has(weapon);
  const lap=(ms%4000)/2000,sx=run?42+138*(lap<1?lap:2-lap):close&&atk?91:53,sy=85;
  const tx=close?151:199;
- g.fillStyle='#253748';g.fillRect(0,0,c.width,c.height);g.fillStyle='#53695c';g.fillRect(0,84,c.width,2);g.save();g.translate(sx,sy);if(run&&lap>=1)g.scale(-1,1);drawCombatPose(g,preview,mode,f,{side:94,foot:87,visible:77},cycle,0);g.restore();
+ g.fillStyle='#253748';g.fillRect(0,0,c.width,c.height);g.fillStyle='#53695c';g.fillRect(0,84,c.width,2);g.save();g.translate(sx,sy);if(run&&lap>=1)g.scale(-1,1);drawCombatPose(g,preview,mode,f,{side:94,foot:87,visible:77},run?ms/1000:cycle,0);g.restore();
  if(atk&&weapon!=='guard'){g.save();g.translate(tx,85);g.scale(-1,1);g.drawImage(sprite(33,'idle',Math.floor(ms/100)%framesFor(33)),-38,-73,78,78);g.restore()}
  if(atk){
   const starts=weapon==='starkMissile'?[.2,.35,.5]:[.25],duration=weapon==='starkMissile'?.34:contactKinds.has(weapon)?.28:.56;
-  for(const launch of starts)if(cycle>=launch&&cycle<launch+duration)paintStrike(g,{weapon,actorId:previewHero,path:[0,1],ability:previewAnim==='cast',t:launch,end:launch+duration,color:roster[previewHero].b},cycle,n=>({x:n&&weapon!=='guard'?tx:sx+5,y:70}));
+  for(const launch of starts)if(cycle>=launch&&cycle<launch+duration)paintStrike(g,{weapon,source:preview,actorId:previewHero,path:[0,1],ability:previewAnim==='cast',t:launch,end:launch+duration,color:roster[previewHero].b},cycle,n=>({x:n&&weapon!=='guard'?tx:sx+5,y:n?70:85}));
   if(weapon==='starkSiege'&&cycle<1){g.strokeStyle='#8ce3ec';g.lineWidth=2;g.beginPath();g.ellipse(sx,46,35,37,0,0,Math.PI*2);g.stroke()}
  }
 
@@ -685,7 +685,7 @@ function updateHubAgent(){
 
 function frame(ms){refreshSheet(ms);if(mobileScreen.matches&&ms-last<32){requestAnimationFrame(frame);return}const dt=Math.min(.065,(ms-last)/1000||0);last=ms;if(!field.clientWidth){if(previewHero!==null&&$('modal').open)drawPreview(ms);requestAnimationFrame(frame);return}updateClock();if(phase==='fight'&&(!document.hidden||room.playing)){if(room.battle)networkTick(dt*combatPace);else tick(dt*combatPace)}
  paintReserve(ms);
- const pixels=Math.min(2,window.devicePixelRatio||1),width=Math.round(field.clientWidth*pixels),height=Math.round(field.clientHeight*pixels);
+ const pixels=Math.min(2,Math.max(window.devicePixelRatio||1,field.clientWidth<1500?1.5:1)),width=Math.round(field.clientWidth*pixels),height=Math.round(field.clientHeight*pixels);
  if(width&&height&&(field.width!==width||field.height!==height)){field.width=width;field.height=height}
  ctx.setTransform(field.width/1000,0,0,field.height/600,0,0);ctx.clearRect(0,0,1000,600);ctx.imageSmoothingEnabled=false;
 
@@ -829,7 +829,7 @@ function armorIcon(u){
  return '<span aria-hidden="true" style="display:inline-block;vertical-align:middle;width:48px;height:48px;background-image:url(arcade-1.png?v=stark14);background-size:3600% 400%;background-position:'+offset+'% 0%;image-rendering:pixelated"></span>';
 }
 function inspectHero(id,star=1){
- const h=roster[id],u={id,star};previewHero=id;previewStar=star;previewAnim='idle';$('inside').innerHTML='<button id="backHeroes">Voltar aos heróis</button><h2>'+heroName(u)+'</h2>'+(id===1?'<div class="poseButtons armorForms">'+starkForms.map((form,i)=>'<button data-star="'+(i+1)+'" aria-pressed="'+(i+1===star)+'">'+(i+1)+'★ '+form.name.replace('Homem de Ferro · ','')+'</button>').join('')+'</div>':'')+'<div>'+traitsOf(h,true)+'</div><canvas id="motion" width="256" height="96"></canvas><div class="poseButtons"></div><h3>'+skillName(u)+'</h3><p>'+skillDescription(u)+'</p><p class="energyText">Custo: '+h.energyCost+' de Energia.</p><p>'+scalingText(id,stats(u),star)+'</p><p><b>'+combatProfile(id).role+'</b> · '+roleHint(id)+'</p><p>Preço na loja: '+h.cost+' créditos.</p>'+levelsTable(id)+'<p>3 cópias → 2★ · 9 cópias → 3★. A cada estrela, a Vida, o AD e o PH base são multiplicados por 1,65.</p>';
+ const h=roster[id],u={id,star};previewHero=id;previewStar=star;previewAnim='idle';$('inside').innerHTML='<button id="backHeroes">Voltar aos heróis</button><h2>'+heroName(u)+'</h2>'+(id===1?'<div class="poseButtons armorForms">'+starkForms.map((form,i)=>'<button data-star="'+(i+1)+'" aria-pressed="'+(i+1===star)+'">'+(i+1)+'★ '+form.name.replace('Homem de Ferro · ','')+'</button>').join('')+'</div>':'')+'<div>'+traitsOf(h,true)+'</div><canvas id="motion" width="768" height="288"></canvas><div class="poseButtons"></div><h3>'+skillName(u)+'</h3><p>'+skillDescription(u)+'</p><p class="energyText">Custo: '+h.energyCost+' de Energia.</p><p>'+scalingText(id,stats(u),star)+'</p><p><b>'+combatProfile(id).role+'</b> · '+roleHint(id)+'</p><p>Preço na loja: '+h.cost+' créditos.</p>'+levelsTable(id)+'<p>3 cópias → 2★ · 9 cópias → 3★. A cada estrela, a Vida, o AD e o PH base são multiplicados por 1,65.</p>';
  $('backHeroes').onclick=()=>{previewHero=null;$('catalog').click()};for(const b of $('inside').querySelectorAll('[data-star]'))b.onclick=()=>inspectHero(id,Number(b.dataset.star));const group=$('inside').querySelector('.poseButtons:not(.armorForms)');
  for(const [mode,label] of [['idle','Descanso'],['run','Corrida'],['attack','Ataque'],['cast','Habilidade']]){const b=document.createElement('button');b.textContent=label;b.setAttribute('aria-pressed',String(mode===previewAnim));b.onclick=()=>{previewAnim=mode;for(const el of group.children)el.setAttribute('aria-pressed',String(el===b))};group.append(b)}
 }

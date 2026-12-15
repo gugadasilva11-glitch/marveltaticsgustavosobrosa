@@ -447,3 +447,6 @@ main #launch::before{position:static;display:block;width:0;height:0;transform:no
 #traitDetail .team42 td small{margin:0;color:inherit}
 
 #traitDetail .avBonus42{display:inline-block;white-space:nowrap;margin-right:4px}#traitDetail .avBonus42 b{color:inherit;font-size:inherit}
+
+/* motion44 */
+#motion,#field,.slot .reserveActor,#ghost .reserveActor{image-rendering:auto}

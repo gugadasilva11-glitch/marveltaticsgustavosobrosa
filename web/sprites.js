@@ -25,8 +25,9 @@ function sprite(id,anim='idle',frame=0,star=1){
  const col=((Math.floor(frame)%framesFor(id))+framesFor(id))%framesFor(id)+(id===1?(star-1)*framesFor(id):0),row=moveRows[anim]??0,key=id+'/'+row+'/'+col;
  if(!frameCache.has(key)){
   const canvas=document.createElement('canvas');canvas.width=canvas.height=side;
-  const g=canvas.getContext('2d');g.imageSmoothingEnabled=false;
+  const g=canvas.getContext('2d',{willReadFrequently:true});g.imageSmoothingEnabled=false;
   g.drawImage(image,col*side,row*side,side,side,0,0,side,side);
+  lightFrame44(g,side);
   if(frameCache.size>=600)frameCache.delete(frameCache.keys().next().value);
   frameCache.set(key,canvas)
  }
@@ -75,7 +76,7 @@ function drawCombatPose(ctx,u,anim,f,size,time,aim=0){
  if(u.id===98){
   ctx.drawImage(sprite(98,anim,f),-size.side/2,-size.foot,size.side,size.side);return;
  }
- let x=0,y=0,angle=0,extension=0,load=0;
+ let x=0,y=0,angle=0,extension=0,load=0,charge=0;
  const reduced=typeof lessMotion!=='undefined'&&lessMotion.matches;
  if(anim==='attack'||anim==='cast'){
   const style=poseStyle(u,anim);
@@ -89,6 +90,7 @@ function drawCombatPose(ctx,u,anim,f,size,time,aim=0){
   const wind=poseEase(before/.5)*(1-poseEase((before-.5)/.5));
   const reach=poseEase((before-.44)/.56);
   const recover=poseEase((after-.12)/.88);
+  charge=poseEase(before)*(1-poseEase(after/.4));
   const push=reach*(1-recover);extension=push;load=wind;
   const recoil=poseEase(after/.23)*(1-poseEase((after-.23)/.77));
   let advance=0;
@@ -135,11 +137,21 @@ function drawCombatPose(ctx,u,anim,f,size,time,aim=0){
   if(style!=='guard'&&style!=='landing')angle+=.055*Math.sin(aim)*push;
  }
  ctx.save();
- if(!reduced){ctx.translate(x,y);ctx.rotate(angle)}
+ if(!reduced){
+  if(anim==='run'){
+   const step=(time-(u.strideStart??u.motionStart??0))*Math.PI*4/gaitSeconds;
+   y-=Math.max(0,Math.sin(step))*size.visible*.026;
+   angle=.038+.014*Math.sin(step+.8);
+  }
+  ctx.translate(x,y);ctx.rotate(angle)
+ }
+ ctx.imageSmoothingEnabled=true;
  const frame=sprite(u.id,anim,f,u.star);
- if(anim==='attack'&&u.id===36&&!reduced)lowHook43(ctx,u,size,Math.min(1,Math.max(0,(time-u.motionStart)/Math.max(.01,u.end-u.motionStart))),extension,load,aim);
+ if(!reduced&&paintActionPose(ctx,u,anim,f,size,time,aim)){ /* articulated */ }
+ else if(anim==='attack'&&u.id===36&&!reduced)lowHook43(ctx,u,size,Math.min(1,Math.max(0,(time-u.motionStart)/Math.max(.01,u.end-u.motionStart))),extension,load,aim);
  else if(anim==='attack'&&punchAnchors[u.id]&&!reduced)drawPunch(ctx,u,sprite(u.id,'attack',5,u.star),size,extension,load,aim);
  else ctx.drawImage(frame,-size.side/2,-size.foot,size.side,size.side);
+ if(!reduced&&charge>0)charge44(ctx,size,u.strikeKind||strikeTypes[u.id],aim,charge,anim==='cast');
  if(u.id===31&&(anim==='attack'||anim==='cast')){
   const t=(time-u.motionStart)/(u.end-u.motionStart);
   const swing=anim==='cast'?Math.sin(2*Math.PI*t):Math.sin(Math.PI*t);
@@ -458,4 +470,232 @@ function lowHook43(ctx,u,size,t,push,wind,aim){
  const pixels=['   ######  ','  #HHLHLH# ',' #HLMLMLML#',' #LLMMMMMD#','  MMDMMMD# ','  DDLLLDD# ','  #MDMDD#  ','   #####   '];
  const c={'#':ink,H:'#fffaf1',L:'#d9cfcb',M:'#a1989b',D:'#524551'};
  pixels.forEach((row,j)=>[...row].forEach((v,i)=>{if(c[v]){ctx.fillStyle=c[v];ctx.fillRect(i-2,j-4,1.3,1.3)}}));ctx.restore();
+}
+
+// RGBA sprite pass. Keep silhouettes crisp when the board is scaled down.
+// Reuse the source buffer, then cache only the finished frame.
+const ink44=new Uint8ClampedArray(144*144*4);
+let readable44=true;
+function lightFrame44(g,n){
+ if(!readable44||n!==144)return;
+ let frame;
+ try{frame=g.getImageData(0,0,n,n)}catch(e){readable44=false;return}
+ const pix=frame.data,a=ink44,stride=n*4;
+ a.set(pix);
+ for(let y=1;y<n-1;y++){
+  const key=1.115-.13*y/n;
+  for(let i=y*stride+4,last=(y+1)*stride-4;i<last;i+=4){
+   const alpha=a[i+3],l=i-4,r=i+4,t=i-stride,b=i+stride;
+   const left=a[l+3],right=a[r+3],up=a[t+3],down=a[b+3];
+   if(alpha<24){
+    if(left+right+up+down>186){
+     pix[i]=11;pix[i+1]=12;pix[i+2]=30;
+     pix[i+3]=Math.min(213,(left+right+up+down)*.59);
+    }
+    continue
+   }
+   const red=a[i],green=a[i+1],blue=a[i+2],v=(red*3+green*6+blue)*.1;
+   const nx=(right-left)/255,ny=(down-up)/255;
+   const edge=Math.max(0,ny*.8+nx*.55),rim=Math.max(0,-nx*.8+ny*.4);
+   const contrast=(green*4-a[l+1]-a[r+1]-a[t+1]-a[b+1])*.11;
+   const shine=Math.max(-15,Math.min(17,contrast))+(key-1)*v-6+edge*38;
+   const dark=Math.max(0,1-v/105);
+   pix[i]=v+(red-v)*1.16+shine+edge*14+dark*5;
+   pix[i+1]=v+(green-v)*1.16+shine+rim*30+dark*7;
+   pix[i+2]=v+(blue-v)*1.16+shine+rim*55+dark*18;
+   pix[i+3]=Math.min(255,alpha*1.09);
+  }
+ }
+ g.putImageData(frame,0,0);
+}
+const chargeColors44={
+ flame:'#ff8c41',ice:'#64ecff',lightning:'#80eaff',spark:'#ffbf4d',solar:'#ffd254',
+ hex:'#ef3471',psi:'#d38aff',psychic:'#fa6bff',bubble:'#5daeff',drain:'#cc5fff',
+ wave:'#69f7d2',time:'#66ffa8',sonic:'#5ed5ff',repulsor:'#79eaff',nova:'#ff9839',
+ magnet:'#ca73ff',guard:'#a0f2ff',vortex:'#b590ff',portal:'#915aff',chi:'#ffe066'
+};
+function charge44(g,s,kind,aim,progress,cast){
+ const c=chargeColors44[kind];
+ if(!c||progress<=0)return;
+ g.save();g.globalAlpha*=progress;
+ const d=s.visible;
+ g.translate(kind==='guard'?0:.24*d,-d*.58);
+ g.rotate(aim);
+ const r=d*(cast?.19:.10)*(.45+.55*progress);
+ g.globalCompositeOperation='lighter';
+ const light=g.createRadialGradient(0,0,0,0,0,r*1.6);
+ light.addColorStop(0,'#ffffff');light.addColorStop(.24,c+'dd');light.addColorStop(1,c+'00');
+ g.fillStyle=light;g.fillRect(-2*r,-2*r,4*r,4*r);
+ g.strokeStyle=c;g.lineWidth=1.25;
+ for(let i=0;i<3;i++){
+  g.rotate(Math.PI*2/3);
+  g.beginPath();g.arc(0,0,r*(2-progress),progress*2,progress*2+1.25);g.stroke();
+  g.fillStyle='#fff';g.fillRect(r*(2-progress),0,2,2)
+ }
+ g.restore()
+}
+
+// These poses work in the native 144 × 144 atlas coordinates.
+// The shoulder is stationary while the hand follows the current line of aim.
+function paintActionPose(ctx,u,anim,f,size,time,aim){
+ if(anim!=='attack'&&anim!=='cast')return false;
+ const kind=u.strikeKind||strikeKind(u,anim==='cast',u.motionTarget);
+ const bow=(u.id===7||u.id===48)&&['arrow','cable','boxing'].includes(kind);
+ const web=(u.id===36||u.id===59)&&kind==='web';
+ const shot=['bullet','blaster','shell','volley'].includes(kind);
+ if(!bow&&!web&&!shot)return false;
+ const duration=Math.max(.01,u.end-u.motionStart);
+ const phase=(time-u.motionStart)/duration;
+ const release=u.releaseAt>u.motionStart&&u.releaseAt<u.end?(u.releaseAt-u.motionStart)/duration:.42;
+ const draw=poseEase(phase/release),after=Math.max(0,(phase-release)/(1-release));
+ const recoil=poseEase(after/.17)*(1-poseEase((after-.17)/.65));
+ const hold=draw*(1-poseEase((after-.32)/.68));
+ ctx.save();
+ ctx.translate(-size.side/2,-size.foot);
+ ctx.scale(size.side/144,size.side/144);
+ ctx.lineCap='round';ctx.lineJoin='round';
+ if(bow)drawArcher44(ctx,u,draw,hold,recoil,after,aim,sprite(u.id,'attack',5,u.star));
+ else if(web)drawWebHand44(ctx,u,hold,aim,sprite(u.id,'attack',5,u.star));
+ else{
+  // Move the whole existing silhouette: its hands, prop and sight stay together.
+  const force=kind==='shell'?4.5:2.5;
+  ctx.translate(72-force*recoil*Math.cos(aim),74-force*recoil*Math.sin(aim));
+  ctx.rotate(-.048*recoil);
+  ctx.translate(-72,-74);aimShot44(ctx,u,sprite(u.id,anim,5,u.star),aim,hold,recoil);
+ }
+ ctx.restore();
+ return true;
+}
+
+function poseLine44(g,coords,w,color){
+ g.beginPath();g.moveTo(coords[0],coords[1]);
+ for(let i=2;i<coords.length;i+=2)g.lineTo(coords[i],coords[i+1]);
+ g.lineWidth=w;g.strokeStyle=color;g.stroke();
+}
+function joint44(g,x,y,ex,ey,r,color,light){
+ const length=Math.hypot(ex-x,ey-y),radius=r*.5;
+ g.save();g.translate(x,y);g.rotate(Math.atan2(ey-y,ex-x));
+ g.beginPath();g.moveTo(0,-radius);
+ g.quadraticCurveTo(length*.32,-radius*1.28,length,-radius*.62);
+ g.quadraticCurveTo(length+radius,0,length,radius*.66);
+ g.quadraticCurveTo(length*.36,radius*1.38,0,radius);
+ g.quadraticCurveTo(-radius,0,0,-radius);g.closePath();
+ g.strokeStyle='#19172a';g.lineWidth=2;g.stroke();
+ const fill=g.createLinearGradient(0,-radius,0,radius);
+ fill.addColorStop(0,light);fill.addColorStop(.35,color);fill.addColorStop(.7,color);fill.addColorStop(1,'#302032');
+ g.fillStyle=fill;g.fill();
+ poseLine44(g,[length*.06,-r*.32,length*.41,-r*.32],.9,light);
+ g.restore();
+}
+function maskedPose44(g,image,polygon){
+ g.save();g.beginPath();g.rect(0,0,144,144);g.moveTo(polygon[0],polygon[1]);
+ for(let i=2;i<polygon.length;i+=2)g.lineTo(polygon[i],polygon[i+1]);
+ g.closePath();g.clip('evenodd');g.drawImage(image,0,0,144,144);g.restore();
+}
+function drawArcher44(g,u,draw,hold,recoil,after,aim,image){
+ const id=u.id;
+ const kate=id===48;
+ const ink='#1d1830',metal=kate?'#968bc2':'#ae4865',shine=kate?'#e0e5ff':'#ffbb9b';
+ const skin=kate?'#aaa5ca':'#c88474',light=kate?'#e6deff':'#ffceaa';
+ const sx=64,sy=kate?39:55;
+ if(kate){
+  // Remove only the old bow and front forearm, avoiding the raised quiver.
+  maskedPose44(g,image,[69,1,144,1,144,91,72,91,69,80,72,67,70,57,61,52,67,44,69,42,65,34,69,30]);
+  // Reconnect the outline of the leg behind the original lower limb.
+  g.drawImage(image,49,79,24,3,49,82,24,6);
+ }else{
+  maskedPose44(g,image,[65,0,144,0,144,101,92,101,85,98,79,91,72,69,65,65]);
+ }
+ const a=aim*.81*hold+(kate?.34:-.08)*(1-hold);
+ const reach=(kate?33:39)+hold*(kate?11:8)-recoil*2;
+ const hx=sx+Math.cos(a)*reach,hy=sy+Math.sin(a)*reach;
+ const elbowX=(sx+hx)/2,elbowY=(sy+hy)/2+5*(1-hold);
+ const thick=kate?5:9;
+ joint44(g,sx,sy,elbowX,elbowY,thick,skin,light);
+ joint44(g,elbowX,elbowY,hx,hy,thick*.82,skin,light);
+ const tension=draw*(1-poseEase(after/.12));
+ const pull=18+(reach-17)*tension;
+ const nockX=hx-pull*Math.cos(a),nockY=hy-pull*Math.sin(a);
+ const handX=after?sx-10-5*recoil:nockX,handY=after?sy-3:nockY;
+ const rearX=kate?44:29,rearY=kate?40:51;
+ joint44(g,rearX,rearY,handX,handY,kate?4:5,kate?'#685882':'#723958',light);
+ g.save();g.translate(hx,hy);g.rotate(a);
+ socket44(g,u,3,0);
+ const bend=9+tension*9,length=(kate?36:42)-tension*4;
+ poseLine44(g,[-bend,-length,-pull,0,-bend,length],1.3,'#e9ddcd');
+ for(const side of [-1,1]){
+  const tip=side*length;
+  const limb=[0,0,-1,tip*.34,-bend*.65,tip*.82,-bend,tip];
+  poseLine44(g,limb,4.1,ink);poseLine44(g,limb,2.3,metal);poseLine44(g,[-1,tip*.35,-bend*.65,tip*.8],.8,shine);
+ }
+ if(!after){
+  const head=49-pull;
+  poseLine44(g,[-pull,0,head,0],2.6,ink);
+  poseLine44(g,[-pull,0,head,0],1.1,'#eeceb5');
+  poseLine44(g,[head-5,-2,head,0,head-5,2],1.6,shine);
+  poseLine44(g,[-pull,-2,-pull+6,0,-pull,2],1.5,metal);
+ }
+ joint44(g,-2,-2,1,2,thick*.66,metal,shine);
+ g.restore();
+}
+function drawWebHand44(g,u,hold,aim,image){
+ const id=u.id;
+ const gwen=id===36;
+ const sx=gwen?103:73,sy=gwen?63:71;
+ if(gwen)maskedPose44(g,image,[109,62,118,66,144,80,144,144,106,144,106,124,112,118,108,94,103,82,100,71]);
+ else{
+  maskedPose44(g,image,[78,72,85,78,78,92,79,106,84,110,89,134,55,134,61,120,66,98,66,88,68,80]);
+  // The resting wrist crossed the thigh. Reconnect the two parts of the leg.
+  joint44(g,64,87,85,100,12,'#293451','#687183');
+  poseLine44(g,[65,90,83,103],2,'#171b2d');
+  poseLine44(g,[60,105,66,106],3,'#9a413c');
+  poseLine44(g,[60,108,65,109],2,'#47242c');
+ }
+ const angle=(1-hold)*1.18+hold*aim*.83;
+ const length=34+hold*9;
+ const hx=sx+Math.cos(angle)*length,hy=sy+Math.sin(angle)*length;
+ const ex=(hx+sx)*.5-3*(1-hold),ey=(hy+sy)*.5+9*(1-hold);
+ const suit=gwen?'#968d94':'#a33037',light=gwen?'#fff8ea':'#ff9784';
+ joint44(g,sx,sy,ex,ey,8,gwen?'#716072':'#8c2939',light);
+ joint44(g,ex,ey,hx,hy,6.2,suit,light);
+ g.save();g.translate(hx,hy);g.rotate(angle);g.scale(1+.22*hold,1+.22*hold);
+ const ink='#22192b';
+ poseLine44(g,[-1,0,5,0],9,ink);poseLine44(g,[-1,0,5,0],7,suit);
+ // Index and little finger open, middle and ring curl into the palm.
+ socket44(g,u,8,0);
+ const fingers=[[3,-3,7,-5,13,-7],[4,3,9,4,12,6],[1,-2,2,-7,5,-9]];
+ for(const line of fingers)poseLine44(g,line,3.5,ink);
+ for(const line of fingers)poseLine44(g,line,1.9,light);
+ for(const offset of [-1.3,1.3]){
+  poseLine44(g,[6,offset,4,offset],2.5,ink);poseLine44(g,[6,offset-.3,4.6,offset-.3],1,light);
+ }
+ poseLine44(g,[-4,-2,-4,2],1.6,'#d9ecff');g.restore();
+}
+
+// Capture the screen-space point after facing, elevation and arm rotation.
+// Weak keys keep rendering data out of multiplayer snapshots.
+const sockets44=new WeakMap();
+function socket44(g,u,x,y){
+ const m=g.getTransform();
+ sockets44.set(u,{x:m.a*x+m.c*y+m.e,y:m.b*x+m.d*y+m.f,at:u.releaseAt});
+}
+function aimShot44(g,u,frame,aim,hold,recoil){
+ const parts={
+  16:[92,49,96,16,-1.29,[82,0,144,0,144,59,88,58,83,53,87,38,83,34]],
+  91:[97,52,108,21,-1.21,[91,14,144,14,144,57,96,57,90,48,94,39]],
+  33:[76,42,116,23,-.13,[81,12,144,12,144,56,80,54,74,46]],
+  95:[77,37,117,29,.03,[80,14,144,14,144,51,78,48,74,39]],
+  17:[79,82,132,88,.15,[87,56,144,56,144,110,89,110,77,94,74,77]]
+ }[u.id];
+ if(!parts){
+  g.drawImage(frame,0,0,144,144);
+  const tip={30:[104,56],41:[108,45],51:[110,45],60:[113,81],61:[94,32],72:[114,28],97:[121,22]}[u.id]||[94,56];
+  socket44(g,u,...tip);return;
+ }
+ const [x,y,mx,my,base,polygon]=parts;
+ maskedPose44(g,frame,polygon);
+ g.save();g.translate(x,y);g.rotate((Math.max(-1.05,Math.min(.96,aim))-base)*hold-recoil*.09);
+ g.translate(-x,-y);g.beginPath();g.moveTo(polygon[0],polygon[1]);
+ for(let i=2;i<polygon.length;i+=2)g.lineTo(polygon[i],polygon[i+1]);
+ g.closePath();g.clip();g.drawImage(frame,0,0,144,144);socket44(g,u,mx,my);g.restore();
 }
