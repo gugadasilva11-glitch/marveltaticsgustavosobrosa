@@ -9,6 +9,9 @@ LOCK = threading.Lock()
 COSTS = json.loads((ROOT / "precos.json").read_text("utf-8"))
 PUBLIC = {p.name for p in ROOT.iterdir() if p.is_file()}
 
+class ArenaServer(ThreadingHTTPServer):
+    request_queue_size = 128
+
 class Handler(SimpleHTTPRequestHandler):
     def reply(self, status, obj):
         data = json.dumps(obj).encode()
@@ -52,7 +55,7 @@ if __name__ == "__main__":
     parser.add_argument("--no-browser",action="store_true")
     args=parser.parse_args()
     try:
-        server=ThreadingHTTPServer(("127.0.0.1",args.port),functools.partial(Handler,directory=str(ROOT)))
+        server=ArenaServer(("127.0.0.1",args.port),functools.partial(Handler,directory=str(ROOT)))
     except OSError:
         sys.exit("Porta ocupada. Feche o servidor anterior ou use --port.")
     url="http://127.0.0.1:"+str(server.server_port)

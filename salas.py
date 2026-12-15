@@ -2,6 +2,7 @@
 import time, secrets, random
 ROOMS={}
 CAPACITY=7
+PLAYABLE_IDS=tuple(i for i in range(95) if i!=33)
 BOT_NAMES=['Vega','Nebulosa','Sentinela','Echo','Orion','Espectro','Mercúrio']
 def agent(name,bot=False):
     return dict(name=name,bot=bot,hp=100,pieces=[],token=None if bot else secrets.token_urlsafe(22),seen=time.monotonic())
@@ -13,13 +14,19 @@ def alive(r):
     return [i for i,p in enumerate(r['players']) if p['hp']>0]
 def bot_board(p,n):
     size=min(8,2+n//3);old=p['pieces'][:size]
+    occupied={u['pos'] for u in old}
+    open_tiles=(tile for tile in [3,16,2,18,4,17,1,20] if tile not in occupied)
     while len(old)<size:
-        old.append(dict(id=random.randrange(33),star=1,pos=[3,16,2,18,4,17,1,20][len(old)],gear=[]))
+        old.append(dict(id=random.choice(PLAYABLE_IDS),star=1,pos=next(open_tiles),gear=[]))
     if n%4==0:
         choice=random.choice(old);choice['star']=min(3,choice['star']+1)
     return old
 def settle(r):
     bots=r['players']
+    if r['timed'] and r['prepRound']<4 and all(i in r['hydra'] for i in human(r)):
+        r['prepRound']+=1
+        r['hydra'].clear()
+        r['hydraReady'].clear()
     if r['phase']=='prep' and all(i in r['ready'] for i in human(r)):
         ids=alive(r);random.Random(r['seed']+r['round']).shuffle(ids)
         for i in ids:
@@ -44,14 +51,16 @@ def settle(r):
                 prev[a]=winner==a
                 if not ghost:prev[b]=winner==b
             r['last']=prev;r['round']+=1;r['phase']='prep';r['ready']=set()
+            r['prepRound']=r['round']
     if len(alive(r))<=1:r['phase']='end'
 def check_squad(units):
-    if not isinstance(units,list) or not 1<=len(units)<=28:return False
+    if not isinstance(units,list) or len(units)>28:return False
     used=set()
     for u in units:
-        if not isinstance(u,dict) or set(u)!={'id','pos','star','gear'}:return False
+        if not isinstance(u,dict) or set(u)-{'sentinelPos'}!={'id','pos','star','gear'}:return False
+        if 'sentinelPos' in u and (used or type(u['sentinelPos']) is not int or not 0<=u['sentinelPos']<28):return False
         if any(type(u[k]) is not int for k in ('id','pos','star')):return False
-        if not 0<=u['id']<33 or not 0<=u['pos']<28 or u['pos'] in used or u['star'] not in (1,2,3):return False
+        if u['id'] not in PLAYABLE_IDS or not 0<=u['pos']<28 or u['pos'] in used or u['star'] not in (1,2,3):return False
         used.add(u['pos'])
         if not isinstance(u['gear'],list) or len(u['gear'])>3 or any(type(x)is not int or not 0<=x<=53 for x in u['gear']):return False
     return True
@@ -64,7 +73,7 @@ def action(path,data):
         if len(ROOMS)>=256:return 503,{'error':'Servidor cheio.'}
         code=secrets.token_hex(4).upper()
         while code in ROOMS:code=secrets.token_hex(4).upper()
-        p=agent(name);ROOMS[code]=dict(players=[p],until=now+3600,phase='lobby',round=4,seed=secrets.randbits(30),ready=set(),last={},host=0)
+        p=agent(name);ROOMS[code]=dict(players=[p],until=now+3600,phase='lobby',round=4,seed=secrets.randbits(30),ready=set(),last={},host=0,timed=data.get('timed') is True,hydra=set(),hydraReady=set(),prepRound=1,deadline=0)
         return 200,dict(code=code,seat=0,token=p['token'])
     code=str(data.get('code',''));r=ROOMS.get(code)
     if not r:return 404,{'error':'Sala encerrada ou código incorreto.'}
@@ -87,6 +96,10 @@ def action(path,data):
     if path=='/api/start' and seat==r['host'] and r['phase']=='lobby':
         while len(ps)<7:ps.append(agent(BOT_NAMES[len(ps)],True))
         r['phase']='prep'
+    if path=='/api/ready' and r['phase']=='prep' and r['prepRound']<4 and data.get('round')==r['prepRound']:
+        r['hydraReady'].add(seat)
+    if path=='/api/hydra' and r['phase']=='prep' and r['prepRound']<4 and data.get('round')==r['prepRound']+1:
+        r['hydra'].add(seat)
     if path=='/api/ready' and r['phase']=='prep' and data.get('round')==r['round'] and seat not in r['ready'] and p['hp']>0:
         pieces=data.get('pieces')
         if not check_squad(pieces):return 400,{'error':'Formação inválida.'}
@@ -99,10 +112,13 @@ def action(path,data):
             if w not in (a,b) or type(surv)is not int or not 0<=surv<=28:return 400,{'error':'Resultado inválido.'}
             r['scores'][k]=(w,surv)
     if r['phase'] not in ('lobby','end'):settle(r)
-    state=dict(players=roster(r),phase=r['phase'],round=r['round'],host=r['host'],won=r['last'].get(seat),ready=len(r['ready']),humans=len(human(r)))
+    state=dict(sentinelPlacement=True,players=roster(r),phase=r['phase'],round=r['round'],host=r['host'],won=r['last'].get(seat),ready=len(r['ready']),humans=len(human(r)))
     if r['phase']=='fight':
         for k,(a,b,g) in enumerate(r['pairs']):
             if seat==a or (seat==b and not g):
                 state['battle']=dict(seats=[a,b],pieces=[ps[a]['pieces'],ps[b]['pieces']],seed=(r['seed']+r['round']*31+k),ghost=g);break
+    if r['timed']:
+        state['hydraReady']=len(r['hydraReady'].intersection(human(r)))
+        state['prepRound']=r['prepRound']
     state['previousBattle']=r.get('previous',{}).get(seat)
     return 200,state

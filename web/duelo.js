@@ -5,7 +5,7 @@ async function roomPost(path,extra={}){
 }
 function leaveRoom(){
  if(room.session)roomPost('leave').catch(()=>{});
- room.version++;room.session=null;room.playing=false;room.battle=null;room.request=null;
+ room.version++;room.session=null;room.playing=false;room.timed=false;room.battle=null;room.request=null;
 }
 function fightRandom(){if(!room.battle)return Math.random();room.seed=(Math.imul(1664525,room.seed)+1013904223)>>>0;return room.seed/4294967296}
 function networkTick(dt){
@@ -17,7 +17,7 @@ function onlineMenu(){
  async function enter(path){
   const version=room.version,code=$('roomCode').value.trim().toUpperCase();
   $('newRoom').disabled=$('joinRoom').disabled=true;
-  try{const s=await roomPost(path,{code,name:profile.name});if(version!==room.version||!$('modal').open){fetch('/api/leave',{method:'POST',body:JSON.stringify(s)});return}
+  try{const s=await roomPost(path,{code,name:profile.name,timed:true});if(version!==room.version||!$('modal').open){fetch('/api/leave',{method:'POST',body:JSON.stringify(s)});return}
    room.session=s;$('inside').innerHTML='<h2>Sala '+s.code+'</h2><p>Envie o endereço do jogo e este código aos amigos.</p><ul id="roomPeople"></ul><p id="vacancies"></p><button id="beginRoom" hidden>Iniciar partida</button><p id="roomNote" role="status"></p>';
    $('beginRoom').onclick=()=>{room.request={path:'start'};$('beginRoom').disabled=true;pollRoom()};
    pollRoom()
@@ -26,17 +26,17 @@ function onlineMenu(){
  $('newRoom').onclick=()=>enter('create');$('joinRoom').onclick=()=>enter('join');
 }
 function enterCampaign(state){
- room.playing=true;init();players=state.players.map((p,idx)=>({...p,idx,pieces:[],streak:0}));const starter=me.pieces;
+ room.playing=true;room.canPlace=!!state.sentinelPlacement;room.hydraReady=state.hydraReady!=null;init();room.timed=state.prepRound!=null;if(room.timed)beginPlanning();players=state.players.map((p,idx)=>({...p,idx,pieces:[],streak:0}));const starter=me.pieces;
  me=players[room.session.seat];me.pieces=starter;shop=draw();enemy=hydraWave(1);$('modal').close();document.body.classList.remove('inLobby');update();
  msg('Sala '+room.session.code+' · sete agentes em campo. Prepare-se para a Hydra.')
 }
 function readyOnline(){
- if(!board(me).length)return msg('Coloque um herói em campo.');
- phase='waiting';update();room.request={path:'ready',round,hp:me.hp,pieces:board(me).map(u=>({id:u.id,pos:u.pos,star:u.star,gear:equipment(u)}))};pollRoom()
+ if(!board(me).length&&bench(me).length)return msg('Coloque um herói em campo.');
+ phase='waiting';update();room.request={path:'ready',round,hp:me.hp,pieces:board(me).map((u,i)=>({id:u.id,pos:u.pos,star:u.star,gear:equipment(u),...(i===0&&room.canPlace&&me.sentinelPos!=null?{sentinelPos:me.sentinelPos}:{})}))};pollRoom()
 }
 function startOnlineFight(battle){
  room.battle=battle;room.seed=battle.seed;room.debt=0;
- const other=battle.seats.find(i=>i!==me.idx);enemy=players[other];enemy.pieces=battle.pieces[battle.seats.indexOf(other)];
+ const other=battle.seats.find(i=>i!==me.idx);enemy=players[other];enemy.pieces=battle.pieces[battle.seats.indexOf(other)];enemy.sentinelPos=enemy.pieces[0]?.sentinelPos;
  phase='prep';start();msg('Rodada contra '+enemy.name+(battle.ghost?' · formação espelhada.':'.'))
 }
 function onlineOutcome(){
@@ -47,8 +47,8 @@ function onlineOutcome(){
 function nextOnlineRound(state){
  const won=state.won===true;me.streak=won?Math.max(0,me.streak)+1:Math.min(0,me.streak)-1;
  if(won)gold++;const streak=Math.abs(me.streak),income=5+Math.min(5,Math.floor(gold/10))+(streak>=6?3:streak>=5?2:streak>=2?1:0);
- gold+=income;gainXP(2);round=state.round;if(!locked)draw();if(round%3===0)grant(Math.floor(Math.random()*9));
- phase='prep';update();msg((won?'Vitória':'Derrota')+' · +'+income+' créditos. Prepare a próxima formação.');
+ gold+=income;gainXP(2);round=state.round;if(!locked)draw();if(round%3===0)grant(rollHydraComponent());
+ beginPlanning();update();msg((won?'Vitória':'Derrota')+' · +'+income+' créditos. Prepare a próxima formação.');
 }
 function applyRoomState(state){
  if(!room.playing){
@@ -60,6 +60,13 @@ function applyRoomState(state){
  }
  for(const [i,p] of state.players.entries()){players[i].bot=p.bot;if(i!==me.idx||round>=4&&state.round>4)players[i].hp=p.hp}
  renderAgentLives();
+ if(phase==='intermission'&&state.prepRound===round){
+  beginPlanning();update();
+ }
+ if(phase==='waiting'&&round<=3&&state.prepRound===round){
+  if(state.hydraReady>=state.humans){phase='prep';start()}
+  else msg('Prontos · '+state.hydraReady+' de '+state.humans);
+ }
  if(phase==='fight'||round<=3)return;
  if((state.phase==='end'||!me.hp)&&phase!=='end'){phase='end';finished=true;update();msg(me.hp?'Vitória! Você venceu a partida online.':'Seu agente foi eliminado.');leaveRoom();return}
  if(phase==='settling'&&state.round>round){nextOnlineRound(state);return}

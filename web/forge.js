@@ -13,13 +13,13 @@ const rulesText=[
  'Concede 200 de resistência mágica no total.','Ataques atingem mais um inimigo a até 2 casas do alvo por 75% do AD.','Imune a atordoamento por 15 s.','Aliados na mesma fileira a até 1 casa ganham 30 de PH, incluindo o portador.',
  '+1 casa de alcance. Ataques básicos ignoram esquiva.','Críticos reduzem a armadura do alvo em 35% pelo resto da luta.','A cada terceiro ataque, um raio atinge até 3 inimigos por 45 de dano mágico.',
  'Recebe os efeitos de dois equipamentos aleatórios durante a luta. Ocupa os três espaços.','+10% de AD e PH. Cura 10% do dano causado.','Começa o combate com Energia máxima. Após conjurar, recupera 20 de Energia.',
- ...['Vingadores','S.H.I.E.L.D.','Defensores','Quarteto','X-Men','Guardiões','Infiltrador','Briguento'].map(n=>'O herói também conta para '+n+' e recebe o efeito dessa sinergia.'),'A equipe pode posicionar mais um herói enquanto possuir este item.'
+ ...['Vingadores','S.H.I.E.L.D.','Defensores','Quarteto','X-Men','Guardiões','X-Force','Wakanda'].map(n=>'O herói também conta para '+n+' e recebe o efeito dessa sinergia.'),'A equipe pode posicionar mais um herói enquanto possuir este item.'
 ];
-const emblems=[teams[0],teams[5],teams[4],teams[3],teams[1],teams[2],classes[3],classes[4]];
-const bag=[],drops=[];let chosen=null,serial=0,hydraDrops=0;
+const emblems=[teams[0],teams[5],teams[4],teams[3],teams[1],teams[2],teams[9],teams[6]];
+const bag=[],drops=[];let chosen=null,serial=0;
 const equipment=u=>u.gear||[];
 const has=(u,id)=>equipment(u).includes(id);
-function withEmblems(u){const h=roster[u.id];return new Set([...h.teams.map(t=>teams[t]),classes[h.cl],...equipment(u).filter(i=>i>=45&&i<=52).map(i=>emblems[i-45])])}
+function withEmblems(u){const h=roster[u.id];return new Set([...h.teams.map(t=>teams[t]),...equipment(u).filter(i=>i>=45&&i<=52).map(i=>emblems[i-45])])}
 function cap(){return level+me.pieces.reduce((n,u)=>n+equipment(u).filter(id=>id===53).length,0)}
 function grant(id){bag.push({key:++serial,id})}
 function combinePlan(u,id){
@@ -40,27 +40,56 @@ function mergeGear(target,others,p){const kept=[...equipment(target)];
  if(plan.error){if(p===me)grant(id)}else if(plan.at>=0)kept[plan.at]=plan.result;else kept.push(id)
  }target.gear=kept
 }
-function itemDetail(id){const pair=ingredients.get(id);return '<div class="itemTitle">'+itemIcon(itemNames[id])+'<strong>'+itemNames[id]+'</strong></div><p>'+rulesText[id]+'</p>'+(pair?'<small>'+pair.map(c=>itemNames[c]).join(' + ')+'</small>':'')}
+function itemType42(id){
+ if(id===8)return ['Componente raro','#d39aff'];
+ if(id<9)return ['Componente','#8edaff'];
+ if(id===53)return ['Artefato','#ffd275'];
+ return id>=45?['Emblema','#d3adff']:['Equipamento','#ffd275'];
+}
+function componentStats42(id){
+ const stats=[[[2,'+10']],[[4,'+20']],[[0,'+150']],[[3,'+10']],[[5,'+20']],[[6,'+10%']],[[8,'+5%'],[10,'+10%']],[[1,'+15']]][id];
+ if(!stats)return '';
+ return stats.map(([i,value])=>{
+  const [name,hue,path]=statIcons41[i];
+  return '<div class="itemStat42" style="--tone:'+hue+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="'+path+'"/></svg><span>'+(i===1?'Energia inicial':i===0?'Vida máxima':name)+'</span><b>'+value+'</b></div>'
+ }).join('');
+}
+function itemDetail(id,mode=''){
+ const pair=ingredients.get(id),[type,color]=itemType42(id);
+ const parts=pair?'<div class="parts42">'+pair.map(n=>'<span>'+itemIcon(itemNames[n])+itemNames[n]+'</span>').join('<b>+</b>')+'</div>':'';
+ const hint=mode==='bag'?'<div class="hint42"><svg viewBox="0 0 20 22" aria-hidden="true"><rect x="3" y="1" width="14" height="20" rx="7" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 2a6 6 0 0 1 5 6h-5Z" fill="currentColor"/></svg>Botão direito para ver '+(pair?'a receita':'as receitas')+'</div>':'';
+ return '<div class="itemSheet42" style="--tone:'+color+'"><div class="itemHead42"><span>'+itemIcon(itemNames[id])+'</span><div><small>'+type+'</small><strong>'+itemNames[id]+'</strong></div></div>'+
+ (componentStats42(id)||'<p>'+rulesText[id]+'</p>')+parts+hint+'</div>';
+}
+function recipeFoot42(i){
+ return '<div class="result42" style="--tone:'+itemType42(i)[1]+'">'+itemIcon(itemNames[i])+'<strong>'+itemNames[i]+'</strong></div><div>'+rulesText[i]+'</div>';
+}
+
 function previewEquip(u,x,y){const entry=bag.find(i=>i.key===chosen);if(!entry||!u)return hideTip();const plan=combinePlan(u,entry.id);
  $('tip').innerHTML=plan.error?'<b>'+roster[u.id].name+'</b><p>'+plan.error+'</p>':'<small>'+(plan.at>=0?'COMBINAÇÃO':'EQUIPAR')+' · '+roster[u.id].name+'</small>'+itemDetail(plan.result);
  placeTip(x,y)
 }
 function renderBag(){
  const el=$('items');el.replaceChildren();if(!bag.length){el.textContent='Componentes · 0';return}
- for(const entry of bag){const b=document.createElement('button');b.className='bagItem'+(entry.key===chosen?' armed':'');b.innerHTML=itemIcon(itemNames[entry.id]);b.setAttribute('aria-label',itemNames[entry.id]);b.disabled=phase!=='prep';
- b.onpointerenter=e=>{$('tip').innerHTML=itemDetail(entry.id);placeTip(e.clientX,e.clientY)};b.onpointerleave=hideTip;
+ for(const entry of bag){const b=document.createElement('button');b.className='bagItem'+(entry.key===chosen?' armed':'');b.innerHTML=itemIcon(itemNames[entry.id]);b.setAttribute('aria-label',itemNames[entry.id]);b.dataset.item=entry.id;b.draggable=phase==='prep';b.setAttribute('aria-disabled',String(phase!=='prep'));
+ b.onpointerenter=e=>{if(recipePanel)return;$('tip').innerHTML=itemDetail(entry.id,'bag');placeTip(e.clientX,e.clientY)};b.onpointerleave=hideTip;
  const select=()=>{chosen=entry.key;heldItem=true;sel=null;hideTip();for(const c of el.children)c.classList.toggle('armed',c===b);msg('Aponte para um aliado para ver o resultado. Clique ou solte para equipar.')};
- b.onclick=()=>{if(chosen===entry.key){chosen=null;heldItem=false;update()}else select()};
- b.draggable=true;b.ondragstart=e=>{select();e.dataTransfer.setData('text/plain','component');e.dataTransfer.effectAllowed='move'};
+ b.onclick=()=>{if(phase!=='prep')return;if(chosen===entry.key){chosen=null;heldItem=false;update()}else select()};
+ b.ondragstart=e=>{if(phase!=='prep'){e.preventDefault();return}select();e.dataTransfer.setData('text/plain','component');e.dataTransfer.effectAllowed='move'};
  el.append(b)}
 }
-function dropComponent(u){if(u.id!==33||u.side!==1||round>3||u.dropped)return;u.dropped=true;
+// 3% ISO-8 Instável; os demais componentes dividem os 97% igualmente.
+function rollHydraComponent(random=Math.random){
+ const roll=random();
+ return roll>=0.97?8:Math.floor(roll*8/0.97);
+}
+function dropComponent(u){if((!roster[u.id].npc||u.decoy||u.summon)||u.side!==1||round>3||u.dropped)return;u.dropped=true;
  const start=bodies.find(body=>body.unit===u)||hex(u.pos);
  const occupied=new Set(units.filter(unit=>unit.hp>0).map(unit=>unit.pos));
  const nearby=neighbors(u.pos),free=nearby.filter(pos=>!drops.some(drop=>drop.pos===pos));
  const open=free.filter(pos=>!occupied.has(pos));
  const landing=pick(open.length?open:free.length?free:nearby),end=hex(landing);
- const obj={key:++serial,id:hydraDrops++<2?7:Math.floor(Math.random()*9),pos:landing};drops.push(obj);
+ const obj={key:++serial,id:rollHydraComponent(),pos:landing};drops.push(obj);
  const b=document.createElement('button');
  b.className='fieldDrop inFlight';b.disabled=true;
  b.setAttribute('aria-label','Recolher '+itemNames[obj.id]);b.title='Recolher '+itemNames[obj.id];b.innerHTML=itemIcon(itemNames[obj.id]);
@@ -75,10 +104,37 @@ function dropComponent(u){if(u.id!==33||u.side!==1||round>3||u.dropped)return;u.
  ],{duration:matchMedia('(prefers-reduced-motion: reduce)').matches?1:800,easing:'linear'});
  flight.onfinish=()=>{b.classList.remove('inFlight');b.disabled=false};
 }
-function clearForge(){bag.length=0;drops.length=0;hydraDrops=0;chosen=null;$('dropLayer').replaceChildren()}
+function clearForge(){closeRecipes();bag.length=0;drops.length=0;chosen=null;$('dropLayer').replaceChildren()}
 function gearMods(u){
  const g=equipment(u),counts=Array(9).fill(0);for(const id of g)for(const c of ingredients.get(id)||[id])counts[c]++;
  const num=id=>g.filter(x=>x===id).length;
  return {atk:10*counts[0]+10*u.star*num(9),hp:150*counts[2]+700*num(24),ap:10*counts[3]+75*num(30),armor:20*counts[1]+40*num(17),mr:20*counts[4]+160*num(35),speed:1+.10*counts[5],crit:.05*counts[6]+.75*num(15),dodge:.1*counts[6],mana:15*counts[7],range:num(39)}
 }
 
+
+let recipePanel=null;
+function closeRecipes(){recipePanel?.remove();recipePanel=null}
+function openRecipes(id,anchor){
+ closeRecipes();hideTip();resetBarHover();closeTraitDetail();
+ const panel=document.createElement('section');recipePanel=panel;
+ panel.id='recipes';panel.setAttribute('aria-label','Receitas de '+itemNames[id]);
+ const pair=ingredients.get(id);
+ const rows=pair?[[pair[0],pair[1],id]]:recipeRows.map((_,i)=>[id,i,recipe(id,i)]);
+ const icon=i=>'<img src="item-'+i+'.webp" alt="'+itemNames[i]+'" data-part="'+i+'">';
+ panel.innerHTML=recipeMarkup42(id,rows,icon);
+ const detail=panel.querySelector('footer');
+ function describe(i){detail.innerHTML=recipeFoot42(i)}
+ function highlight(row,part){
+  for(const b of panel.querySelectorAll('[data-out]'))b.classList.toggle('preview',b===row);
+  describe(Number(part?.dataset.part??row.dataset.out));
+ }
+ for(const row of panel.querySelectorAll('[data-out]')){
+  row.onpointerover=e=>highlight(row,e.target.closest('[data-part]'));
+  row.onfocus=row.onclick=()=>highlight(row);
+ }
+ panel.querySelector('header img').onpointerenter=()=>describe(id);
+ panel.querySelector('header button').onclick=closeRecipes;
+ describe(id);
+ ($('modal').open?$('modal'):document.body).append(panel);
+ positionPanel(panel,anchor,anchor.right+6,anchor.top-40);
+}

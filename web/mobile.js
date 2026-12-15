@@ -8,12 +8,16 @@ if(location.hostname==='offline.marvel-tatics.invalid'){
  };
 }
 if(mobileScreen.matches){
- document.querySelector('.agentRail').open=false;
- let timer=null,origin=null,inspected=false;
- const reset=()=>clearTimeout(timer);
- field.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'||heldItem)return;reset();origin=[e.clientX,e.clientY];timer=setTimeout(()=>{inspected=true;clearCarry();hover(e)},400)});
- field.addEventListener('pointermove',e=>{if(origin&&Math.hypot(e.clientX-origin[0],e.clientY-origin[1])>7)reset()});
- document.addEventListener('pointerup',()=>{reset();origin=null});
- document.addEventListener('pointercancel',reset);
- document.addEventListener('pointerdown',()=>{if(inspected){hideTip();resetBarHover();inspected=false}},true);
+ document.querySelector('.agentRail').open=true;
+ let timer=null,origin=null;
+ function cancelInspect(){clearTimeout(timer);timer=null;origin=null}
+ field.addEventListener('pointerdown',e=>{
+  if(e.pointerType!=='touch'||heldItem)return;
+  cancelInspect();const pair=boardInspection(hitPos(e));if(!pair)return;
+  origin=[e.clientX,e.clientY];
+  timer=setTimeout(()=>{clearCarry();pinHero(...pair);cancelInspect()},400);
+ });
+ field.addEventListener('pointermove',e=>{if(origin&&Math.hypot(e.clientX-origin[0],e.clientY-origin[1])>4)cancelInspect()});
+ document.addEventListener('pointerup',cancelInspect);
+ document.addEventListener('pointercancel',cancelInspect);
 }

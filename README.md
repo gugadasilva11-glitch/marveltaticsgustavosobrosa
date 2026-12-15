@@ -1,5 +1,9 @@
 # Marvel tatics
 
+**Baixar no PC** — Clique em **Code → Download ZIP** e extraia a pasta inteira. Execute **Preparar jogo.cmd** uma vez no Windows. Ele reúne as partes do EXE e do APK e verifica os dois arquivos com SHA-256. Para jogar sozinho, basta o executável. Para criar uma sala, siga as instruções abaixo.
+
+Se preferir usar o código-fonte, execute `python servidor.py` com Python 3 instalado na pasta do jogo.
+
 Abra **Marvel tatics.exe** no Windows 64 bits. Ele inicia o servidor no computador e abre o jogo no navegador. O executável já contém o jogo e o servidor. Mantenha o terminal aberto enquanto joga.
 
 ## Como jogar com amigos
@@ -7,7 +11,7 @@ Abra **Marvel tatics.exe** no Windows 64 bits. Ele inicia o servidor no computad
 1. No computador do anfitrião, instale o cliente da Cloudflare com `winget install --id Cloudflare.cloudflared -e` e abra um novo terminal.
 2. Abra **Jogar com amigos.cmd**. Copie o endereço HTTPS terminado em **trycloudflare.com** que aparecer no terminal. O Quick Tunnel dispensa conta e domínio. A URL funciona enquanto o jogo e o túnel estiverem abertos. Uma nova execução pode gerar outro endereço.
 3. Cada pessoa abre o endereço em um navegador, ou o informa no APK em **Conectar ao servidor**. Em **Jogar online**, o anfitrião cria a sala e compartilha o código. Os convidados usam **Entrar**.
-4. O anfitrião clica em **Iniciar partida** quando todos chegam. O servidor completa sete lugares com bots. Com você e dois amigos, entram quatro bots. Todos jogam as três rodadas da Hydra, depois confirmam sua formação a cada rodada. Quando há um número ímpar de sobreviventes, um agente enfrenta a cópia de outra formação. A cópia não tira Vida do dono ao perder. A última equipe sobrevivente vence.
+4. O anfitrião clica em **Iniciar partida** quando todos chegam. O servidor completa sete lugares com bots. Com você e dois amigos, entram quatro bots. A preparação não tem limite de tempo. Clique em **Começar agora** no solo. Online, a rodada começa quando todos os jogadores humanos ativos marcarem **Pronto**. Quando há um número ímpar de sobreviventes, um agente enfrenta a cópia de outra formação. A cópia não tira Vida do dono ao perder. A última equipe sobrevivente vence.
 5. Ctrl+C no terminal do túnel encerra o acesso público. Feche também a janela do servidor quando terminar. As salas ficam na memória por até uma hora. Recarregar a página durante a partida perde a sessão daquela aba. Após três minutos sem comunicação, um bot assume o lugar.
 
 **Jogar** inicia a campanha solo com loja, progressão, três patrulhas da Hydra e seis bots. **Manual do jogador.pdf** contém o tutorial, o elenco e as receitas dos itens.
