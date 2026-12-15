@@ -45,9 +45,9 @@ LUTADORES (40)
 3 ouro   Wolverine
 4 ouro   América Chávez
 4 ouro   Cavaleiro da Lua
-4 ouro   Célere — Speed
 4 ouro   Homem-Aranha — Peter Parker
 4 ouro   Makkari
+4 ouro   Mercúrio
 4 ouro   Shang-Chi
 4 ouro   Thena
 4 ouro   X-23

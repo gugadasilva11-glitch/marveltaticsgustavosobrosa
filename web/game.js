@@ -59,7 +59,7 @@ function move(from,to){if(phase!=='prep'||from==null||to==null)return;const a=me
 function choose(pos){if(phase!=='prep')return;if(heldItem){equipAt(pos);return}if(sel!==null&&sel!==pos){move(sel,pos);return}sel=me.pieces.some(u=>u.pos===pos)&&sel!==pos?pos:null;update()}
 function salePrice(u){return roster[u.id].cost*3**(u.star-1)-(u.star>1&&roster[u.id].cost>1?1:0)}
 function sell(){if(sel===null||phase!=='prep')return;const u=me.pieces.find(x=>x.pos===sel);if(!u)return;const remainingSlots=cap()-equipment(u).filter(id=>id===53).length;if(board(me).length-(u.pos<28?1:0)>remainingSlots)return msg('Mova um herói para a reserva antes de vender o Helicarrier.');const value=salePrice(u);gold+=value;equipment(u).forEach(grant);me.pieces=me.pieces.filter(x=>x!==u);sel=null;update();msg(roster[u.id].name+" · +"+value+" de ouro")}
-function art(id){return 'unit-'+id+'.webp?v=rig45'}
+function art(id){return 'unit-'+id+'.webp?v=art55'}
 function stats(u){
  const h=roster[u.id];
  if(u.id===98){const [hp,def,atk]=sentinelLevels[(u.grade||1)-1];return {hp,atk,ap:0,range:3}}
@@ -98,7 +98,7 @@ function renderAgentLives(){
 }
 function update(){document.querySelector('main').style.setProperty('--scene', 'url(scene-'+profile.arena+'.webp)');$('farBench').replaceChildren(...Array.from({length:9},(_,i)=>{const slot=document.createElement('i'),u=bench(enemy)[i];if(u?.id===1){slot.style.backgroundImage='url(arcade-1.png?v=stark14)';slot.style.backgroundSize='3600% 400%';slot.style.backgroundPosition=((u.star-1)*12/35*100)+'% 0%'}else if(u)slot.style.backgroundImage='url('+art(u.id)+')';return slot}));renderAgentLives();hideTip();const prep=phase==='prep';$('timeline').innerHTML=Array.from({length:6},(_,n)=>'<i class="'+(n===(round-1)%6?'now':n<(round-1)%6?'past':'')+'"></i>').join('');$('round').textContent=Math.floor((round-1)/6)+1+'-'+((round-1)%6+1);$('arenaName').textContent=round<=3?'Hydra · '+round+'/3':arenas[profile.arena];$('phase').textContent=prep?'Planejamento':phase==='fight'?'Combate':phase==='waiting'||phase==='settling'||phase==='intermission'?'Aguardando':'Encerrada';$('units').textContent=board(me).length+'/'+cap()+' EM CAMPO';$('bc').textContent=bench(me).length+'/9';$('roll').disabled=!prep||gold<2;$('xp').disabled=!prep||gold<4||level===10;$('lock').disabled=!prep;const lock=$('lock');lock.innerHTML=uiIcon(locked?'lock-keyhole':'lock-keyhole-open');lock.setAttribute('aria-pressed',String(locked));lock.setAttribute('aria-label','Travar loja');lock.title=locked?'Destravar loja':'Travar loja';$('launch').hidden=!prep||finished;
  $('launch').textContent=room.playing?'Pronto':'Começar agora';
- $('newMatch').hidden=true;results52();$('cards').replaceChildren(...shop.map((id,i)=>{const b=document.createElement('button');b.className='card';if(id==null){b.classList.add('empty');b.textContent='Recrutado';b.disabled=true;return b}const h=roster[id];b.dataset.price=h.cost;b.style.setProperty('--rarity',coins[h.cost-1]);b.style.setProperty('--h',h.a);b.innerHTML=gem45()+'<div class="portrait" style="background-image:url(card-'+id+'.webp)"></div><span class="cost" title="'+h.cost+' de ouro"><i aria-hidden="true"></i>'+h.cost+'</span><strong><span>'+cardName52(h.name)+'</span></strong><small>'+traitsOf(h)+'</small>' ;b.setAttribute('aria-label',h.name+' · '+h.cost+(h.cost===1?' crédito':' créditos')+(gold<h.cost?' · ouro insuficiente':''));const ev=evolution(id);if(ev.copies&&ev.best<3)b.insertAdjacentHTML('beforeend','<span class="copies">'+ev.copies+'/'+ev.goal+' ★</span>');
+ $('newMatch').hidden=true;results52();$('cards').replaceChildren(...shop.map((id,i)=>{const b=document.createElement('button');b.className='card';if(id==null){b.classList.add('empty');b.textContent='Recrutado';b.disabled=true;return b}const h=roster[id];b.dataset.price=h.cost;b.style.setProperty('--rarity',coins[h.cost-1]);b.style.setProperty('--h',h.a);b.innerHTML=gem45()+'<div class="portrait" style="background-image:url(card-'+id+'.webp?v=art55)"></div><span class="cost" title="'+h.cost+' de ouro"><i aria-hidden="true"></i>'+h.cost+'</span><strong><span>'+cardName52(h.name)+'</span></strong><small>'+traitsOf(h)+'</small>' ;b.setAttribute('aria-label',h.name+' · '+h.cost+(h.cost===1?' crédito':' créditos')+(gold<h.cost?' · ouro insuficiente':''));const ev=evolution(id);if(ev.copies&&ev.best<3)b.insertAdjacentHTML('beforeend','<span class="copies">'+ev.copies+'/'+ev.goal+' ★</span>');
  b.disabled=!prep;b.classList.toggle('unaffordable',gold<h.cost);b.setAttribute('aria-disabled',String(!prep||gold<h.cost));b.onpointerdown=e=>{
   if(e.button!==0||!e.isPrimary||phase!=='prep'||heldItem)return;
   b.dragged=false;
@@ -126,6 +126,7 @@ function update(){document.querySelector('main').style.setProperty('--scene', 'u
 // Median visible idle height and foot baseline in each 144 px atlas cell.
 // Visible silhouette height and foot anchor averaged over the 12 idle frames.
 const actorMetrics=[[120,134],[120,134],[113,132],[120,134],[120,134],[120,134],[119,134],[119,134],[120,134],[110,134],[120,134],[119,134],[119,133],[118,133],[120,134],[119,133],[120,134],[82,134],[114,134],[120,134],[121,133],[118,134],[120,134],[119,133],[120,134],[120,134],[119,134],[120,134],[120,134],[119,133],[120,134],[120,134],[118,133],[118,133],[118,134],[119,134],[106,134],[120,134],[119,133],[120,134],[120,134],[119,133],[119,134],[119,134],[100,134],[118,133],[120,134],[120,134],[120,134],[120,134],[120,134],[119,134],[120,134],[119,134],[119,133],[112,134],[120,134],[119,134],[120,134],[115,133],[120,134],[120,134],[118,133],[120,134],[120,134],[120,134],[107,134],[119,134],[120,134],[120,134],[120,134],[120,134],[120,134],[120,134],[119,134],[120,134],[119,134],[120,134],[120,134],[120,134],[119,134],[119,134],[120,134],[120,134],[95,134],[120,134],[120,134],[119,134],[120,134],[120,134],[120,134],[120,134],[120,134],[112,134],[117,134],[118,133],[117,133],[118,133]];
+actorMetrics[83]=[116,133];actorMetrics[18]=[106,132];actorMetrics[67]=[115,131];actorMetrics[75]=[114,129];
 function actorSize(id,star,grade=star){
  if(id===98){const visible=90+7*(grade-1);return {visible,side:visible*96/85,foot:visible*89/85}}
  const [height,feet]=id===1&&star===3?[114,134]:actorMetrics[id],visible=82*(id===36 ? 0.8 : 1)*(1+.065*(star-1)),side=144*visible/height;
@@ -133,7 +134,7 @@ function actorSize(id,star,grade=star){
 }
 let reserveActors=[];
 function makeReserveActor(u,slot){
- const canvas=document.createElement('canvas');canvas.width=canvas.height=144;
+ const canvas=document.createElement('canvas');canvas.width=canvas.height=288;
  canvas.className='reserveActor';canvas.setAttribute('aria-hidden','true');
  return {id:u.id,star:u.star,pos:u.pos,slot,canvas,ctx:canvas.getContext('2d'),lastImage:null};
 }
@@ -141,8 +142,8 @@ function paintReserveActor(actor,ms){
  const frame=lessMotion.matches?0:Math.floor(ms/95+actor.id);
  const image=sprite(actor.id,'idle',frame,actor.star);
  if(image===actor.lastImage)return;
- actor.ctx.clearRect(0,0,144,144);actor.ctx.imageSmoothingEnabled=true;
- actor.ctx.drawImage(image,0,0,144,144);actor.lastImage=image;
+ actor.ctx.clearRect(0,0,288,288);actor.ctx.imageSmoothingEnabled=true;
+ actor.ctx.drawImage(image,0,0,288,288);actor.lastImage=image;
 }
 function renderReserve(){
  reserveActors=[];
@@ -749,7 +750,7 @@ function frame(ms){refreshSheet(ms);if(mobileScreen.matches&&ms-last<32){request
  paintReserve(ms);
  const pixels=Math.min(2,Math.max(window.devicePixelRatio||1,field.clientWidth<1500?1.5:1)),width=Math.round(field.clientWidth*pixels),height=Math.round(field.clientHeight*pixels);
  if(width&&height&&(field.width!==width||field.height!==height)){field.width=width;field.height=height}
- ctx.setTransform(field.width/1000,0,0,field.height/600,0,0);ctx.clearRect(0,0,1000,600);ctx.imageSmoothingEnabled=false;
+ ctx.setTransform(field.width/1000,0,0,field.height/600,0,0);ctx.clearRect(0,0,1000,600);ctx.imageSmoothingEnabled=true;
 
  // Only the four playable rows have placement guides. Transit rows stay clear.
  if(phase==='prep')for(let i=42;i<70;i++){
@@ -897,7 +898,7 @@ $('catalog').onclick=()=>{
   const b=document.createElement('button');b.type='button';b.className='heroentry';
   b.dataset.search=normalize([h.name,combatProfile(h.i).role,...h.teams.map(i=>teams[i])].join(' '));
   b.onclick=()=>inspectHero(h.i);
-  b.innerHTML='<img src="card-'+h.i+'.webp" alt="" loading="lazy"><strong>'+h.name+'</strong><span class="catalogCost" aria-label="Custo '+h.cost+'">'+uiIcon('coins')+' '+h.cost+'</span>';
+  b.innerHTML='<img src="card-'+h.i+'.webp?v=art55" alt="" loading="lazy"><strong>'+h.name+'</strong><span class="catalogCost" aria-label="Custo '+h.cost+'">'+uiIcon('coins')+' '+h.cost+'</span>';
   grid.append(b);
  }
  filters52(panel,grid,normalize);
@@ -1132,7 +1133,7 @@ function uniqueState45(u){
  }
 }
 
-const float45=new Set([1,6,13,14,23,24,41,76,80,94]);
+const float45=new Set([75,1,6,13,14,23,24,41,76,80,94]);
 function decor45(g,u,x,y,size,anim,ms){
  const z=u.star||1,clock=ms*.001,run=anim==='run',live=phase==='fight',h=size.visible;
  const wave=lessMotion.matches?0:Math.sin(clock*3+u.id);

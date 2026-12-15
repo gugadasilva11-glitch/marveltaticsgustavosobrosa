@@ -790,7 +790,7 @@ const expansionData=[
   "tank": false
  },
  {
-  "name": "Célere — Speed",
+  "name": "Mercúrio",
   "teams": [
    18,
    33

@@ -23,7 +23,7 @@ function actorPoint(unit,time){
 }
 // Basic attacks use the equipped style. A cast may replace it with a different action.
 const basicStyles={
- 2:'brawl',3:'brawl',4:'hammerHit',11:'brawl',12:'blade',15:'claws',20:'impact',25:'brawl',
+ 18:'blade',2:'brawl',3:'brawl',4:'hammerHit',11:'brawl',12:'blade',15:'claws',20:'impact',25:'brawl',
  31:'staff',26:'baton',28:'brawl',32:'impact',34:'staff',36:'brawl',37:'brawl',38:'seismic',40:'impact',
  44:'brawl',45:'chi',54:'blade',57:'impact',59:'web',63:'tendril',64:'seismic',65:'crescent',
  67:'brawl',69:'brawl',71:'brawl',73:'impact',75:'repulsor',77:'impact',78:'spear',
@@ -31,7 +31,7 @@ const basicStyles={
 };
 const castStyles={
  2:'quake',4:'hammer',5:'vibranium',7:'cable',10:'guard',11:'phase',12:'smoke',13:'vortex',
- 31:'staff',15:'claws',19:'guard',20:'roots',21:'heal',23:'guard',26:'baton',28:'guard',30:'airdrop',32:'drain',
+ 18:'blade',31:'staff',15:'claws',19:'guard',20:'roots',21:'heal',23:'guard',26:'baton',28:'guard',30:'airdrop',32:'drain',
  34:'staff',36:'web',37:'speed',38:'fracture',40:'guard',41:'nova',43:'guard',44:'spark',45:'solar',
  48:'boxing',49:'guard',50:'wave',53:'speed',54:'portal',56:'stretch',57:'wave',58:'ice',59:'web',
  60:'airdrop',61:'volley',63:'tendril',64:'seismic',66:'drain',67:'speed',68:'blade',71:'speed',
@@ -141,7 +141,7 @@ function strikeTile(g,key,size,shadow,mid,light,white='#fff'){
 function paintStrike(g,e,time,project=hex){
  if(time<e.t)return;const k=Math.min(1,Math.max(0,(time-e.t)/(e.end-e.t))), P=e.path.map((n,i)=>{const p=e.targets?(i?actorPoint(e.targets[i-1],time):e.origin):project(n);const unit=i?e.targets?.[i-1]:e.source;const high=e.weapon==='optic'&&!i;const height=unit?82*(1+.065*(unit.star-1)):44;return {x:p.x,y:p.y-height*(high?.88:.56)}}), a=P[0], b=P[1];
  const outlet=typeof sockets44==='undefined'?null:sockets44.get(e.source);
- if(outlet&&outlet.at===e.source.releaseAt&&['arrow','boxing','cable','web','bullet','blaster','shell','volley'].includes(e.weapon)){
+ if(outlet&&outlet.at===e.source.releaseAt&&['repulsor','starkMissile','arrow','boxing','cable','web','bullet','blaster','shell','volley'].includes(e.weapon)){
   const inv=g.getTransform().inverse();
   const pt={x:inv.a*outlet.x+inv.c*outlet.y+inv.e,y:inv.b*outlet.x+inv.d*outlet.y+inv.f};
   if(!e.point44||e.weapon==='web')e.point44=pt;
@@ -159,7 +159,22 @@ function paintStrike(g,e,time,project=hex){
  const ab=[[a.x,a.y],[b.x,b.y]], kind=e.weapon;g.save();g.lineCap='round';g.lineJoin='round';
  const pulse=Math.sin(Math.PI*k),span=Math.hypot(b.x-a.x,b.y-a.y);
  const id=e.source?.id??e.actorId;
- const tint=({5:'#c09bff',6:'#fe426c',13:'#b4edff',14:'#ffc1e0',16:'#89eaff',21:'#93f7b9',29:'#fee36f',44:'#ffe881',45:'#ffb435',52:'#a48aff',63:'#ec596d',67:'#95ffe1',71:'#f87e53',75:'#fc8380',78:'#ffdb7b',80:'#ffbd45',82:'#ffd673',85:'#87dcff',86:'#ffe774',87:'#fff7cc',88:'#6caaff',90:'#bcff50',93:'#f6a6fc',94:'#daf3ff'})[id]||e.color;
+ const tint=({5:'#c09bff',6:'#fe426c',13:'#b4edff',14:'#ffc1e0',16:'#89eaff',21:'#93f7b9',29:'#fee36f',44:'#ffe881',45:'#ffb435',52:'#a48aff',63:'#ec596d',67:'#bceaff',71:'#f87e53',75:'#a5e9ff',78:'#ffdb7b',80:'#ffbd45',82:'#ffd673',85:'#87dcff',86:'#ffe774',87:'#fff7cc',88:'#6caaff',90:'#bcff50',93:'#f6a6fc',94:'#daf3ff'})[id]||e.color;
+ if(['blade','blades','claws'].includes(kind)){
+  g.save();g.translate(b.x,b.y);g.rotate(ang);
+  const r=kind==='claws'?18:26,flip=e.ability?-1:1;
+  g.scale(1,flip);g.globalCompositeOperation='lighter';
+  const from=-1.45+k*1.55,until=.18+1.18*k;
+  for(let j=0;j<(kind==='claws'?3:kind==='blades'?2:1);j++){
+   g.save();g.translate(-16,j*5-3);
+   for(let i=0;i<12;i++){
+    g.beginPath();g.arc(0,0,r+j*1.7,from+(until-from)*i/12,from+(until-from)*(i+1)/12+.02);
+    g.globalAlpha=(1-k)*(i+1)/13;g.strokeStyle=i>8?'#fffde6':id===18?'#8affc9':'#ace1ff';g.lineWidth=(i+1)*.28;g.stroke()
+   }
+   g.restore()
+  }
+  g.restore()
+ }
  if(!e.ability){
   // A brief trail from the point of release, aligned to the current target.
   if(['blaster','bullet','shell','arrow','flame','hex','psi','bubble','nova','spear','crescent','baton'].includes(kind)){

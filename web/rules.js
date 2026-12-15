@@ -175,7 +175,7 @@ const heroRoleGroups={
   'Capitão América','Senhor Fantástico','Karnak','Harpia','Okoye','Viúva Negra','Thor','Pantera Negra','Wolverine','Kitty Pryde','Noturno','Fera','Gamora',
   'Demolidor','Jessica Jones','Punho de Ferro','Vampira','Gwen-Aranha','Nakia','Miles Morales',
   'Mancha Solar','Colleen Wing','Namorita','Valquíria','Magia','Blade','Homem-Aranha — Peter Parker',
-  'X-23','Cavaleiro da Lua','Célere — Speed','Thena','Makkari','América Chávez',
+  'X-23','Cavaleiro da Lua','Mercúrio','Thena','Makkari','América Chávez',
   'Shang-Chi','Namor','Gilgamesh','Motoqueiro Fantasma — Johnny Blaze','Hércules',
   'Mulher-Aranha — Jessica Drew','Deadpool'
  ],
