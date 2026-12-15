@@ -118,10 +118,11 @@ function update(){document.querySelector('main').style.setProperty('--scene', 'u
  $('xp').title=maxLevel?xpInfo:'Comprar 4 XP por 4 de ouro';
 }
 // Median visible idle height and foot baseline in each 144 px atlas cell.
-const actorMetrics=[[118,133],[118,133],[112,132],[118,133],[118,133],[118,133],[118,133],[118,133],[118,133],[109,133],[118,133],[118,133],[118,133],[118,133],[118,133],[118,133],[118,133],[83,133],[112,133],[118,133],[118,133],[117,133],[118,133],[118,133],[118,133],[118,133],[118,133],[118,133],[118,133],[118,133],[118,133],[118,133],[118,133],[118,133],[117,133],[118,133],[104,133],[118,133],[118,133],[118,133],[118,133],[118,133],[118,133],[118,133],[98,133],[117,133],[118,133],[118,133],[118,133],[118,133],[119,133],[118,133],[118,133],[118,133],[118,133],[110,133],[118,133],[118,133],[118,133],[115,133],[118,133],[118,133],[118,133],[118,133],[118,133],[118,133],[106,133],[118,133],[118,133],[118,133],[118,133],[118,133],[118,133],[118,133],[118,133],[118,133],[118,133],[118,133],[118,133],[118,133],[118,133],[118,133],[118,133],[118,133],[94,133],[118,133],[118,133],[118,133],[118,133],[118,133],[118,133],[118,133],[118,133],[110,133],[115,133],[118,133],[117,133],[118,133]];
+// Visible silhouette height and foot anchor averaged over the 12 idle frames.
+const actorMetrics=[[120,134],[120,134],[113,132],[120,134],[120,134],[120,134],[119,134],[119,134],[120,134],[110,134],[120,134],[119,134],[119,133],[118,133],[120,134],[119,133],[120,134],[82,134],[114,134],[120,134],[121,133],[118,134],[120,134],[119,133],[120,134],[120,134],[119,134],[120,134],[120,134],[119,133],[120,134],[120,134],[118,133],[118,133],[118,134],[119,134],[106,134],[120,134],[119,133],[120,134],[120,134],[119,133],[119,134],[119,134],[100,134],[118,133],[120,134],[120,134],[120,134],[120,134],[120,134],[119,134],[120,134],[119,134],[119,133],[112,134],[120,134],[119,134],[120,134],[115,133],[120,134],[120,134],[118,133],[120,134],[120,134],[120,134],[107,134],[119,134],[120,134],[120,134],[120,134],[120,134],[120,134],[120,134],[119,134],[120,134],[119,134],[120,134],[120,134],[120,134],[119,134],[119,134],[120,134],[120,134],[95,134],[120,134],[120,134],[119,134],[120,134],[120,134],[120,134],[120,134],[120,134],[112,134],[117,134],[118,133],[117,133],[118,133]];
 function actorSize(id,star,grade=star){
  if(id===98){const visible=90+7*(grade-1);return {visible,side:visible*96/85,foot:visible*89/85}}
- const [height,feet]=id===1&&star===3?[112,133]:actorMetrics[id],visible=82*(1+.065*(star-1)),side=144*visible/height;
+ const [height,feet]=id===1&&star===3?[114,134]:actorMetrics[id],visible=82*(1+.065*(star-1)),side=144*visible/height;
  return {visible,side,foot:feet*visible/height};
 }
 let reserveActors=[];
@@ -651,6 +652,11 @@ function finish(){if(room.battle){onlineOutcome();return}const score=s=>units.fi
  live.forEach(formation);enemy=live[(oppIndex+round-1)%live.length];if(!locked)draw();if(round%3===0)grant(rollHydraComponent());msg((win?'Vitória':'Derrota')+' contra '+players[oppIndex].name+' · +'+income+' créditos de renda ('+interest+' de juros) · +2 XP.')}units=[];effects=[];update()}
 function pathHex(x,y){ctx.beginPath();for(const [i,[dx,dy]] of [[0,-34],[45,-17],[45,17],[0,34],[-45,17],[-45,-17]].entries()){if(!i)ctx.moveTo(x+dx*(62+(y-97)/46.8*2.3)/90,y+dy*.92);else ctx.lineTo(x+dx*(62+(y-97)/46.8*2.3)/90,y+dy*.92)}ctx.closePath()}
 let previewHero=null,previewStar=1,previewAnim='idle';
+function previewSize51(id,star){
+ const base=actorSize(id,star);
+ const scale=.86;
+ return {side:base.side*scale,foot:base.foot*scale,visible:base.visible*scale};
+}
 function drawPreview(ms){
  const c=$('motion');if(!c)return;const g=c.getContext('2d'),t=(ms%1600)/1600;
  g.setTransform(3,0,0,3,0,0);g.clearRect(0,0,256,96);g.imageSmoothingEnabled=true;
@@ -664,7 +670,7 @@ function drawPreview(ms){
  const close=hero.range<=1||contactKinds.has(weapon);
  const lap=(ms%4000)/2000,sx=run?42+138*(lap<1?lap:2-lap):close&&atk?91:53,sy=85;
  const tx=close?151:199;
- g.fillStyle='#253748';g.fillRect(0,0,c.width,c.height);g.fillStyle='#53695c';g.fillRect(0,84,c.width,2);g.save();g.translate(sx,sy);if(run&&lap>=1)g.scale(-1,1);drawCombatPose(g,preview,mode,f,{side:94,foot:87,visible:77},run?ms/1000:cycle,0);g.restore();
+ g.fillStyle='#253748';g.fillRect(0,0,c.width,c.height);g.fillStyle='#53695c';g.fillRect(0,84,c.width,2);g.save();g.translate(sx,sy);if(run&&lap>=1)g.scale(-1,1);drawCombatPose(g,preview,mode,f,previewSize51(previewHero,previewStar),run?ms/1000:cycle,0);g.restore();
  if(atk&&weapon!=='guard'){g.save();g.translate(tx,85);g.scale(-1,1);g.drawImage(sprite(33,'idle',Math.floor(ms/100)%framesFor(33)),-38,-73,78,78);g.restore()}
  if(atk){
   const starts=weapon==='starkMissile'?[.2,.35,.5]:[.25],duration=weapon==='starkMissile'?.34:contactKinds.has(weapon)?.28:.56;
@@ -1228,7 +1234,7 @@ function previewDive48(g,ms){
  const attack=t>=diveEnd48&&t<diveEnd48+.56;
  const actor={id:11,range:1,star:previewStar,phaseStart:0,motionStart:attack?diveEnd48:0,end:attack?diveEnd48+.56:diveEnd48,releaseAt:hitAt,strikeKind:attack?'brawl':'phase'};
  g.save();g.translate(emerged?204:53,85);if(emerged)g.scale(-1,1);
- drawCombatPose(g,actor,t<diveEnd48?'cast':attack?'attack':'idle',Math.floor(t*12),{side:94,foot:87,visible:77},t,0);g.restore();
+ drawCombatPose(g,actor,t<diveEnd48?'cast':attack?'attack':'idle',Math.floor(t*12),previewSize51(previewHero,previewStar),t,0);g.restore();
  if(t>=hitAt&&t<hitAt+.23)paintStrike(g,{weapon:'brawl',actorId:11,path:[0,1],ability:false,t:hitAt,end:hitAt+.23,color:'#ffe177'},t,n=>({x:n?target:204,y:68}));
 }
 

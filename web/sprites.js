@@ -9,7 +9,7 @@ function sheetFor(id){
  }
  if(!loadedSheets.has(id)){
   const image=new Image();
-  image.src='arcade-'+id+'.png?v='+(id===1?'stark14':'rig45');
+  image.src='arcade-'+id+'.png?v='+(id===1?'stark14':id===17?'step51':'rig45');
   const preview=new Image();preview.src='unit-'+id+'.webp?v=rig45';
   loadedSheets.set(id,{image,preview,side:144});
  }
