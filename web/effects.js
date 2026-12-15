@@ -2,7 +2,7 @@
 const strikeTypes=['shield','repulsor','quake','spark','hammer','claws','hex','arrow','optic','claws','impact','phase','smoke','lightning','psi','claws','blaster','shell','blade','blades','roots','psi','stretch','bubble','flame','quake','baton','impact','impact','chi','bullet','baton','psi','bullet'];
 for(const h of roster)if(h.weapon)strikeTypes[h.i]=h.weapon;
 strikeTypes[42]='ring';strikeTypes[96]='impact';
-const walkSeconds=.52, gaitSeconds=.66;
+const walkSeconds=.65, gaitSeconds=.77;
 function walkingLeg(u){
  return u.leg && u.leg.to===u.pos && u.leg.at===u.moveAt;
 }

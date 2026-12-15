@@ -9,10 +9,17 @@ let players,me,shop,gold,xp,level,round,locked,phase,sel,enemy,units,effects,ela
 const msg=s=>$('status').textContent=s, pick=a=>a[Math.floor(Math.random()*a.length)], newUnit=(id,pos)=>({id,pos,star:1,item:null});
 const board=p=>p.pieces.filter(u=>u.pos<28),bench=p=>p.pieces.filter(u=>u.pos>=28),free=(p,lo,hi)=>Array.from({length:hi-lo},(_,i)=>lo+i).find(n=>!p.pieces.some(u=>u.pos===n));
 const initialGold=3;
-function beginPlanning(){phase='prep'}
+function beginPlanning(){phase='prep';delay=0}
 function updateClock(){
  const clock=$('clock'), fighting=phase==='fight';
- const label=fighting?Math.max(0,Math.ceil(42-elapsed))+'s':'';
+ const extra=fighting&&!delay&&elapsed>=normal47;
+ const left=delay?break47-delay:(extra?limit47:normal47)-elapsed;
+ const label=fighting?Math.max(0,Math.ceil(left-1e-8))+'s':'';
+ if(fighting){
+  const stage=delay?result47:extra?'Prorrogação':'Combate';
+  if($('phase').textContent!==stage)$('phase').textContent=stage;
+ }
+ clock.classList.toggle('urgent',extra);
  if(clock.textContent!==label)clock.textContent=label;
  clock.hidden=!fighting;
  $('prepTrack').hidden=true;
@@ -326,7 +333,7 @@ function inspectStats(u,owner){
   ['Poder de habilidade (PH)',num(ap)],
   ['Armadura',num(live?effectiveDefense(u,false,enemies):(g.armor+b.armor+profile.armor)*(1+intellect))],
   ['Resistência mágica',num(live?effectiveDefense(u,true,enemies):(g.mr+b.mr+profile.mr)*(1+intellect))],
-  ['Velocidade de ataque',(speed/.85).toLocaleString('pt-BR',{maximumFractionDigits:2})+' /s'],
+  ['Velocidade de ataque',(speed*(live?ramp47():1)/attackPeriod47).toLocaleString('pt-BR',{maximumFractionDigits:2})+' /s'],
   ['Alcance',(live?u.range:s.range)+((live?u.range:s.range)===1?' casa':' casas')],
   ['Chance de crítico',pct(Math.min(1,crit))],
   ['Dano crítico',pct(criticalMultiplier(u,crit))],
@@ -463,7 +470,7 @@ function hit(a,b,n,magic,basic=false,proc=false,ignoreArmor=false){
  if(!basic&&!proc&&b.spellGuard){b.spellGuard=false;fx('label',b.pos,b.pos,'#aaffea','Bloqueio');return 0}if(basic&&!has(a,39)&&((b.id===59&&!proc&&(b.spider45=(b.spider45||0)+1)%4===0)||fightRandom()<b.dodge)){b.evade45=elapsed+.24;fx('label',b.pos,b.pos,'#93dfcd','Esquiva');return 0}
  if(powered){a.cageCharged=false;fx('area',a.pos,b.pos,'#ffd36d')}
  const critical=(!magic||has(a,33))&&fightRandom()<a.crit;
- const raw=n*(a.quarry===b?[1,1.10,1.20,1.35][a.hunt]:1)*(magic?1+(a.intellect||0):a.physical)*(critical&&!has(b,17)?criticalMultiplier(a,a.crit):1)*(has(a,14)?(b.max>1600?1.45:1.2):1);
+ const raw=n*ramp47()*(a.quarry===b?[1,1.10,1.20,1.35][a.hunt]:1)*(magic?1+(a.intellect||0):a.physical)*(critical&&!has(b,17)?criticalMultiplier(a,a.crit):1)*(has(a,14)?(b.max>1600?1.45:1.2):1);
  const live=units.filter(v=>v.side!==b.side&&v.hp>0);
  let defense=effectiveDefense(b,magic,live);
  if(basic&&b.fracture){defense*=.45;b.fracture=false}
@@ -526,7 +533,7 @@ function castGamma(u,amount){
 }
 function healUnit(u,amount){
  if(u.hp<=0||u.starkBurn&&elapsed<u.starkBurn.until)return;
- u.hp=Math.min(u.max,u.hp+amount);
+ u.hp=Math.min(u.max,u.hp+amount*(1-Math.min(.7,overtime47()*.1)));
 }
 function burnImpact(u,v,amount){
  const guarded=v.spellGuard;hit(u,v,amount,true);
@@ -585,13 +592,37 @@ function cast(u,t,foes){sfx45('charge');const h=roster[u.id],a=h.action, friends
   }
  });
 }
-const combatPace = 0.76;
-function tick(dt){elapsed+=dt;
+// Durations (including CC and inter-round rest) are measured in real seconds.
+const normal47=30,limit47=45,break47=5,attackPeriod47=1.45;
+let result47='';
+function overtime47(){return Math.min(15,Math.max(0,Math.floor(elapsed-normal47+1.000001)))}
+function ramp47(){return 1.1**overtime47()}
+function closeBattle47(){
+ const score=[0,0];
+ for(const v of units)score[v.side]+=Math.max(0,v.hp);
+ const winner=score[0]>score[1]?0:1;
+ const won=room.battle?room.battle.seats[winner]===me.idx:winner===0;
+ result47=won?'Vitória':'Derrota';
+ if(won)sfx45('win');
+ // Keep the final board visible. Pending attacks and healing cannot reverse the result.
+ for(const e of effects)if(e.events)e.events.length=0;
+ delay=Number.EPSILON;
+}
+
+function tick(dt){
+ elapsed+=dt;
+ if(delay>0){
+  delay+=dt;effects=effects.filter(e=>e.end>elapsed);
+  if(delay>=break47-1e-8){delay=0;finish()}
+  return
+ }
+ if(elapsed>=limit47-1e-8){closeBattle47();return}
+
  if(elapsed>=3){refreshHunt(0);refreshHunt(1)}
  for(const v of units){tickStarkBurn(v);uniquePulse45(v)}
  for(const e of effects)if(e.kind==='strike'&&!e.played45&&e.t<=elapsed){e.played45=true;sfx45(e.weapon,e.source?.id)}
  for(const e of [...effects])if(e.events)while(e.events.length&&e.events[0].at<=elapsed)e.events.shift().apply();
- effects=effects.filter(e=>e.end>elapsed);for(const u of units){gearPulse(u);if(has(u,18)&&u.hp>0&&elapsed>=(u.flareAt??2.5)){u.flareAt=elapsed+2.5;const t=units.find(v=>v.side!==u.side&&v.hp>0&&dist(u.pos,v.pos)<=2);if(t)hit(u,t,40,true,false,true)}if(u.shield&&elapsed>=u.until)explode(u);if(elapsed>42||u.hp<=0||u.stun>elapsed||u.seed45||u.return45)continue;const enemies=units.filter(v=>v.side!==u.side&&v.hp>0);
+ effects=effects.filter(e=>e.end>elapsed);for(const u of units){gearPulse(u);if(has(u,18)&&u.hp>0&&elapsed>=(u.flareAt??2.5)){u.flareAt=elapsed+2.5;const t=units.find(v=>v.side!==u.side&&v.hp>0&&dist(u.pos,v.pos)<=2);if(t)hit(u,t,40,true,false,true)}if(u.shield&&elapsed>=u.until)explode(u);if(u.hp<=0||u.stun>elapsed||u.seed45||u.return45)continue;const enemies=units.filter(v=>v.side!==u.side&&v.hp>0);
  if(!enemies.length)continue;
  const forced=forcedTarget(u,enemies)||(u.phaseCharge&&u.phaseVictim?.hp>0?u.phaseVictim:null);
  const rotation=forced?.summon&&forced.tauntUntil>elapsed?null:confusionTargets(u);
@@ -602,8 +633,8 @@ function tick(dt){elapsed+=dt;
  const foes=rotation||enemies.sort((a,b)=>priority(b)-priority(a)||dist(a.pos,u.pos)-dist(b.pos,u.pos));
  u.cd-=dt;if(!rotation&&u.id===12)foes.sort((a,b)=>a.hp-b.hp||dist(a.pos,u.pos)-dist(b.pos,u.pos));if(!rotation&&forced){const index=foes.indexOf(forced);if(index>0)foes.unshift(...foes.splice(index,1))}
  const t=foes[0];u.target=t;
- if(walkingLeg(u)&&elapsed<u.end&&u.anim==='run')continue;const canDive=u.id===11&&!u.phaseCharge;const charged=!rotation&&!u.phaseCharge&&u.mana>=(energyLimit(u));if(u.cd>0&&(!charged||(dist(u.pos,t.pos)>u.range&&u.id!==12&&!canDive)||elapsed<(u.motionStart||0)+(u.id===0?.96:.16)))continue;u.face=hex(t.pos).x<hex(u.pos).x;if(dist(u.pos,t.pos)>u.range&&!(charged&&(u.id===12||canDive))){stepTo(u,foes);u.cd=walkSeconds;continue}if(charged){u.cd=.8;cast(u,t,foes)}else{u.anim='attack';u.motionTarget=t;u.motionStart=elapsed;u.end=elapsed+.45;u.mana=Math.min(energyLimit(u),u.mana+u.manaGain);u.cd=.85/(u.speed*huntSpeed(u,t)*(enemies.some(v=>has(v,23)&&dist(u.pos,v.pos)<=2)?.75:1));if(rotation)u.confusion.targets=[...rotation.slice(1),t];basicAttack(u,t,foes)}}
- if(elapsed>42||[0,1].some(i=>!units.some(u=>u.side===i&&u.hp>0))){if(!delay&&units.some(v=>v.hp>0&&v.side===0))sfx45('win');delay+=dt;if(delay>.65&&!effects.some(e=>e.events?.length))finish()}}
+ if(walkingLeg(u)&&elapsed<u.end&&u.anim==='run')continue;const canDive=u.id===11&&!u.phaseCharge;const charged=!rotation&&!u.phaseCharge&&u.mana>=(energyLimit(u));if(u.cd>0&&(!charged||(dist(u.pos,t.pos)>u.range&&u.id!==12&&!canDive)||elapsed<(u.motionStart||0)+(u.id===0?.96:.16)))continue;u.face=hex(t.pos).x<hex(u.pos).x;if(dist(u.pos,t.pos)>u.range&&!(charged&&(u.id===12||canDive))){stepTo(u,foes);u.cd=walkSeconds;continue}if(charged){u.cd=1.25;cast(u,t,foes)}else{u.anim='attack';u.motionTarget=t;u.motionStart=elapsed;u.end=elapsed+.56;u.mana=Math.min(energyLimit(u),u.mana+u.manaGain);u.cd=attackPeriod47/(ramp47()*u.speed*huntSpeed(u,t)*(enemies.some(v=>has(v,23)&&dist(u.pos,v.pos)<=2)?.75:1));if(rotation)u.confusion.targets=[...rotation.slice(1),t];basicAttack(u,t,foes)}}
+ if([0,1].some(i=>!units.some(u=>u.side===i&&u.hp>0)))closeBattle47()}
 function hurt(p,n){p.hp=Math.max(0,p.hp-n);if(!p.hp)p.pieces=[]}
 function finishHydra(win){
  const n=round,income=2+n+Math.min(5,Math.floor(gold/10));if(!win)hurt(me,2);gold+=income;gainXP(2);round++;
@@ -688,7 +719,7 @@ function updateHubAgent(){
  $('config').style.setProperty('--agent-accent',profile.color);
 }
 
-function frame(ms){refreshSheet(ms);if(mobileScreen.matches&&ms-last<32){requestAnimationFrame(frame);return}const dt=Math.min(.065,(ms-last)/1000||0);last=ms;if(!field.clientWidth){if(previewHero!==null&&$('modal').open)drawPreview(ms);requestAnimationFrame(frame);return}updateClock();if(phase==='fight'&&(!document.hidden||room.playing)){if(room.battle)networkTick(dt*combatPace);else tick(dt*combatPace)}
+function frame(ms){refreshSheet(ms);if(mobileScreen.matches&&ms-last<32){requestAnimationFrame(frame);return}const dt=Math.min(.15,(ms-last)/1000||0);last=ms;if(!field.clientWidth){if(previewHero!==null&&$('modal').open)drawPreview(ms);requestAnimationFrame(frame);return}updateClock();if(phase==='fight'&&(!document.hidden||room.playing)){if(room.battle)networkTick(dt);else{for(let left=dt;left>1e-8&&phase==='fight';left-=1/30)tick(Math.min(left,1/30))}}
  paintReserve(ms);
  const pixels=Math.min(2,Math.max(window.devicePixelRatio||1,field.clientWidth<1500?1.5:1)),width=Math.round(field.clientWidth*pixels),height=Math.round(field.clientHeight*pixels);
  if(width&&height&&(field.width!==width||field.height!==height)){field.width=width;field.height=height}
@@ -867,7 +898,7 @@ document.addEventListener('drop',e=>{if(!heldItem||phase!=='prep')return;e.preve
 
 function tutorial(){
  resetBarHover();hideTip();previewHero=null;
- $('inside').innerHTML='<h2>Como jogar</h2><ol class="lessons"><li><b>Posicione.</b> Arraste seus heróis para as quatro fileiras inferiores. Tanques na frente, atiradores atrás.</li><li><b>Recrute.</b> Três cópias iguais dão 2 estrelas. Nove dão 3. Cada 10 de ouro guardado rende 1 de juros, até 5.</li><li><b>Equipe.</b> Recolha os componentes da Hydra com o cursor ou toque. Junte dois no mesmo herói para criar um item.</li><li><b>Lute.</b> Organize a equipe sem limite de tempo e clique em Começar agora. Online, todos devem marcar Pronto. A Energia cheia ativa a habilidade. Após três rodadas de Hydra, vença os agentes rivais.</li></ol><details class="moreRules"><summary>Controles e loja</summary><p>D atualiza a loja por 2 de ouro. F compra 4 XP por 4 de ouro. Subir de nível libera vagas e altera as chances de cada custo.</p><p>Clique com o botão direito ou segure um herói para ver a ficha. Consulte as características à esquerda para ver os bônus.</p></details><div id="tutorialLinks"></div>';
+ $('inside').innerHTML='<h2>Como jogar</h2><ol class="lessons"><li><b>Posicione.</b> Arraste seus heróis para as quatro fileiras inferiores. Tanques na frente, atiradores atrás.</li><li><b>Recrute.</b> Três cópias iguais dão 2 estrelas. Nove dão 3. Cada 10 de ouro guardado rende 1 de juros, até 5.</li><li><b>Equipe.</b> Recolha os componentes da Hydra com o cursor ou toque. Junte dois no mesmo herói para criar um item.</li><li><b>Lute.</b> Organize a equipe sem limite de tempo e clique em Começar agora. Online, todos devem marcar Pronto. Após 30 s, a prorrogação aumenta o dano e a velocidade de ataque e reduz a cura por até 15 s. O resultado fica em tela por 5 s. A Energia cheia ativa a habilidade. Após três rodadas de Hydra, vença os agentes rivais.</li></ol><details class="moreRules"><summary>Controles e loja</summary><p>D atualiza a loja por 2 de ouro. F compra 4 XP por 4 de ouro. Subir de nível libera vagas e altera as chances de cada custo.</p><p>Clique com o botão direito ou segure um herói para ver a ficha. Consulte as características à esquerda para ver os bônus.</p></details><div id="tutorialLinks"></div>';
  for(const [id,label] of [['catalog','Heróis'],['armory','Itens'],['guide','Sinergias'],['config','Agente e arena']]){
  const b=document.createElement('button');b.textContent=label;b.onclick=()=>{$('modal').close();$(id).click()};$('tutorialLinks').append(b)
  }
