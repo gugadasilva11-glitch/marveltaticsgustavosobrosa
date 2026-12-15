@@ -39,7 +39,7 @@ function gearPulse(u){
 }
 function gearStartAttack(u,t,foes){
  u.swings++;if(has(u,32))u.speed+=.06;titan(u);
- if(has(u,36)){const v=foes.find(v=>v!==t&&v.hp>0&&dist(t.pos,v.pos)<=2);if(v)attackEffect(u,v,false,[],()=>hit(u,v,u.atk*.75,false,true,true))}
+ if(has(u,36)){const v=foes.find(v=>v!==t&&v.hp>0&&dist(t.pos,v.pos)<=2);if(v)attackEffect(u,v,false,[],()=>basicHit(u,v,.75,true))}
  if(has(u,41)&&u.swings%3===0)for(const v of foes.filter(v=>v.hp>0).slice(0,3)){fx('beam',u.pos,v.pos,'#80dcff');hit(u,v,45,true,false,true)}
 }
 function gearAfterHit(a,b,d,magic,basic,proc,critical){

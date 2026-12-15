@@ -83,6 +83,24 @@ function runAudit() {
   }
  }
  function launch(f){cast(f.u,f.a,[f.a,f.b,f.c]);}
+ suite('Ataques básicos físicos em todas as classes, Hydra e Sentinela',()=>{
+  const rows=[...playable,...[33,95,96,97,98].map(i=>roster[i])];
+  for(const h of rows){
+   const f=isolated(playable.includes(h)?h.name:'Ciclope'),{u,a}=f;
+   Object.assign(u,{id:h.i,summon:h.i===98,atk:100,ap:800,physical:1,gear:[],crit:0,cleave:0,traits65:{},quarry:null});
+   Object.assign(a,{armor:100,mr:0,dodge:0,traits65:{}});
+   basicAttack(u,a,[a]);flush(.62);
+   verify(a.max-a.hp===50&&u.physicalDealt===50&&u.basicDealt===50&&!u.magicDealt,h.name+' deve usar AD contra armadura');
+   verify(effects.some(e=>e.kind==='label'&&e.color==='#ff683b'&&e.value==='50'),h.name+' sem indicador de dano físico');
+  }
+  const {u,a}=isolated('Ciclope');
+  Object.assign(u,{atk:100,physical:1,crit:0,traits65:{}});
+  Object.assign(a,{armor:0,mr:100,traits65:{}});
+  verify(hit(u,a,100,true,true)===100,'Um ataque básico marcado como mágico deve continuar físico');
+  verify(basicHit(u,a,.75,true)===75,'Disparo secundário deve usar dano físico');
+  verify(hit(u,a,100,true)===50&&u.magicDealt===50,'Habilidades mágicas devem respeitar a resistência mágica');
+ });
+
  suite('Super Inteligência: trio, reserva, patamares e bônus da equipe',()=>{
   const trio=['Professor X','Homem de Ferro','Senhor Fantástico'].map((name,i)=>newUnit(byName(name).i,i));
   const counts=pieces=>countTraits({pieces});

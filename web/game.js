@@ -483,7 +483,12 @@ function effectiveDefense(u,magic,enemies){
  const base=magic?u.mr*(enemies.some(v=>has(v,31)&&dist(v.pos,u.pos)<=2)?.75:1):u.armor*(u.shredded?.65:1);
  return (base+(has(u,20)?15*enemies.filter(v=>v.target===u).length:0))*(1+(u.intellect||0));
 }
-function hit(a,b,n,magic,basic=false,proc=false,ignoreArmor=false){
+// Todo ataque básico usa AD e armadura. Efeitos adicionais têm seu próprio impacto.
+function basicHit(a,b,multiplier=1,proc=false){
+ return hit(a,b,a.atk*multiplier,false,true,proc);
+}
+function hit(a,b,n,magical,basic=false,proc=false,ignoreArmor=false){
+ const magic=!basic&&magical;
  if(b.hp<=0||below48(b))return 0;
  if(basic&&elapsed<a.orderUntilAlly)n*=1.15;
  const powered=basic&&!proc&&a.cageCharged;
@@ -506,14 +511,14 @@ function hit(a,b,n,magic,basic=false,proc=false,ignoreArmor=false){
 }
 function basicAttack(u,t,foes){u.swingSide=(u.swings||0)%2;gearStartAttack(u,t,foes);onExpandedBasic(u,t,foes);const blast=u.id===17&&u.swings%4===0;attackEffect(u,t,false,[],()=>{const boosted=u.phaseCharge;
  if(boosted){u.phaseCharge=false;u.phaseVictim=null}
- const damage=hit(u,t,u.atk*(boosted?2:1),false,true);
+ const damage=basicHit(u,t,boosted?2:1);
  if(blast){
   fx('area',t.pos,t.pos,'#ffb449');sfx45('shell');
   for(const v of units)if(v.hp>0&&v.side===t.side&&dist(v.pos,t.pos)<=1)hit(u,v,u.atk*.7,false,false,true);
  }
  if(!damage||!u.cleave)return;
  const adjacent=foes.filter(v=>v!==t&&dist(v.pos,t.pos)===1).sort((a,b)=>dist(a.pos,u.pos)-dist(b.pos,u.pos));
- for(const v of adjacent.slice(0,u.cleave)){hit(u,v,u.atk*.45,false,true);fx('area',v.pos,v.pos,'#ffb880')} });
+ for(const v of adjacent.slice(0,u.cleave)){basicHit(u,v,.45);fx('area',v.pos,v.pos,'#ffb880')} });
 }
 function scalingText(id,s,star=1){
  if(id===30)return 'Apoio · 1 casa · 5 s · apenas aliados';
@@ -948,7 +953,7 @@ document.addEventListener('drop',e=>{if(!heldItem||phase!=='prep')return;e.preve
 
 function tutorial(){
  resetBarHover();hideTip();previewHero=null;
- $('inside').innerHTML='<h2>Como jogar</h2><ol class="lessons"><li><b>Posicione.</b> Arraste seus heróis para as quatro fileiras inferiores. Brutamontes na frente, atiradores atrás.</li><li><b>Recrute.</b> Três cópias iguais dão 2 estrelas. Nove dão 3. Cada 10 de ouro guardado rende 1 de juros, até 5.</li><li><b>Equipe.</b> Recolha os componentes da Hydra com o cursor ou toque. Junte dois no mesmo herói para criar um item.</li><li><b>Inicie.</b> Organize sem limite de tempo e toque em Começar agora. Online, todos marcam Pronto.</li><li><b>Combata.</b> Energia cheia ativa a habilidade. Depois de três rodadas da Hydra, enfrente os outros agentes.</li><li><b>Prorrogação.</b> Aos 30 s, o dano e a velocidade de ataque sobem e a cura diminui por até 15 s. O resultado dura 5 s.</li></ol><details class="moreRules"><summary>Controles e loja</summary><p>D atualiza a loja por 2 de ouro. F compra 4 XP por 4 de ouro. Subir de nível libera vagas e altera as chances de cada custo.</p><p>Clique com o botão direito ou segure um herói para ver a ficha. Consulte as características à esquerda para ver os bônus.</p></details><div id="tutorialLinks"></div>';
+ $('inside').innerHTML='<h2>Como jogar</h2><ol class="lessons"><li><b>Posicione.</b> Arraste seus heróis para as quatro fileiras inferiores. Brutamontes na frente, atiradores atrás.</li><li><b>Recrute.</b> Três cópias iguais dão 2 estrelas. Nove dão 3. Cada 10 de ouro guardado rende 1 de juros, até 5.</li><li><b>Equipe.</b> Recolha os componentes da Hydra com o cursor ou toque. Junte dois no mesmo herói para criar um item.</li><li><b>Inicie.</b> Organize sem limite de tempo e toque em Começar agora. Online, todos marcam Pronto.</li><li><b>Combata.</b> Todo ataque básico causa dano físico, inclusive o dos magos. A armadura reduz esse dano. Energia cheia ativa a habilidade. Depois de três rodadas da Hydra, enfrente os outros agentes.</li><li><b>Prorrogação.</b> Aos 30 s, o dano e a velocidade de ataque sobem e a cura diminui por até 15 s. O resultado dura 5 s.</li></ol><details class="moreRules"><summary>Controles e loja</summary><p>D atualiza a loja por 2 de ouro. F compra 4 XP por 4 de ouro. Subir de nível libera vagas e altera as chances de cada custo.</p><p>Clique com o botão direito ou segure um herói para ver a ficha. Consulte as características à esquerda para ver os bônus.</p></details><div id="tutorialLinks"></div>';
  for(const [id,label] of [['catalog','Heróis'],['armory','Itens'],['guide','Sinergias'],['config','Agente e arena']]){
  const b=document.createElement('button');b.textContent=label;b.onclick=()=>{$('modal').close();$(id).click()};$('tutorialLinks').append(b)
  }
