@@ -238,7 +238,7 @@ const expansionData=[
    32
   ],
   "skill": "Canhão de sucata",
-  "effect": "A explosão atinge o alvo e as casas vizinhas.",
+  "effect": "Por 5 s, aliados nas casas adjacentes causam 15% mais dano com ataques básicos. O bônus não acumula.",
   "cost": 2
  },
  {
@@ -440,7 +440,7 @@ const expansionData=[
    21
   ],
   "skill": "Descarga de vibranium",
-  "effect": "A explosão atinge o alvo e as casas vizinhas.",
+  "effect": "Por 5 s, aliados nas casas adjacentes causam 15% mais dano com ataques básicos. O bônus não acumula.",
   "cost": 3
  },
  {
@@ -501,7 +501,7 @@ const expansionData=[
    34
   ],
   "skill": "Chama nova",
-  "effect": "A explosão atinge o alvo e as casas vizinhas.",
+  "effect": "Por 5 s, aliados nas casas adjacentes causam 15% mais dano com ataques básicos. O bônus não acumula.",
   "cost": 3
  },
  {
@@ -952,7 +952,7 @@ const expansionData=[
    14
   ],
   "skill": "Magia do caos",
-  "effect": "A explosão atinge o alvo e as casas vizinhas.",
+  "effect": "Por 5 s, aliados nas casas adjacentes causam 15% mais dano com ataques básicos. O bônus não acumula.",
   "cost": 5
  },
  {
@@ -961,8 +961,8 @@ const expansionData=[
    0,
    5
   ],
-  "skill": "Ataque do aeroporta-aviões",
-  "effect": "A explosão atinge o alvo e as casas vizinhas.",
+  "skill": "Fogo coordenado",
+  "effect": "Por 5 s, aliados nas casas adjacentes causam 15% mais dano com ataques básicos. O bônus não acumula.",
   "cost": 4
  },
  {

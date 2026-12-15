@@ -59,7 +59,7 @@ function move(from,to){if(phase!=='prep'||from==null||to==null)return;const a=me
 function choose(pos){if(phase!=='prep')return;if(heldItem){equipAt(pos);return}if(sel!==null&&sel!==pos){move(sel,pos);return}sel=me.pieces.some(u=>u.pos===pos)&&sel!==pos?pos:null;update()}
 function salePrice(u){return roster[u.id].cost*3**(u.star-1)-(u.star>1&&roster[u.id].cost>1?1:0)}
 function sell(){if(sel===null||phase!=='prep')return;const u=me.pieces.find(x=>x.pos===sel);if(!u)return;const remainingSlots=cap()-equipment(u).filter(id=>id===53).length;if(board(me).length-(u.pos<28?1:0)>remainingSlots)return msg('Mova um herói para a reserva antes de vender o Helicarrier.');const value=salePrice(u);gold+=value;equipment(u).forEach(grant);me.pieces=me.pieces.filter(x=>x!==u);sel=null;update();msg(roster[u.id].name+" · +"+value+" de ouro")}
-function art(id){return 'unit-'+id+'.webp?v=art60'}
+function art(id){return 'unit-'+id+'.webp?v=fury61'}
 function stats(u){
  const h=roster[u.id];
  if(u.id===98){const [hp,def,atk]=sentinelLevels[(u.grade||1)-1];return {hp,atk,ap:0,range:3}}
@@ -98,7 +98,7 @@ function renderAgentLives(){
 }
 function update(){document.querySelector('main').style.setProperty('--scene', 'url(scene-'+profile.arena+'.webp)');$('farBench').replaceChildren(...Array.from({length:9},(_,i)=>{const slot=document.createElement('i'),u=bench(enemy)[i];if(u?.id===1){slot.style.backgroundImage='url(arcade-1.png?v=stark14)';slot.style.backgroundSize='3600% 400%';slot.style.backgroundPosition=((u.star-1)*12/35*100)+'% 0%'}else if(u)slot.style.backgroundImage='url('+art(u.id)+')';return slot}));renderAgentLives();hideTip();const prep=phase==='prep';$('timeline').innerHTML=Array.from({length:6},(_,n)=>'<i class="'+(n===(round-1)%6?'now':n<(round-1)%6?'past':'')+'"></i>').join('');$('round').textContent=Math.floor((round-1)/6)+1+'-'+((round-1)%6+1);$('arenaName').textContent=round<=3?'Hydra · '+round+'/3':arenas[profile.arena];$('phase').textContent=prep?'Planejamento':phase==='fight'?'Combate':phase==='waiting'||phase==='settling'||phase==='intermission'?'Aguardando':'Encerrada';$('units').textContent=board(me).length+'/'+cap()+' EM CAMPO';$('bc').textContent=bench(me).length+'/9';$('roll').disabled=!prep||gold<2;$('xp').disabled=!prep||gold<4||level===10;$('lock').disabled=!prep;const lock=$('lock');lock.innerHTML=uiIcon(locked?'lock-keyhole':'lock-keyhole-open');lock.setAttribute('aria-pressed',String(locked));lock.setAttribute('aria-label','Travar loja');lock.title=locked?'Destravar loja':'Travar loja';$('launch').hidden=!prep||finished;
  $('launch').textContent=room.playing?'Pronto':'Começar agora';
- $('newMatch').hidden=true;results52();$('cards').replaceChildren(...shop.map((id,i)=>{const b=document.createElement('button');b.className='card';if(id==null){b.classList.add('empty');b.textContent='Recrutado';b.disabled=true;return b}const h=roster[id];b.dataset.price=h.cost;b.style.setProperty('--rarity',coins[h.cost-1]);b.style.setProperty('--h',h.a);b.innerHTML=gem45()+'<div class="portrait" style="background-image:url(card-'+id+'.webp?v=art60)"></div><span class="cost" title="'+h.cost+' de ouro"><i aria-hidden="true"></i>'+h.cost+'</span><strong><span>'+cardName52(h.name)+'</span></strong><small>'+traitsOf(h)+'</small>' ;b.setAttribute('aria-label',h.name+' · '+h.cost+(h.cost===1?' crédito':' créditos')+(gold<h.cost?' · ouro insuficiente':''));const ev=evolution(id);if(ev.copies&&ev.best<3)b.insertAdjacentHTML('beforeend','<span class="copies">'+ev.copies+'/'+ev.goal+' ★</span>');
+ $('newMatch').hidden=true;results52();$('cards').replaceChildren(...shop.map((id,i)=>{const b=document.createElement('button');b.className='card';if(id==null){b.classList.add('empty');b.textContent='Recrutado';b.disabled=true;return b}const h=roster[id];b.dataset.price=h.cost;b.style.setProperty('--rarity',coins[h.cost-1]);b.style.setProperty('--h',h.a);b.innerHTML=gem45()+'<div class="portrait" style="background-image:url(card-'+id+'.webp?v=fury61)"></div><span class="cost" title="'+h.cost+' de ouro"><i aria-hidden="true"></i>'+h.cost+'</span><strong><span>'+cardName52(h.name)+'</span></strong><small>'+traitsOf(h)+'</small>' ;b.setAttribute('aria-label',h.name+' · '+h.cost+(h.cost===1?' crédito':' créditos')+(gold<h.cost?' · ouro insuficiente':''));const ev=evolution(id);if(ev.copies&&ev.best<3)b.insertAdjacentHTML('beforeend','<span class="copies">'+ev.copies+'/'+ev.goal+' ★</span>');
  b.disabled=!prep;b.classList.toggle('unaffordable',gold<h.cost);b.setAttribute('aria-disabled',String(!prep||gold<h.cost));b.onpointerdown=e=>{
   if(e.button!==0||!e.isPrimary||phase!=='prep'||heldItem)return;
   b.dragged=false;
@@ -485,6 +485,7 @@ function effectiveDefense(u,magic,enemies){
 }
 function hit(a,b,n,magic,basic=false,proc=false,ignoreArmor=false){
  if(b.hp<=0||below48(b))return 0;
+ if(basic&&elapsed<a.orderUntilAlly)n*=1.15;
  const powered=basic&&!proc&&a.cageCharged;
  if(powered)n+=a.atk;
  n=modifyIncoming(a,b,n,basic,proc);if(n<=0)return 0;
@@ -514,6 +515,7 @@ function basicAttack(u,t,foes){u.swingSide=(u.swings||0)%2;gearStartAttack(u,t,f
  for(const v of adjacent.slice(0,u.cleave)){hit(u,v,u.atk*.45,false,true);fx('area',v.pos,v.pos,'#ffb880')} });
 }
 function scalingText(id,s,star=1){
+ if(id===30)return 'Apoio · 1 casa · 5 s · apenas aliados';
  if(roster[id].slug==='ProfessorX')return 'Controle por 3 s · '+star+(star===1?' companheiro sorteado':' companheiros sorteados')+' · dano dos ataques calculado com os atributos do inimigo controlado.';
  if(id===1)return 'Dano mágico de impacto: '+Math.round(starkForm({star}).impact*s.ap)+' antes da resistência mágica.';
  if(roster[id].action==='cageGuard')return 'Escudo: 300% de AD · próximo ataque ao quebrar: +100% de AD físico.';
@@ -586,6 +588,15 @@ function castStark(u,target){
  });
 }
 function cast(u,t,foes){sfx45('charge');const h=roster[u.id],a=h.action, friends=units.filter(v=>v.side===u.side&&v.hp>0),magical=magicIds.has(u.id),amt=(magical?u.ap:u.atk)*2.1*(isPhoenix(u)?1.15:1);u.mana=has(u,44)?20:0;u.manaLimit=h.energyCost;gearCast(u);if(u.spearCharges>0){u.spearCharges--;fx("beam",u.pos,t.pos,"#ffdb78");hit(u,t,u.ap*.65,true,false,true)}if(u.hp<=0)return;u.anim='cast';u.motionStart=elapsed;u.motionTarget=t;u.releaseAt=null;u.strikeKind=strikeKind(u,true,t);u.end=elapsed+.52;fx('label',u.pos,u.pos,'#ffde75',skillName(u));
+ if(u.id===30){
+  u.orderUntil=elapsed+5;
+  fx('area',u.pos,u.pos,'#ffce59');
+  for(const v of friends)if(v!==u&&dist(u.pos,v.pos)===1){
+   v.orderUntilAlly=elapsed+5;
+   fx('beam',u.pos,v.pos,'#ffd76a');fx('label',v.pos,v.pos,'#ffda78','+15%');
+  }
+  return
+ }
  if(u.summon){contain(u);return}
  if(u.id===1){castStark(u,t);return}
  if(h.npc){if(a==='hydraGuard'){guard(u,amt);u.mark=elapsed+2;friends.filter(v=>v!==u&&dist(u.pos,v.pos)<=1).forEach(v=>guard(v,amt*.6))}else if(a==='hydraBomb'){const p=t.pos;effects.push({kind:'warning',a:p,b:p,t:elapsed,end:elapsed+1,color:'#ff975a'});later(1,()=>{fx('area',p,p,'#ffab68');for(const v of foes.filter(v=>v.hp>0&&dist(v.pos,p)<=1))hit(u,v,amt,false)})}else{for(let i=0;i<(a==='hydraRifle'?3:1);i++)later(i*.2,()=>{if(u.hp>0&&t.hp>0)attackEffect(u,t,true,[],v=>hit(u,v,a==='hydraRifle'?amt*.46:amt,false))})}return}
@@ -788,6 +799,9 @@ function frame(ms){refreshSheet(ms);if(mobileScreen.matches&&ms-last<32){request
    if(u.id===12){const mist=Math.sin(stride45*Math.PI);ctx.fillStyle='#a055db85';for(let j=0;j<5;j++){ctx.beginPath();ctx.arc(Math.cos(j*5)*18,-10-j*13,Math.max(0,14*mist),0,7);ctx.fill()}ctx.globalAlpha=1-.96*mist}
 
   }
+  if(elapsed<u.orderUntilAlly){
+   ctx.save();ctx.strokeStyle='#ffcd59';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,-2,18,6,0,0,7);ctx.stroke();ctx.restore()
+  }
   drawCombatPose(ctx,u,anim,f,size,elapsed,aim)
  }ctx.restore();if(u.confusion?.until>elapsed){ctx.save();ctx.strokeStyle='#df87fa';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y-sz+16,12,4,0,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#f4bcff';ctx.beginPath();ctx.arc(x+11*Math.cos(elapsed*7),y-sz+16+3*Math.sin(elapsed*7),2.5,0,Math.PI*2);ctx.fill();ctx.restore()}if(u.starkBurn&&display.length<10){ctx.fillStyle='#ffb35e';ctx.font='bold 11px Consolas';ctx.textAlign='center';ctx.fillText('QUEIMADURA',x,y+14)}let by=Math.max(4,y-sz-13);
  const height=equipment(u).length?28:16;
@@ -898,7 +912,7 @@ $('catalog').onclick=()=>{
   const b=document.createElement('button');b.type='button';b.className='heroentry';
   b.dataset.search=normalize([h.name,combatProfile(h.i).role,...h.teams.map(i=>teams[i])].join(' '));
   b.onclick=()=>inspectHero(h.i);
-  b.innerHTML='<img src="card-'+h.i+'.webp?v=art60" alt="" loading="lazy"><strong>'+h.name+'</strong><span class="catalogCost" aria-label="Custo '+h.cost+'">'+uiIcon('coins')+' '+h.cost+'</span>';
+  b.innerHTML='<img src="card-'+h.i+'.webp?v=fury61" alt="" loading="lazy"><strong>'+h.name+'</strong><span class="catalogCost" aria-label="Custo '+h.cost+'">'+uiIcon('coins')+' '+h.cost+'</span>';
   grid.append(b);
  }
  filters52(panel,grid,normalize);
