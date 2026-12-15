@@ -59,7 +59,7 @@ function move(from,to){if(phase!=='prep'||from==null||to==null)return;const a=me
 function choose(pos){if(phase!=='prep')return;if(heldItem){equipAt(pos);return}if(sel!==null&&sel!==pos){move(sel,pos);return}sel=me.pieces.some(u=>u.pos===pos)&&sel!==pos?pos:null;update()}
 function salePrice(u){return roster[u.id].cost*3**(u.star-1)-(u.star>1&&roster[u.id].cost>1?1:0)}
 function sell(){if(sel===null||phase!=='prep')return;const u=me.pieces.find(x=>x.pos===sel);if(!u)return;const remainingSlots=cap()-equipment(u).filter(id=>id===53).length;if(board(me).length-(u.pos<28?1:0)>remainingSlots)return msg('Mova um herói para a reserva antes de vender o Helicarrier.');const value=salePrice(u);gold+=value;equipment(u).forEach(grant);me.pieces=me.pieces.filter(x=>x!==u);sel=null;update();msg(roster[u.id].name+" · +"+value+" de ouro")}
-function art(id){return 'unit-'+id+'.webp?v=fury61'}
+function art(id){return 'unit-'+id+'.webp?v=portraits63'}
 function stats(u){
  const h=roster[u.id];
  if(u.id===98){const [hp,def,atk]=sentinelLevels[(u.grade||1)-1];return {hp,atk,ap:0,range:3}}
@@ -93,12 +93,12 @@ function renderAgentLives(){
   row.className=p===me?'ownAgent':p.hp===0?'eliminated':'';
   name.textContent=p===me?'Você':p.name;life.textContent='♥ '+p.hp;
   row.title=(p===me?profile.name:p.name+(room.playing&&!p.bot?' · Online':' · Bot'))+' · '+p.hp+' de vida';
-  const portrait=document.createElement('img');portrait.src='card-'+(p.pieces[0]?.id??7)+'.webp';portrait.alt='';row.append(portrait,name,life);return row;
+  const portrait=document.createElement('img');portrait.src=heroPortraitURL(p.pieces[0]?.id??7);portrait.alt='';row.append(portrait,name,life);return row;
  }));
 }
 function update(){document.querySelector('main').style.setProperty('--scene', 'url(scene-'+profile.arena+'.webp)');$('farBench').replaceChildren(...Array.from({length:9},(_,i)=>{const slot=document.createElement('i'),u=bench(enemy)[i];if(u?.id===1){slot.style.backgroundImage='url(arcade-1.png?v=stark14)';slot.style.backgroundSize='3600% 400%';slot.style.backgroundPosition=((u.star-1)*12/35*100)+'% 0%'}else if(u)slot.style.backgroundImage='url('+art(u.id)+')';return slot}));renderAgentLives();hideTip();const prep=phase==='prep';$('timeline').innerHTML=Array.from({length:6},(_,n)=>'<i class="'+(n===(round-1)%6?'now':n<(round-1)%6?'past':'')+'"></i>').join('');$('round').textContent=Math.floor((round-1)/6)+1+'-'+((round-1)%6+1);$('arenaName').textContent=round<=3?'Hydra · '+round+'/3':arenas[profile.arena];$('phase').textContent=prep?'Planejamento':phase==='fight'?'Combate':phase==='waiting'||phase==='settling'||phase==='intermission'?'Aguardando':'Encerrada';$('units').textContent=board(me).length+'/'+cap()+' EM CAMPO';$('bc').textContent=bench(me).length+'/9';$('roll').disabled=!prep||gold<2;$('xp').disabled=!prep||gold<4||level===10;$('lock').disabled=!prep;const lock=$('lock');lock.innerHTML=uiIcon(locked?'lock-keyhole':'lock-keyhole-open');lock.setAttribute('aria-pressed',String(locked));lock.setAttribute('aria-label','Travar loja');lock.title=locked?'Destravar loja':'Travar loja';$('launch').hidden=!prep||finished;
  $('launch').textContent=room.playing?'Pronto':'Começar agora';
- $('newMatch').hidden=true;results52();$('cards').replaceChildren(...shop.map((id,i)=>{const b=document.createElement('button');b.className='card';if(id==null){b.classList.add('empty');b.textContent='Recrutado';b.disabled=true;return b}const h=roster[id];b.dataset.price=h.cost;b.style.setProperty('--rarity',coins[h.cost-1]);b.style.setProperty('--h',h.a);b.innerHTML=gem45()+'<div class="portrait" style="background-image:url(card-'+id+'.webp?v=fury61)"></div><span class="cost" title="'+h.cost+' de ouro"><i aria-hidden="true"></i>'+h.cost+'</span><strong><span>'+cardName52(h.name)+'</span></strong><small>'+traitsOf(h)+'</small>' ;b.setAttribute('aria-label',h.name+' · '+h.cost+(h.cost===1?' crédito':' créditos')+(gold<h.cost?' · ouro insuficiente':''));const ev=evolution(id);if(ev.copies&&ev.best<3)b.insertAdjacentHTML('beforeend','<span class="copies">'+ev.copies+'/'+ev.goal+' ★</span>');
+ $('newMatch').hidden=true;results52();$('cards').replaceChildren(...shop.map((id,i)=>{const b=document.createElement('button');b.className='card';if(id==null){b.classList.add('empty');b.textContent='Recrutado';b.disabled=true;return b}const h=roster[id];b.dataset.price=h.cost;b.style.setProperty('--rarity',coins[h.cost-1]);b.style.setProperty('--h',h.a);b.innerHTML=gem45()+'<div class="portrait" style="background-image:url('+heroPortraitURL(id)+')"></div><span class="cost" title="'+h.cost+' de ouro"><i aria-hidden="true"></i>'+h.cost+'</span><strong><span>'+cardName52(h.name)+'</span></strong><small>'+traitsOf(h)+'</small>' ;b.setAttribute('aria-label',h.name+' · '+h.cost+(h.cost===1?' crédito':' créditos')+(gold<h.cost?' · ouro insuficiente':''));const ev=evolution(id);if(ev.copies&&ev.best<3)b.insertAdjacentHTML('beforeend','<span class="copies">'+ev.copies+'/'+ev.goal+' ★</span>');
  b.disabled=!prep;b.classList.toggle('unaffordable',gold<h.cost);b.setAttribute('aria-disabled',String(!prep||gold<h.cost));b.onpointerdown=e=>{
   if(e.button!==0||!e.isPrimary||phase!=='prep'||heldItem)return;
   b.dragged=false;
@@ -370,7 +370,7 @@ function heroContents41(u,owner){
  const h=roster[u.id],ev=evolution(u.id);
  const status=u.id===2?'Força Gama · '+(u.gamma||0)+'/10':isPhoenix(u)?'Fênix · '+(3-(u.revivesUsed||0))+' ressurreições restantes':u.phaseCharge?'Próximo golpe · +100% físico':uniqueState45(u);
  const extra=h.npc||u.max!=null?'':(combatProfile(u.id).role==='Brutamonte'||stats(u).range<3?'Frente':'Retaguarda')+' · '+(ev.best===3?'3★':ev.copies+'/'+ev.goal+' cópias');
- return heroHead41(u,owner)+'<dl>'+inspectStats(u,owner)+'</dl><b>'+skillName(u)+'</b><p>'+skillDescription(u)+'</p><small class="heroState">'+status+'</small>'+(extra?'<small>'+extra+'</small>':'')+equipment(u).map(id=>'<span class="equipped" data-item="'+id+'">'+itemIcon(itemNames[id])+itemNames[id]+'</span>').join('');
+ return heroHead41(u,owner)+'<dl>'+inspectStats(u,owner)+'</dl><b>'+skillName(u)+'</b><p>'+skillDescription(u)+'</p><small class="heroState">'+status+'</small>'+(extra?'<small>'+extra+'</small>':'')+equipment(u).map(id=>'<span class="equipped" tabindex="0" data-item="'+id+'">'+itemIcon(itemNames[id])+itemNames[id]+'</span>').join('');
 }
 function pinHero(u,owner){
  resetBarHover();closeTraitDetail();hideTip();pinnedHero={u,owner,phase,round};
@@ -912,7 +912,7 @@ $('catalog').onclick=()=>{
   const b=document.createElement('button');b.type='button';b.className='heroentry';
   b.dataset.search=normalize([h.name,combatProfile(h.i).role,...h.teams.map(i=>teams[i])].join(' '));
   b.onclick=()=>inspectHero(h.i);
-  b.innerHTML='<img src="card-'+h.i+'.webp?v=fury61" alt="" loading="lazy"><strong>'+h.name+'</strong><span class="catalogCost" aria-label="Custo '+h.cost+'">'+uiIcon('coins')+' '+h.cost+'</span>';
+  b.innerHTML='<img src="'+heroPortraitURL(h.i)+'" alt="" loading="lazy"><strong>'+h.name+'</strong><span class="catalogCost" aria-label="Custo '+h.cost+'">'+uiIcon('coins')+' '+h.cost+'</span>';
   grid.append(b);
  }
  filters52(panel,grid,normalize);
@@ -1042,7 +1042,7 @@ function statRows41(statsList){
 function heroHead41(u,owner){
  const h=roster[u.id],role=u.summon?'Sentinela':h.npc?'Hydra':combatProfile(u.id).role;
  
- const portrait=u.summon?'<span class="s41bot" style="background-image:url('+(heroHead41.botImage??=sheetFor(98).image.toDataURL())+')"></span>':u.id===1&&u.star>1?armorIcon(u):'<img src="card-'+u.id+'.webp" alt="">';
+ const portrait=u.summon?'<span class="s41bot" style="background-image:url('+(heroHead41.botImage??=sheetFor(98).image.toDataURL())+')"></span>':u.id===1&&u.star>1?armorIcon(u):portrait63(u.id);
  return '<button type="button" class="sheetClose" aria-label="Fechar ficha">×</button><header class="s41head" style="--rarity:'+(coins[h.cost-1]||'#b49adb')+'"><div class="s41art">'+portrait+'</div><div><div class="s41legend">'+role+'</div><strong>'+heroName(u)+'</strong><div class="s41rank">'+(h.npc?'':('★'.repeat(u.star||1)+'<span>'+uiIcon('coins')+h.cost+'</span>'))+'</div></div></header><div class="s41traits">'+traitsOf(h,true,withEmblems(u))+'</div>';
 }
 
@@ -1371,3 +1371,59 @@ function arenaPicker52(){
  scene.onchange=()=>[...row.children].forEach((b,i)=>b.setAttribute('aria-pressed',i===scene.selectedIndex));scene.onchange()
 }
 if(typeof MutationObserver==='function')new MutationObserver(()=>{$('inside').scrollTop=0}).observe($('inside'),{childList:true});
+
+// Face coordinates are percentages in the original shop illustration.
+const portraitFocus=[
+ [45,41],[47,18],[51,19],[39,23],[55,22],[44,15],[51,14],[48,29],[42,22],[55,18],
+ [50,20],[46,8],[40,26],[55,34],[52,16],[57,47],[63,21],[53,29],[51,37],[53,23],
+ [51,28],[36,45],[36,47],[45,22],[57,30],[51,13],[53,19],[50,18],[47,25],[50,20],
+ [45,23],[48,20],[45,19],[47,37],[51,27],[49,50],[51,22],[56,20],[50,26],[49,23],
+ [53,27],[54,29],[62,39],[51,20],[49,16],[47,29],[40,29],[54,25],[44,26],[48,22],
+ [54,32],[50,19],[44,20],[58,24],[53,22],[67,26],[51,25],[51,22],[51,31],[40,23],
+ [44,29],[51,25],[44,28],[48,38],[43,19],[45,35],[52,24],[61,26],[56,18],[55,19],
+ [53,14],[70,42],[48,19],[53,24],[45,29],[83,21],[52,23],[45,33],[55,16],[51,29],
+ [50,29],[49,30],[49,19],[48,21],[48,25],[40,15],[52,21],[51,31],[44,15],[52,13],
+ [49,16],[51,25],[49,15],[47,31],[49,19]
+];
+function portrait63(id){
+ const full={25:[45,122],68:[56,133],88:[43,116]}[id];
+ if(full)return '<span class="face63"><img alt="" src="'+heroPortraitURL(id)+'" style="width:'+full[1]+'px;left:'+(30-full[0]*full[1]/100)+'px;top:0"></span>';
+ const [x,y]=portraitFocus[id]||[50,35],width=[18,34,40,42,45,58,71,77,83,93].includes(id)?150:202;
+ const left=Math.max(61-width,Math.min(0,30.5-width*x/100)),top=Math.min(0,21-width*.65*y/100);
+ return '<span class="face63"><img alt="" src="'+heroPortraitURL(id)+'" style="width:'+width+'px;left:'+left+'px;top:'+top+'px"></span>'
+}
+const passive63=document.createElement('aside');
+passive63.id='passive63';passive63.hidden=true;passive63.setAttribute('role','tooltip');document.body.append(passive63);
+let itemSource63=null;
+function hidePassive63(){
+ itemSource63?.removeAttribute('aria-describedby');itemSource63=null;passive63.hidden=true;
+}
+function showPassive63(tile){
+ if(tile===itemSource63)return;
+ const id=Number(tile.dataset.item),panel=tile.closest('#tip,#heroSheet');
+ if(!panel||!rulesText[id])return;
+ hidePassive63();closeTraitDetail();itemSource63=tile;
+ tile.setAttribute('aria-describedby','passive63');
+ passive63.innerHTML='<header>'+itemIcon(itemNames[id])+'<div><small>'+(id<9?'Componente':'Passiva')+'</small><strong>'+itemNames[id]+'</strong></div></header><p>'+rulesText[id]+'</p>';
+ passive63.hidden=false;
+ const r=panel.getBoundingClientRect(),a=tile.getBoundingClientRect(),w=passive63.offsetWidth,h=passive63.offsetHeight;
+ let x=r.right+7,y=a.bottom-h;
+ if(x+w>innerWidth-6)x=r.left-w-7;
+ if(x<6){x=a.left;y=a.top-h-6;if(y<6)y=a.bottom+6}
+ passive63.style.left=Math.max(6,Math.min(innerWidth-w-6,x))+'px';
+ passive63.style.top=Math.max(6,Math.min(innerHeight-h-6,y))+'px';
+}
+for(const panel of [$('tip'),heroSheet]){
+ for(const evt of ['pointerover','focusin','click'])panel.addEventListener(evt,e=>{
+  const tile=e.target.closest('.equipped');if(tile)showPassive63(tile)
+ });
+ for(const evt of ['pointerout','focusout'])panel.addEventListener(evt,e=>{
+  if(itemSource63?.contains(e.target)&&!itemSource63.contains(e.relatedTarget))hidePassive63()
+ });
+ panel.addEventListener('scroll',hidePassive63);
+ new MutationObserver(()=>{if(itemSource63&&(!itemSource63.isConnected||itemSource63.closest('[hidden]')))hidePassive63()}).observe(panel,{childList:true,attributes:true,attributeFilter:['hidden']})
+}
+window.addEventListener('resize',hidePassive63);
+document.addEventListener('contextmenu',hidePassive63,true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')hidePassive63()});
+

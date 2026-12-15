@@ -112,10 +112,12 @@ function bonuses(h,counts,names=new Set(h.teams.map(i=>teams[i]))){
 function memberAbility(h){
  return '<b>'+h.name+' · '+h.skill+'</b><span>'+abilityDescription(h)+'</span>';
 }
+// Keep shop, tooltip, roster and trait portraits on the same cache key.
+function heroPortraitURL(id){return 'card-'+id+'.webp?v=portraits63'}
 function traitGallery(d,compact=false){
  const members=d.members.slice().sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
  const owned=me&&!document.body.classList.contains('inLobby')?new Set(me.pieces.map(u=>u.id)):null;
- const icons=members.map((h,i)=>'<button type="button" class="memberIcon'+(owned&&!owned.has(h.i)?' missing':'')+'" data-member="'+h.i+'" aria-pressed="'+(!compact&&i===0)+'" aria-label="'+h.name+'"><img src="card-'+h.i+'.webp" alt="" loading="lazy"><span>'+h.name+'</span></button>').join('');
+ const icons=members.map((h,i)=>'<button type="button" class="memberIcon'+(owned&&!owned.has(h.i)?' missing':'')+'" data-member="'+h.i+'" aria-pressed="'+(!compact&&i===0)+'" aria-label="'+h.name+'"><img src="'+heroPortraitURL(h.i)+'" alt="" loading="lazy"><span>'+h.name+'</span></button>').join('');
  return '<section class="traitGallery">'+(compact?'':'<b>Heróis ('+members.length+')</b>')+'<div class="memberGrid">'+icons+'</div><div class="memberSkill" aria-live="polite"'+(compact?' hidden':'')+'>'+(compact?'':memberAbility(members[0]))+'</div></section>';
 }
 function synergyInfo(d,count){
