@@ -23,7 +23,7 @@ function actorPoint(unit,time){
 }
 // Basic attacks use the equipped style. A cast may replace it with a different action.
 const basicStyles={
- 18:'blade',2:'brawl',3:'brawl',4:'hammerHit',11:'brawl',12:'blade',15:'claws',20:'impact',25:'brawl',
+ 42:'blades',18:'blade',2:'brawl',3:'brawl',4:'hammerHit',11:'brawl',12:'blade',15:'claws',20:'impact',25:'brawl',
  31:'staff',26:'baton',28:'brawl',32:'impact',34:'staff',36:'brawl',37:'brawl',38:'seismic',40:'impact',
  44:'brawl',45:'chi',54:'blade',57:'impact',59:'web',63:'tendril',64:'seismic',65:'crescent',
  67:'brawl',69:'brawl',71:'brawl',73:'impact',75:'repulsor',77:'impact',78:'spear',
@@ -302,7 +302,7 @@ function paintStrike(g,e,time,project=hex){
 
   const way=[...P,a],n=Math.min(way.length-2,Math.floor(k*(way.length-1))),f=k*(way.length-1)-n,s=way[n],t=way[n+1],px=s.x+(t.x-s.x)*f,py=s.y+(t.y-s.y)*f-Math.sin(Math.PI*f)*26;
   line([[px-(t.x-s.x)*.05,py+2],[px,py]],'#e9ddaf',2);g.translate(px,py);g.rotate(12*k);
-  if(kind==='ring'){ring(0,0,11,7,'#eacc7a',3)}else if(kind==='shield'){g.scale(.88,1);for(const [r,c] of [[14,'#2c2028'],[12,'#bb3042'],[9,'#ebe6d9'],[7,'#c52d39'],[4.6,'#2867ae']])disc(0,0,r,c);g.fillStyle='white';g.beginPath();for(let i=0;i<10;i++){const t=i*Math.PI/5-Math.PI/2,r=i%2?1.8:4;g.lineTo(r*Math.cos(t),r*Math.sin(t))}g.fill()}else{g.fillStyle='#9e7152';g.fillRect(-2,-3,4,22);g.fillStyle='#ccd8df';g.fillRect(-10,-9,21,12);g.fillStyle='#798b9d';g.fillRect(-10,0,21,3)}
+  if(kind==='ring'){ring(0,0,12,8,'#163a35',5);ring(0,0,13,9,'#c8efed',1.7)}else if(kind==='shield'){g.scale(.88,1);for(const [r,c] of [[14,'#2c2028'],[12,'#bb3042'],[9,'#ebe6d9'],[7,'#c52d39'],[4.6,'#2867ae']])disc(0,0,r,c);g.fillStyle='white';g.beginPath();for(let i=0;i<10;i++){const t=i*Math.PI/5-Math.PI/2,r=i%2?1.8:4;g.lineTo(r*Math.cos(t),r*Math.sin(t))}g.fill()}else{g.fillStyle='#9e7152';g.fillRect(-2,-3,4,22);g.fillStyle='#ccd8df';g.fillRect(-10,-9,21,12);g.fillStyle='#798b9d';g.fillRect(-10,0,21,3)}
  }else if(kind==='optic'&&id===8){
   const preview=!e.targets,ox=a.x,oy=a.y-(preview?8:0);
   const dx=b.x-ox,dy=b.y-oy,length=Math.hypot(dx,dy)||1;

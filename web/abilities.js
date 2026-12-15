@@ -148,7 +148,7 @@ function castExpansion(u,t,foes,friends,amt){
  case 'MistyKnight':attack(t,1,v=>{if(near(u,v)<=1)v.stun=elapsed+1});break;
  case 'Patriot':guard(u,amt);if(behind)guard(behind,amt);u.counter=true;break;
  case 'NovaSamAlexander':attack(t,1,v=>{const p=neighbors(v.pos).find(p=>dist(u.pos,p)>near(u,v));foes.filter(x=>x.pos===p).forEach(x=>attack(x,.7))});break;
- case 'Nakia':{const path=foes.filter(v=>line(v,t));const fire=elapsed+.15;effects.push({kind:'strike',weapon:'ring',path:[u.pos,t.pos],targets:[t],origin:actorPoint(u,elapsed),t:fire,end:fire+.72,color:h.b,ability:true});for(const v of path){const k=near(u,v)/Math.max(1,near(u,t));later(.15+.36*k,()=>hit(u,v,amt*.6,false));later(.87-.36*k,()=>hit(u,v,amt*.6,false))}break}
+ case 'Nakia':{const path=foes.filter(v=>line(v,t));const fire=elapsed+.15;u.ringUntil=fire+.72;u.releaseAt=fire;effects.push({kind:'strike',weapon:'ring',path:[u.pos,t.pos],targets:[t],origin:actorPoint(u,elapsed),t:fire,end:fire+.72,color:h.b,ability:true});for(const v of path){const k=near(u,v)/Math.max(1,near(u,t));later(.15+.36*k,()=>hit(u,v,amt*.6,false));later(.87-.36*k,()=>hit(u,v,amt*.6,false))}break}
  case 'LadySif':u.parry=true;guard(u,amt*.3);break;
  case 'MilesMorales':u.evade=true;flank(u,t);u.venomCharge=u.ap*1.5;fx('area',u.pos,u.pos,'#eed65d');break;
  case 'Sunspot':u.solar=3;fx('area',u.pos,u.pos,'#ffbf50');break;
