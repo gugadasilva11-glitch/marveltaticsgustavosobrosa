@@ -29,7 +29,7 @@ function actorPoint(unit,time){
 // Basic attacks use the equipped style. A cast may replace it with a different action.
 const basicStyles={
  2:'brawl',3:'brawl',4:'hammerHit',11:'brawl',12:'blade',15:'claws',20:'impact',25:'brawl',
- 31:'staff',26:'baton',28:'brawl',32:'impact',34:'spear',36:'brawl',37:'brawl',38:'seismic',40:'impact',
+ 31:'staff',26:'baton',28:'brawl',32:'impact',34:'staff',36:'brawl',37:'brawl',38:'seismic',40:'impact',
  44:'brawl',45:'chi',54:'blade',57:'impact',59:'web',63:'tendril',64:'seismic',65:'crescent',
  67:'brawl',69:'brawl',71:'brawl',73:'impact',75:'repulsor',77:'impact',78:'spear',
  79:'hammerHit',81:'sonic',83:'impact',84:'chainFire',88:'impact',91:'bullet',92:'magnet',94:'nova'
@@ -37,7 +37,7 @@ const basicStyles={
 const castStyles={
  2:'quake',4:'hammer',5:'vibranium',7:'cable',10:'guard',11:'phase',12:'smoke',13:'vortex',
  31:'staff',15:'claws',19:'guard',20:'roots',21:'heal',23:'guard',26:'baton',28:'guard',30:'airdrop',32:'drain',
- 34:'spear',36:'web',37:'speed',38:'fracture',40:'guard',41:'nova',43:'guard',44:'spark',45:'solar',
+ 34:'staff',36:'web',37:'speed',38:'fracture',40:'guard',41:'nova',43:'guard',44:'spark',45:'solar',
  48:'boxing',49:'guard',50:'wave',53:'speed',54:'portal',56:'stretch',57:'wave',58:'ice',59:'web',
  60:'airdrop',61:'volley',63:'tendril',64:'seismic',66:'drain',67:'speed',68:'blade',71:'speed',
  72:'mark',73:'portal',75:'starkMissile',76:'time',77:'wave',78:'spear',80:'nova',81:'sonic',

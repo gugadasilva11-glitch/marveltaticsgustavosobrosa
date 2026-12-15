@@ -44,7 +44,7 @@ Object.assign(descriptions,{
  "beastVault": "Salta para o outro lado do alvo e o golpeia por 170% de AD. Ao pousar, ganha escudo de 50% de AD por inimigo adjacente, até três.",
  "barBrawl": "Quebra até 120% de AD do escudo do alvo e ganha um escudo desse valor. Em seguida, dá um golpe físico de 175% de AD."
 });
-const coins=['#b2c2ce','#7bd4ad','#68adff','#d6a0ff','#ffd474'];
+const coins=['#d79361','#c9d7e7','#ff892f','#d873ff','#ffd453'];
 
 const extraTeam = new Map([[30,0],[3,5],[9,0],[11,2],[13,3],[28,0]]);
 for (const hero of roster) hero.teams = extraTeam.has(hero.i) ? [hero.team,extraTeam.get(hero.i)] : [hero.team];

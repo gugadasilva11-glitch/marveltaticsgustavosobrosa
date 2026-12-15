@@ -17,7 +17,7 @@ function shove(u,t){
 function guard(u,n){u.shield=(u.shield||0)+n;u.until=Math.max(u.until||0,elapsed+4);fx('area',u.pos,u.pos,'#8ce3ec')}
 function boostSpeed(u,n){u.speed+=n;later(4,()=>u.speed-=n)}
 function modifyIncoming(a,b,n,basic,proc){
- if(basic&&b.evade){b.evade=false;fx('label',b.pos,b.pos,'#9be3e6','Esquiva');return 0}
+ if(basic&&b.evade){b.evade=false;b.evade45=elapsed+.24;fx('label',b.pos,b.pos,'#9be3e6','Esquiva');return 0}
  if(basic&&b.parry&&a.side!==b.side){b.parry=false;attackEffect(b,a,true,[],v=>{hit(b,v,b.atk*2,false,false,true);const side=units.find(x=>x.hp>0&&x!==v&&x.side===v.side&&dist(x.pos,v.pos)===1);if(side)hit(b,side,b.atk,false,false,true)});return 0}
  if(!basic&&!proc&&b.ward){const wong=b.ward;b.ward=false;wong.mana=Math.min(wong.manaLimit,wong.mana+18);return n*.4}
  if(!proc&&b.link&&b.link.u.hp>0&&b.link.until>elapsed){const g=b.link.u;g.stored=(g.stored||0)+n*.35;hit(a,g,n*.35,false,false,true);return n*.65}
@@ -25,7 +25,6 @@ function modifyIncoming(a,b,n,basic,proc){
 }
 function afterExpansionHit(a,b,d,basic,proc){
  a.damageDone=(a.damageDone||0)+d;
- if(b.hp<=0&&roster[b.id].slug==='Deadpool'&&!b.planB){b.planB=true;b.hp=b.max*.35;b.stun=elapsed+.7;fx('label',b.pos,b.pos,'#ff887f','Plano B')}
  if(b.hp<=0&&b.novaLegacy){b.novaLegacy=false;const v=units.filter(v=>v.side===b.side&&v.hp>0).sort((x,y)=>dist(x.pos,b.pos)-dist(y.pos,b.pos))[0];if(v){v.ap+=b.ap*.3;v.atk+=b.atk*.3*(1+(v.intellect||0));fx('beam',b.pos,v.pos,'#ffcd65')}}
  if(proc||!d)return;
  if(basic&&a.venomCharge){
@@ -145,7 +144,7 @@ function castExpansion(u,t,foes,friends,amt){
  const repeat=(n,fn,delay=.18)=>{for(let i=0;i<n;i++)later(i*delay,()=>{if(u.hp>0)fn(i)})};
  const mode=u.casts||0;u.casts=mode+1;
  switch(h.slug){
- case 'Okoye':attack();if(behind)boostSpeed(behind,.35);break;
+ case 'Okoye':attack(t,1,(v,d)=>{if(v.hp>0&&d>0){v.stun=Math.max(v.stun,elapsed+2);fx('label',v.pos,v.pos,'#ffe69a','Atordoado')}});break;
  case 'Volstagg':attack(t,1,v=>{const p=v.pos;shove(u,v);travel(u,p)});break;
  case 'GhostSpider':flank(u,t);u.evade=true;attack();break;
  case 'Cannonball':guard(u,amt*.65);flank(u,t);attack();break;
@@ -157,7 +156,7 @@ function castExpansion(u,t,foes,friends,amt){
  case 'LadySif':u.parry=true;guard(u,amt*.3);break;
  case 'MilesMorales':u.evade=true;flank(u,t);u.venomCharge=u.ap*1.5;fx('area',u.pos,u.pos,'#eed65d');break;
  case 'Sunspot':u.solar=3;fx('area',u.pos,u.pos,'#ffbf50');break;
- case 'Crystal':if(mode%2)attack(t,1,v=>{v.speed*=.7;later(3,()=>v.speed/=.7)});else zone(t.pos);break;
+ case 'Crystal':if(mode%2)attack(t,1,v=>{v.ice45=elapsed+3;v.speed*=.7;later(3,()=>v.speed/=.7)});else zone(t.pos);break;
  case 'ColleenWing':{attack();const v=foes.find(v=>near(v,t)===1&&near(v,u)>near(u,t));if(v)attack(v,.8,()=>u.mana=Math.min(u.manaLimit,u.mana+22));break}
  case 'KateBishop':attack(t,1,v=>{const w=shove(u,v);if(w&&w.side===v.side){w.stun=v.stun=elapsed+1;attack(w,.5)}});break;
  case 'Wong':weak.ward=u;fx('area',weak.pos,weak.pos,'#f0bc73');break;
@@ -211,7 +210,7 @@ function castExpansion(u,t,foes,friends,amt){
  case 'CaptainMarvel':if(!mode){guard(u,amt);u.ap*=1.25;fx('label',u.pos,u.pos,'#ffe179','BINÁRIA')}else{flank(u,far);zone(far.pos)}break;
  case 'BlueMarvel':fx('area',u.pos,u.pos,'#7eceff');u.stored=0;others.filter(v=>near(v,u)<=1).forEach(intercept);later(3,()=>{if(u.hp>0)foes.filter(v=>line(v,far)).forEach(v=>attack(v,1+u.stored/amt))});break;
  case 'Hercules':{const v=[...foes].sort((a,b)=>b.hp-a.hp)[0];flank(u,v);repeat(4,()=>attack(v,.4,w=>{if(w.hp<=0)heal(u,amt)}));break}
- case 'SpiderWoman':flank(u,t);area(t.pos).forEach(v=>{attack(v);if(v.rootUntil>elapsed)later(.4,()=>attack(v,.7))});break;
+ case 'SpiderWoman':flank(u,t);area(t.pos).forEach(v=>{attack(v,1,x=>x.venom45=elapsed+1);if(v.rootUntil>elapsed)later(.4,()=>attack(v,.7))});break;
  case 'Deadpool':u.range=mode%2?1:3;if(u.range===1)flank(u,t);repeat(2,()=>attack(t,.65));break;
  case 'Magneto':{const vs=area(pack.pos,2);vs.filter(v=>v!==pack).forEach(v=>flank(v,pack));vs.forEach(v=>attack(v,.7+.2*vs.length));break}
  case 'ProfessorX':castMentalConfusion(u,foes);break;

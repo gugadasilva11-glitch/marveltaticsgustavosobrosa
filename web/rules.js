@@ -95,7 +95,7 @@ function bonuses(h,counts,names=new Set(h.teams.map(i=>teams[i]))){
  const mods={intellect:intellectBonus(counts),adBonus:0,apBonus:0,armor:20,mr:20,dodge:0,crit:.15,physical:1,manaGain:19,leech:0,barrier:0,cleave:0,openingMana:0,lowLeech:0,speedBonus:0,partnerShield:0,solarPower:0};
  for(const name of names){
   const d=traitByName.get(name),active=tier(name,counts);
-  if(!active||d.stat==='intellect')continue;
+  if(!active||d.stat==='unique'||d.stat==='intellect')continue;
   if(d===traitDefs[0]){
    const av=mods.avenger=avengerMod(combatProfile(h.i).role,active-1);
    mods.armor+=av.def||0;mods.mr+=av.def||0;continue;
@@ -173,7 +173,7 @@ const heroRoleGroups={
   'Míssil','Patriota','Lady Sif','Ms. Marvel','Namora','Hulkling','Bill Raio Beta','Blue Marvel'
  ],
  Briguento:[
-  'Harpia','Viúva Negra','Thor','Pantera Negra','Wolverine','Kitty Pryde','Noturno','Fera','Gamora',
+  'Harpia','Okoye','Viúva Negra','Thor','Pantera Negra','Wolverine','Kitty Pryde','Noturno','Fera','Gamora',
   'Demolidor','Jessica Jones','Punho de Ferro','Vampira','Gwen-Aranha','Nakia','Miles Morales',
   'Mancha Solar','Colleen Wing','Namorita','Valquíria','Magia','Blade','Homem-Aranha — Peter Parker',
   'X-23','Cavaleiro da Lua','Célere — Speed','Mulher-Hulk','Thena','Makkari','América Chávez',
@@ -190,7 +190,7 @@ const heroRoleGroups={
   'Raio Negro','Ikaris','Wiccano','Capitã Marvel — Carol Danvers','Magneto'
  ],
  Suporte:[
-  'Mantis','Senhor Fantástico','Mulher Invisível','Okoye','Karnak','Wong','Shuri','Irmão Vodu',
+  'Mantis','Senhor Fantástico','Mulher Invisível','Karnak','Wong','Shuri','Irmão Vodu',
   'Irani Rael','Doutor Estranho','Odin','Spectrum — Monica Rambeau','Professor X','Surfista Prateado'
  ]
 };
@@ -272,3 +272,26 @@ function avengerMod(role,index){
  case 'Suporte':return {energy:factor};
  }
 }
+
+// Individual traits are innate, cannot be equipped and have a single breakpoint.
+const unique45=new Map();
+traitStats.unique=['','Exclusiva deste herói.'];
+for(const [id,name,icon,effect,amount] of [
+ [9,'Fator de Cura','heart','Recupera 2% da Vida máxima por segundo. A queimadura do Homem de Ferro bloqueia a regeneração.','2% de Vida por segundo'],
+ [59,'Sentido Aranha','eye','Evita cada quarto ataque básico recebido. Ataques infalíveis ignoram a esquiva.','Esquiva a cada 4 ataques'],
+ [5,'Energia Cinética','orbit','Armazena 25% da Vida perdida. Ao perder 30% da Vida máxima acumulada, descarrega a energia como dano mágico nos inimigos a até 2 casas.','Descarga em área'],
+ [4,'Digno','hammer','Cada outro aliado eliminado aumenta o ataque e o poder de habilidade em 10% dos valores iniciais até o fim do combate. Invocações não contam.','Até 5 acúmulos'],
+ [91,'Quebra da Quarta Parede','refresh-cw','Sobrevive ao primeiro golpe fatal com 1 de Vida. Após 0,7 s, recupera 35% da Vida máxima. Pode ser derrotado durante a espera.','Uma vez por combate'],
+ [32,'Absorção','hand','Ao causar dano com Toque de absorção, rouba 15% do ataque e do poder de habilidade do alvo por 4 s. Um alvo de cada vez, sem acumular.','15% por 4 s'],
+ [20,'Renascimento','sun','Ao sofrer dano fatal, vira uma muda com 15% da Vida máxima por 2,5 s. Se sobreviver, volta com pelo menos 40% de Vida. A muda permanece como alvo.','Uma vez por combate'],
+ [17,'Arsenal do Rocket','rocket','A cada quatro ataques básicos, o disparo explode e causa 70% do ataque como dano físico adicional ao alvo e aos inimigos a 1 casa dele.','Explosão no 4º tiro']
+]){
+ const h=roster[id],d={name,stat:'unique',members:[h],effect,summary:effect,thresholds:[1],values:[amount],amounts:[1]};
+ const index=teams.push(name)-1;
+ h.teams=[...h.teams,index];
+ traitDefs.push(d);traitByName.set(name,d);unique45.set(id,d);
+ if(typeof teamPictograms!=='undefined')teamPictograms[index-6]=icon;
+}
+descriptions[roster[91].action]='Alterna entre pistolas à distância e katanas no corpo a corpo. Ataca duas vezes.';
+
+magicIds.delete(34);

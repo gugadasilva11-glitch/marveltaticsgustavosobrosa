@@ -450,3 +450,31 @@ main #launch::before{position:static;display:block;width:0;height:0;transform:no
 
 /* motion44 */
 #motion,#field,.slot .reserveActor,#ghost .reserveActor{image-rendering:auto}
+
+#traits .unique45 .traitMedal{color:#fbd6ff;background:linear-gradient(135deg,#9253af,#402557)}#traits .unique45 .traitProgress{color:#efc2ff}.s41traits{flex-wrap:wrap}.s41traits .inspectTrait:nth-child(n+3){color:#eac2ff}
+
+/* Shop frames by recruitment cost. */
+main #cards .card[data-price]{
+ --tint:#9d5b39;--shade:#452317;--shine:#f1b083;
+ border:1px solid var(--tint);border-radius:2px;isolation:isolate;background:#100f14;
+ box-shadow:inset 0 0 0 1px #101321;transition:filter .14s,border-color .16s;
+}
+main #cards .card[data-price="2"]{--tint:#8195ac;--shade:#293544;--shine:#e4efff}
+main #cards .card[data-price="3"]{--tint:#e8771d;--shade:#7e2c07;--shine:#ffbf63}
+main #cards .card[data-price="4"]{--tint:#ad29bd;--shade:#48114c;--shine:#f48aff}
+main #cards .card[data-price="5"]{--tint:#eebe3e;--shade:#704409;--shine:#fff18c}
+main #cards .card[data-price] .portrait{inset:1px 1px 19%;width:auto;height:auto;background-position:center 27%;box-shadow:inset 0 0 0 1px #12121d}
+main #cards .card[data-price]::after{inset:1px 1px 19%;z-index:1;background:linear-gradient(30deg,#080912e8,#07091045 52%,transparent 75%),linear-gradient(0deg,#0c0b16b8,transparent 56%);box-shadow:inset 0 0 0 1px #17101f}
+main #cards .card[data-price]::before{content:'';position:absolute;inset:81% 0 0;z-index:2;background:linear-gradient(100deg,var(--shade),color-mix(in srgb,var(--shade) 73%,var(--tint)) 56%,var(--tint));border-top:1px solid var(--tint);box-shadow:inset 0 1px #ffffff33}
+main #cards .card[data-price] :is(strong,.cost){height:19%;bottom:0;z-index:3;color:#fff8eb;line-height:1;text-shadow:0 1px 2px #170e1f;display:flex;align-items:center;font:700 .89cqw/1 "Segoe UI"}
+main #cards .card[data-price] strong{left:4%;right:23%;white-space:nowrap;overflow:hidden}
+main #cards .card[data-price] strong span{display:block;overflow:hidden;text-overflow:ellipsis}
+main #cards .card[data-price] .cost{top:auto;right:4%;background:none;padding:0;gap:.28em;color:white;font-size:.96cqw}
+main #cards .card[data-price] .cost i{display:inline-block;width:.77em;height:.65em;transform:rotate(-24deg);border-radius:50%;box-shadow:0 .12em #945114,0 .18em #472209;background:radial-gradient(ellipse,#ffd461 36%,#ad6019 42%,#fff18d 61%,#df981c 71%);border:1px solid #ffea95}
+main #cards .card[data-price] small{bottom:22%;left:4%;right:3%;display:grid;grid-auto-flow:row;gap:.12cqw;color:#fcfdff;font:600 .68cqw/1.08 "Segoe UI";text-shadow:0 1px 3px #000,1px 0 2px #000}
+main #cards .card[data-price] small .traitName{display:flex;align-items:center;white-space:nowrap;overflow:hidden;gap:.3em}
+main #cards .card[data-price] small :is(.insignia,.crest){flex:none;filter:drop-shadow(0 1px 1px black)}
+main #cards .card[data-price] .gem45{position:absolute;display:block;top:0;left:50%;transform:translateX(-50%);width:38%;height:auto;z-index:3;pointer-events:none;color:var(--shine);filter:drop-shadow(0 1px 1px #000)}
+main #cards .card[data-price] .copies{position:absolute;right:2%;top:3%;bottom:auto;z-index:4;background:#141220da;color:#fff4b5;font-size:.63cqw;padding:.08em .35em;border-radius:2px}
+main #cards .card.unaffordable[data-price] .cost{color:#ffbea9}
+main #cards .card[data-price]:is(:hover,:focus-visible){border-color:var(--shine);filter:brightness(1.13)}

@@ -77,13 +77,13 @@ const expansionData=[
    6,
    31
   ],
-  "skill": "Formação Dora Milaje",
-  "effect": "Perfura o alvo com a lança. O aliado imediatamente atrás de Okoye ganha velocidade de ataque.",
+  "skill": "Impacto Dora Milaje",
+  "effect": "Golpeia o alvo em corpo a corpo, causa dano físico e o atordoa por 2 segundos.",
   "cost": 1,
   "i": 34,
   "slug": "Okoye",
-  "weapon": "blade",
-  "range": 3,
+  "weapon": "staff",
+  "range": 1,
   "tank": false
  },
  {
