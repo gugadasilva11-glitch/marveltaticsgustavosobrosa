@@ -16,7 +16,7 @@ ATIRADORES (12)
 4 ouro   Nick Fury
 4 ouro   Tremor — Daisy Johnson
 
-LUTADORES (41)
+LUTADORES (40)
 ----------------------------
 1 ouro   Gwen-Aranha
 1 ouro   Harpia
@@ -48,7 +48,6 @@ LUTADORES (41)
 4 ouro   Célere — Speed
 4 ouro   Homem-Aranha — Peter Parker
 4 ouro   Makkari
-4 ouro   Mulher-Hulk
 4 ouro   Shang-Chi
 4 ouro   Thena
 4 ouro   X-23
@@ -60,7 +59,7 @@ LUTADORES (41)
 5 ouro   Namor
 5 ouro   Thor
 
-BRUTAMONTES (16)
+BRUTAMONTES (17)
 ----------------------------
 1 ouro   Drax
 1 ouro   Luke Cage
@@ -74,6 +73,7 @@ BRUTAMONTES (16)
 3 ouro   Namora
 4 ouro   Coisa
 4 ouro   Hulkling
+4 ouro   Mulher-Hulk
 5 ouro   Bill Raio Beta
 5 ouro   Blue Marvel
 5 ouro   Hulk

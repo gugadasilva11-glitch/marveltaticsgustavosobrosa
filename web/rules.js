@@ -168,14 +168,14 @@ const roleProfiles={
 // Basic attacks deal physical damage independently of spell scaling.
 const heroRoleGroups={
  Brutamonte:[
-  'Odin','Hulk','Colossus','Drax','Groot','Coisa','Luke Cage','Volstagg',
+  'Odin','Hulk','Mulher-Hulk','Colossus','Drax','Groot','Coisa','Luke Cage','Volstagg',
   'Míssil','Patriota','Lady Sif','Ms. Marvel','Namora','Hulkling','Bill Raio Beta','Blue Marvel'
  ],
  Lutador:[
   'Capitão América','Senhor Fantástico','Karnak','Harpia','Okoye','Viúva Negra','Thor','Pantera Negra','Wolverine','Kitty Pryde','Noturno','Fera','Gamora',
   'Demolidor','Jessica Jones','Punho de Ferro','Vampira','Gwen-Aranha','Nakia','Miles Morales',
   'Mancha Solar','Colleen Wing','Namorita','Valquíria','Magia','Blade','Homem-Aranha — Peter Parker',
-  'X-23','Cavaleiro da Lua','Célere — Speed','Mulher-Hulk','Thena','Makkari','América Chávez',
+  'X-23','Cavaleiro da Lua','Célere — Speed','Thena','Makkari','América Chávez',
   'Shang-Chi','Namor','Gilgamesh','Motoqueiro Fantasma — Johnny Blaze','Hércules',
   'Mulher-Aranha — Jessica Drew','Deadpool'
  ],
