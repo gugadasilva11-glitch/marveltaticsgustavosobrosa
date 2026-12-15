@@ -1,0 +1,67 @@
+name: Publicar o jogo
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'pacotes/*.part'
+      - 'Preparar jogo.cmd'
+      - 'Guias/Manual do jogador.pdf'
+      - '.github/workflows/publicar.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: publicar-jogo
+  cancel-in-progress: false
+jobs:
+  publicar:
+    if: github.ref == 'refs/heads/main' && github.repository == 'gugadasilva11-glitch/marveltaticsgustavosobrosa'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Montar os pacotes e conferir SHA-256
+        shell: python
+        run: |
+          from pathlib import Path
+          import hashlib, re, shutil, subprocess
+          out = Path("dist")
+          out.mkdir()
+          root = out / "Marvel tatics"
+          root.mkdir()
+          subprocess.run(["git","archive","-o","jogo.tar","HEAD","web","servidor","android","Balanceamento","Galeria","Guias","README.md","Jogar com amigos.cmd"],check=True)
+          subprocess.run(["tar","xf","jogo.tar","-C",str(root)],check=True)
+          (root/"pacotes").mkdir()
+          manifest = Path("Preparar jogo.cmd").read_text()
+          for ext, dest in [("exe",root),("apk",root/"pacotes")]:
+              parts = sorted(Path("pacotes").glob(ext+"*.part"),key=lambda p:int(p.stem[3:]))
+              if not parts or [p.stem for p in parts] != [ext+str(i) for i in range(len(parts))]:
+                  raise ValueError("Partes ausentes")
+              output = dest / ("Marvel tatics."+ext)
+              digest = hashlib.sha256()
+              with output.open("wb") as target:
+                  for p in parts:
+                      data = p.read_bytes()
+                      digest.update(data)
+                      target.write(data)
+              if digest.hexdigest() not in re.findall(r"[0-9a-f]{64}",manifest):
+                  raise ValueError("SHA-256 incorreto para "+ext)
+              shutil.copyfile(output,out/("Marvel.tatics."+ext))
+          shutil.copyfile(root/"Guias/Manual do jogador.pdf",out/"Manual.do.jogador.pdf")
+          shutil.make_archive("dist/Marvel.tatics.Windows","zip",out,root.name)
+      - name: Publicar os quatro downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="v1.1.$((GITHUB_RUN_NUMBER-1))"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Versão já criada. Confira a publicação antes de repetir."
+            exit 1
+          fi
+          gh release create "$tag" --target "$GITHUB_SHA" --latest \
+            --title "Marvel Tatics $tag — Windows e Android" \
+            --notes "No Windows, extraia o ZIP completo ou baixe só o EXE para jogar. No Android, instale o APK. O manual está disponível em PDF." \
+            dist/Marvel.tatics.Windows.zip dist/Marvel.tatics.exe dist/Marvel.tatics.apk dist/Manual.do.jogador.pdf
