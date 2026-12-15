@@ -85,6 +85,7 @@ function formation(player){
  const rows=stats(u).range<=2?[0,1,2,3]:[3,2,1,0];const candidates=rows.flatMap(r=>[3,2,4,1,5,0,6].map(c=>r*7+c));u.pos=candidates.find(n=>!used.has(n));used.add(u.pos)}
 }
 function renderAgentLives(){
+ resources49();
  const entries=[...players].sort((a,b)=>b.hp-a.hp||a.idx-b.idx);
  $('agentLives').replaceChildren(...entries.map(p=>{
   const row=document.createElement('li'),name=document.createElement('span'),life=document.createElement('b');
@@ -94,7 +95,7 @@ function renderAgentLives(){
   const portrait=document.createElement('img');portrait.src='card-'+(p.pieces[0]?.id??7)+'.webp';portrait.alt='';row.append(portrait,name,life);return row;
  }));
 }
-function update(){document.querySelector('main').style.setProperty('--scene', 'url(scene-'+profile.arena+'.webp)');$('farBench').replaceChildren(...Array.from({length:9},(_,i)=>{const slot=document.createElement('i'),u=bench(enemy)[i];if(u?.id===1){slot.style.backgroundImage='url(arcade-1.png?v=stark14)';slot.style.backgroundSize='3600% 400%';slot.style.backgroundPosition=((u.star-1)*12/35*100)+'% 0%'}else if(u)slot.style.backgroundImage='url('+art(u.id)+')';return slot}));renderAgentLives();hideTip();const prep=phase==='prep';$('timeline').innerHTML=Array.from({length:6},(_,n)=>'<i class="'+(n===(round-1)%6?'now':n<(round-1)%6?'past':'')+'"></i>').join('');$('round').textContent=Math.floor((round-1)/6)+1+'-'+((round-1)%6+1);$('arenaName').textContent=round<=3?'Hydra · '+round+'/3':arenas[profile.arena];$('phase').textContent=prep?'Planejamento':phase==='fight'?'Combate':phase==='waiting'||phase==='settling'||phase==='intermission'?'Aguardando':'Encerrada';$('gold').textContent=gold;$('agentHealth').textContent='♥ '+me.hp;$('units').textContent=board(me).length+'/'+cap()+' EM CAMPO';$('bc').textContent=bench(me).length+'/9';$('roll').disabled=!prep||gold<2;$('xp').disabled=!prep||gold<4||level===10;$('lock').disabled=!prep;const lock=$('lock');lock.innerHTML=uiIcon(locked?'lock-keyhole':'lock-keyhole-open');lock.setAttribute('aria-pressed',String(locked));lock.setAttribute('aria-label','Travar loja');lock.title=locked?'Destravar loja':'Travar loja';$('launch').hidden=!prep||finished;
+function update(){document.querySelector('main').style.setProperty('--scene', 'url(scene-'+profile.arena+'.webp)');$('farBench').replaceChildren(...Array.from({length:9},(_,i)=>{const slot=document.createElement('i'),u=bench(enemy)[i];if(u?.id===1){slot.style.backgroundImage='url(arcade-1.png?v=stark14)';slot.style.backgroundSize='3600% 400%';slot.style.backgroundPosition=((u.star-1)*12/35*100)+'% 0%'}else if(u)slot.style.backgroundImage='url('+art(u.id)+')';return slot}));renderAgentLives();hideTip();const prep=phase==='prep';$('timeline').innerHTML=Array.from({length:6},(_,n)=>'<i class="'+(n===(round-1)%6?'now':n<(round-1)%6?'past':'')+'"></i>').join('');$('round').textContent=Math.floor((round-1)/6)+1+'-'+((round-1)%6+1);$('arenaName').textContent=round<=3?'Hydra · '+round+'/3':arenas[profile.arena];$('phase').textContent=prep?'Planejamento':phase==='fight'?'Combate':phase==='waiting'||phase==='settling'||phase==='intermission'?'Aguardando':'Encerrada';$('units').textContent=board(me).length+'/'+cap()+' EM CAMPO';$('bc').textContent=bench(me).length+'/9';$('roll').disabled=!prep||gold<2;$('xp').disabled=!prep||gold<4||level===10;$('lock').disabled=!prep;const lock=$('lock');lock.innerHTML=uiIcon(locked?'lock-keyhole':'lock-keyhole-open');lock.setAttribute('aria-pressed',String(locked));lock.setAttribute('aria-label','Travar loja');lock.title=locked?'Destravar loja':'Travar loja';$('launch').hidden=!prep||finished;
  $('launch').textContent=room.playing?'Pronto':'Começar agora';
  $('newMatch').hidden=!finished;$('cards').replaceChildren(...shop.map((id,i)=>{const b=document.createElement('button');b.className='card';if(id==null){b.classList.add('empty');b.textContent='Recrutado';b.disabled=true;return b}const h=roster[id];b.dataset.price=h.cost;b.style.setProperty('--rarity',coins[h.cost-1]);b.style.setProperty('--h',h.a);b.innerHTML=gem45()+'<div class="portrait" style="background-image:url(card-'+id+'.webp)"></div><span class="cost" title="'+h.cost+' de ouro"><i aria-hidden="true"></i>'+h.cost+'</span><strong><span>'+h.name+'</span></strong><small>'+traitsOf(h)+'</small>' ;b.setAttribute('aria-label',h.name+' · '+h.cost+(h.cost===1?' crédito':' créditos')+(gold<h.cost?' · ouro insuficiente':''));const ev=evolution(id);if(ev.copies&&ev.best<3)b.insertAdjacentHTML('beforeend','<span class="copies">'+ev.copies+'/'+ev.goal+' ★</span>');
  b.disabled=!prep;b.classList.toggle('unaffordable',gold<h.cost);b.setAttribute('aria-disabled',String(!prep||gold<h.cost));b.onpointerdown=e=>{
@@ -994,9 +995,9 @@ function statRows41(statsList){
 }
 function heroHead41(u,owner){
  const h=roster[u.id],role=u.summon?'Sentinela':h.npc?'Hydra':combatProfile(u.id).role;
- const zone=u.summon?'Invocação':u.max!=null?'Combate':u.pos>=28?'Reserva':owner?'Campo':'Loja';
+ 
  const portrait=u.summon?'<span class="s41bot" style="background-image:url('+(heroHead41.botImage??=sheetFor(98).image.toDataURL())+')"></span>':u.id===1&&u.star>1?armorIcon(u):'<img src="card-'+u.id+'.webp" alt="">';
- return '<button type="button" class="sheetClose" aria-label="Fechar ficha">×</button><header class="s41head" style="--rarity:'+(coins[h.cost-1]||'#b49adb')+'"><div class="s41art">'+portrait+'</div><div><div class="s41legend">'+role+(zone?' · '+zone:'')+'</div><strong>'+heroName(u)+'</strong><div class="s41rank">'+(h.npc?'':('★'.repeat(u.star||1)+'<span>'+uiIcon('coins')+h.cost+'</span>'))+'</div></div></header><div class="s41traits">'+traitsOf(h,true,withEmblems(u))+'</div>';
+ return '<button type="button" class="sheetClose" aria-label="Fechar ficha">×</button><header class="s41head" style="--rarity:'+(coins[h.cost-1]||'#b49adb')+'"><div class="s41art">'+portrait+'</div><div><div class="s41legend">'+role+'</div><strong>'+heroName(u)+'</strong><div class="s41rank">'+(h.npc?'':('★'.repeat(u.star||1)+'<span>'+uiIcon('coins')+h.cost+'</span>'))+'</div></div></header><div class="s41traits">'+traitsOf(h,true,withEmblems(u))+'</div>';
 }
 
 
@@ -1230,3 +1231,25 @@ function previewDive48(g,ms){
  drawCombatPose(g,actor,t<diveEnd48?'cast':attack?'attack':'idle',Math.floor(t*12),{side:94,foot:87,visible:77},t,0);g.restore();
  if(t>=hitAt&&t<hitAt+.23)paintStrike(g,{weapon:'brawl',actorId:11,path:[0,1],ability:false,t:hitAt,end:hitAt+.23,color:'#ffe177'},t,n=>({x:n?target:204,y:68}));
 }
+
+function resources49(){
+ const bar=$('meter49'),wallet=$('gold'),hp=Math.max(0,Math.min(100,me.hp));
+ if(!bar||!wallet)return;
+ const previous=bar.getAttribute('aria-valuenow');
+ const fresh=bar.owner49!==me;
+ function animate(el,down=false){
+  el.classList.remove('changed49','down49');void el.offsetWidth;
+  el.classList.add('changed49');if(down)el.classList.add('down49');clearTimeout(el.end49);el.end49=setTimeout(()=>el.classList.remove('changed49','down49'),850);
+ }
+ if(fresh||Number(previous)!==hp){
+  bar.owner49=me;bar.dataset.band=hp>60?'high':hp>25?'mid':'low';
+  bar.setAttribute('aria-valuenow',hp);bar.title='Vida do agente · '+hp+'/100';
+  bar.style.setProperty('--hp',hp/100);$('agentHealth').textContent=hp;
+  if(!fresh)animate(bar,hp<Number(previous))
+ }
+ if(wallet.textContent!==String(gold)){
+  wallet.textContent=gold;
+  if(!fresh)animate(wallet.parentElement)
+ }
+}
+

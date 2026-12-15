@@ -478,3 +478,31 @@ main #cards .card[data-price] .gem45{position:absolute;display:block;top:0;left:
 main #cards .card[data-price] .copies{position:absolute;right:2%;top:3%;bottom:auto;z-index:4;background:#141220da;color:#fff4b5;font-size:.63cqw;padding:.08em .35em;border-radius:2px}
 main #cards .card.unaffordable[data-price] .cost{color:#ffbea9}
 main #cards .card[data-price]:is(:hover,:focus-visible){border-color:var(--shine);filter:brightness(1.13)}
+
+main .foot{justify-content:flex-end}
+main #pilot49{position:absolute;z-index:4;left:.55%;width:11.9%;top:80.6%;height:19.1%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.08cqw;font-variant-numeric:tabular-nums;filter:drop-shadow(0 2px 3px #02050b);user-select:none}
+#meter49{display:flex;align-items:center;position:relative;width:100%;isolation:isolate;--edge:#62f8ff;--bright:#1fffea;--deep:#0672c9;--head:#c4ff49}
+#meter49[data-band="mid"]{--edge:#ffff91;--bright:#ffe048;--deep:#d4780b;--head:#fff978}
+#meter49[data-band="low"]{--edge:#ff614a;--bright:#ff4c21;--deep:#b00a0a;--head:#ffbf62}
+main #pilot49 #agentHealth{font:900 italic 1.67cqw/1 "Arial Black","Segoe UI",sans-serif;color:#ffe364;letter-spacing:-.08em;text-align:right;min-width:26%;text-shadow:0 .12em #663711,0 0 .45em #ffb32545}
+#meter49 .ticks49{flex:0 0 6%;height:1.18cqw;margin:0 -.34cqw 0 .25cqw;transform:skewX(-26deg);background:linear-gradient(#ffdf42 0 26%,transparent 27% 37%,#ffdf42 38% 63%,transparent 64% 74%,#ffd531 75%);clip-path:polygon(0 0,100% 0,100% 100%,82% 100%)}
+#meter49 .rail49{position:relative;flex:1;height:1.22cqw;margin:0 .32cqw 0 .49cqw;transform:skewX(-26deg);padding:max(1px,.095cqw);background:var(--edge);transition:background-color .26s;box-shadow:0 0 .45cqw color-mix(in srgb,var(--edge) 32%,transparent);box-sizing:border-box}
+#meter49 .well49{width:100%;height:100%;background:#030914;overflow:hidden;position:relative}
+#meter49 .well49 i{position:absolute;inset:0;transform-origin:left;transform:scaleX(var(--hp));transition:transform .45s cubic-bezier(.2,.72,.22,1)}
+#meter49 .well49 .lag49{background:#ffeed6;transition-delay:.2s;transition-duration:.62s}
+#meter49 .fill49{background:linear-gradient(180deg,#ffffff70,transparent 18%,#00072838 47%,#ffffff38 54%,transparent 85%),linear-gradient(95deg,var(--deep),var(--bright) 82%,var(--head));box-shadow:inset -.15cqw 0 .23cqw #ffffc7}
+#meter49 .rail49:after{content:"";position:absolute;left:8%;right:8%;bottom:-.32cqw;height:1px;background:linear-gradient(90deg,transparent,var(--edge) 22% 80%,transparent);opacity:.72}
+#meter49 .fill49:after{content:"";position:absolute;inset:0;background:linear-gradient(98deg,transparent 28%,#ffffffc9 49%,transparent 70%);transform:translateX(-110%)}
+main #pilot49 .money49{display:flex;gap:.4cqw;align-items:center;justify-content:center;color:#ffecaf;font:800 1.67cqw/1 "Segoe UI",sans-serif;text-shadow:0 .1em #48280e}
+.money49 svg{width:1.57cqw;height:1.57cqw;filter:drop-shadow(0 0 .24cqw #ffb2294d)}
+@media(prefers-reduced-motion:no-preference){
+ #meter49.changed49 .fill49:after,#meter49:hover .fill49:after{animation:sweep49 .76s ease-out}
+ #meter49.changed49 .rail49{animation:flare49 .65s ease-out}
+ #meter49.down49 #agentHealth{animation:hit49 .38s ease-out}
+ #pilot49 .money49.changed49{animation:money49 .36s ease-out}
+}
+@media(prefers-reduced-motion:reduce){#meter49 .well49 i{transition:none}}
+@keyframes sweep49{to{transform:translateX(110%)}}
+@keyframes flare49{25%{box-shadow:0 0 1cqw var(--edge);filter:brightness(1.45)}}
+@keyframes hit49{30%{color:#ff714f;transform:translateX(-.15cqw)}65%{transform:translateX(.11cqw)}}
+@keyframes money49{40%{transform:scale(1.15);color:#fff}}
