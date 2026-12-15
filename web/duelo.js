@@ -1,3 +1,33 @@
+function owned74(){
+ return me.pieces.flatMap(u=>Array(3**(u.star-1)).fill(u.id));
+}
+// A sala reserva as cinco ofertas antes de mostrá-las. IDs repetidos tornam a recuperação idempotente.
+async function market74(paid=false){
+ if(room.pending||!room.playing)return;
+ const version=room.version,request={serial:++room.serial,owned:owned74(),level};
+ room.pending=true;update();
+ let retries=0;
+ for(;;){
+  try{
+   const reply=await roomPost('market',request);
+   if(version!==room.version)return;
+   if(!Array.isArray(reply.shop))throw Error('A sala precisa do servidor atualizado.');
+   shop=reply.shop;
+   if(paid){gold-=2;msg('')}
+   room.pending=false;update();return;
+  }catch(e){
+   if(version!==room.version)return;
+   if(++retries>=3){
+    room.pending=false;room.serial--;update();
+    msg('Loja indisponível. Tente novamente. Nenhum ouro foi gasto.');return;
+   }
+   msg('Reconectando à loja…');
+   await new Promise(resolve=>setTimeout(resolve,1200));
+   if(version!==room.version)return;
+  }
+ }
+}
+
 const room={session:null,playing:false,battle:null,request:null,busy:false,version:0,seed:0,debt:0};
 async function roomPost(path,extra={}){
  const res=await fetch('/api/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...room.session,...extra}),signal:AbortSignal.timeout(9000)});
@@ -5,7 +35,7 @@ async function roomPost(path,extra={}){
 }
 function leaveRoom(){
  if(room.session)roomPost('leave').catch(()=>{});
- room.version++;room.session=null;room.playing=false;room.timed=false;room.battle=null;room.request=null;
+ room.version++;room.pending=false;room.initialized=false;room.session=null;room.playing=false;room.timed=false;room.battle=null;room.request=null;
 }
 function fightRandom(){if(!room.battle)return Math.random();room.seed=(Math.imul(1664525,room.seed)+1013904223)>>>0;return room.seed/4294967296}
 function networkTick(dt){
@@ -26,8 +56,8 @@ function onlineMenu(){
  $('newRoom').onclick=()=>enter('create');$('joinRoom').onclick=()=>enter('join');
 }
 function enterCampaign(state){
- room.playing=true;room.canPlace=!!state.sentinelPlacement;room.hydraReady=state.hydraReady!=null;init();room.timed=state.prepRound!=null;if(room.timed)beginPlanning();players=state.players.map((p,idx)=>({...p,idx,pieces:[],streak:0}));const starter=me.pieces;
- me=players[room.session.seat];me.pieces=starter;shop=draw();enemy=hydraWave(1);$('modal').close();document.body.classList.remove('inLobby');update();
+ room.market=!!state.market;room.serial=0;room.initialized=false;room.playing=true;room.canPlace=!!state.sentinelPlacement;room.hydraReady=state.hydraReady!=null;init();room.timed=state.prepRound!=null;if(room.timed)beginPlanning();players=state.players.map((p,idx)=>({...p,idx,pieces:[],streak:0}));const starter=me.pieces;
+ me=players[room.session.seat];me.pieces=starter;enemy=hydraWave(1);room.initialized=true;shop=draw();$('modal').close();document.body.classList.remove('inLobby');update();
  msg('Sala '+room.session.code+' · sete agentes em campo. Prepare-se para a Hydra.')
 }
 function readyOnline(){
@@ -45,9 +75,7 @@ function onlineOutcome(){
  room.battle=null;phase='settling';units=[];effects=[];update();msg('Combate concluído. Aguardando os outros tabuleiros.');pollRoom();
 }
 function nextOnlineRound(state){
- const won=state.won===true;me.streak=won?Math.max(0,me.streak)+1:Math.min(0,me.streak)-1;
- if(won)gold++;const streak=Math.abs(me.streak),income=5+Math.min(5,Math.floor(gold/10))+(streak>=6?3:streak>=5?2:streak>=2?1:0);
- gold+=income;gainXP(2);round=state.round;if(!locked)draw();if(round%3===0)grant(rollHydraComponent());
+ const won=state.won===true,income=settleIncome(won).total;round=state.round;if(!locked)draw();if(round%3===0)grant(rollHydraComponent());
  beginPlanning();update();msg((won?'Vitória':'Derrota')+' · +'+income+' créditos. Prepare a próxima formação.');
 }
 function applyRoomState(state){
@@ -59,6 +87,7 @@ function applyRoomState(state){
   enterCampaign(state);
  }
  for(const [i,p] of state.players.entries()){players[i].bot=p.bot;if(i!==me.idx||round>=4&&state.round>4)players[i].hp=p.hp}
+ if(state.boards&&phase!=='fight')for(const [i,pieces] of state.boards.entries())if(i!==me.idx)players[i].pieces=pieces;
  renderAgentLives();
  if(phase==='intermission'&&state.prepRound===round){
   beginPlanning();update();
@@ -76,7 +105,7 @@ async function pollRoom(){
  if(!room.session||room.busy)return;
  const version=room.version,request=room.request;room.busy=true;
  try{
-  const state=await roomPost(request?.path||'state',request||{});
+  const state=await roomPost(request?.path||'state',request||(room.playing&&room.market&&!room.pending&&phase==='prep'?{serial:room.serial,stock:owned74().concat(shop.filter(id=>id!=null))}:{}));
   if(version!==room.version)return;
   if(room.request===request)room.request=null;
   applyRoomState(state);

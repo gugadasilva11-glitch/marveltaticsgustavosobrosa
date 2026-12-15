@@ -96,17 +96,32 @@ function runAudit() {
    verify(html.includes(expected),h.name+' deve indicar '+expected);
   }
  });
+ suite('Economia, juros e sequência nos duelos',()=>{
+  verify([2,3,4,5,6].map(n=>payout74(0,0,n,null).base).join()==='2,2,3,4,5','Renda inicial');
+  verify([9,10,19,20,37,49,50,100].map(interest74).join()==='0,1,1,2,3,4,5,5','Limites de juros');
+  verify(payout74(29,0,6,true).total===9&&payout74(29,0,6,false).total===7,'Vitória precisa entrar antes dos juros');
+  verify(payout74(50,5,6,true).total===14&&payout74(50,-5,6,false).total===13,'Sequência máxima');
+  verify(payout74(50,5,6,null).streak===5&&payout74(50,5,6,null).total===12,'Preservar sequência no PvE');
+  verify(payout74(50,-6,6,true).streak===1&&payout74(50,6,6,false).streak===-1,'Quebra de sequência');
+  verify(xpSteps.slice(1,10).join()==='2,2,6,10,20,36,60,68,68','Custos de experiência');
+  verify(odds.every(row=>row.reduce((sum,n)=>sum+n,0)===100)&&odds[7][3]===30&&odds[8][4]===15,'Probabilidades da loja');
+  verify(stage74(8).stage===2&&stage74(8).step===4&&stage74(20).step===2,'Calendário');
+ });
  suite('Progressão dos bots pela loja',()=>{
   const saved=Math.random;
   try{
    Math.random=fightRandom;
    for(let trial=0;trial<5;trial++){
-    me={pieces:[]};players=[me,...Array.from({length:6},()=>({pieces:[]}))];shop=[];
+    me={pieces:[]};players=[me,...Array.from({length:6},(_,i)=>({idx:i+1,hp:100,pieces:[]}))];shop=[];
     for(round=1;round<=22;round++){
      level=Math.min(10,round,trial===1?4:10);
      const cap=botLevel(round,level);
      for(const bot of players.slice(1)){
       recruitBot(bot);
+      verify(bot.gold>=0&&bot.level<=cap&&bench(bot).length<=9,'Orçamento do bot');
+      verify(poolStock74().every(n=>n>=0),'Estoque esgotado');
+      verify(bot.pieces.every(u=>equipment(u).length<=3&&equipment(u).every(id=>itemNames[id])),'Equipamento inválido');
+      if(round===8)verify(board(bot).flatMap(equipment).length===3,'Faltam itens no 2-4');
       verify(board(bot).length<=cap&&new Set(bot.pieces.map(u=>u.pos)).size===bot.pieces.length,'Formação irregular na rodada '+round);
       verify(bot.pieces.every(u=>odds[cap-1][roster[u.id].cost-1]>0),'Custo bloqueado na rodada '+round);
       if(round===4)verify(cap===3&&bot.pieces.every(u=>roster[u.id].cost<=2),'Custo acima de 2 no primeiro duelo');

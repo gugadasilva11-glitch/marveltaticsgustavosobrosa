@@ -4,7 +4,7 @@ const names=['Vega','Mercúrio-7','Nebulosa','Sentinela','Echo','Orion','Espectr
 const arenas=['Helicarrier','Sala de Perigo','Wakanda','Knowhere'],filters=['none','hue-rotate(125deg) saturate(.78)','hue-rotate(57deg) saturate(.95)','hue-rotate(263deg) saturate(.9)'];
 let profile={name:'Agente 01',color:'#987d4b',arena:0,look:0};
 try{Object.assign(profile,JSON.parse(localStorage.getItem('alliance-agent')||'{}'))}catch{}
-const xpSteps=[0,2,2,6,10,20,36,48,72,84,Infinity],odds=[[100,0,0,0,0],[100,0,0,0,0],[75,25,0,0,0],[55,30,15,0,0],[45,33,20,2,0],[25,40,30,5,0],[19,30,40,10,1],[16,20,35,25,4],[9,15,30,35,11],[5,10,20,40,25]],pool=[30,25,18,10,9];
+const xpSteps=[0,2,2,6,10,20,36,60,68,68,Infinity],odds=[[100,0,0,0,0],[100,0,0,0,0],[75,25,0,0,0],[55,30,15,0,0],[45,33,20,2,0],[30,40,25,5,0],[16,30,43,10,1],[15,20,32,30,3],[10,17,25,33,15],[5,10,20,40,25]],pool=[30,25,18,10,9];
 let players,me,shop,gold,xp,level,round,locked,phase,sel,enemy,units,effects,elapsed,delay,last=0,drag=null,point=null,finished=false,oppIndex=1,loot=null;
 const msg=s=>$('status').textContent=s, pick=a=>a[Math.floor(Math.random()*a.length)], newUnit=(id,pos)=>({id,pos,star:1,item:null});
 const board=p=>p.pieces.filter(u=>u.pos<28),bench=p=>p.pieces.filter(u=>u.pos>=28),free=(p,lo,hi)=>Array.from({length:hi-lo},(_,i)=>lo+i).find(n=>!p.pieces.some(u=>u.pos===n));
@@ -25,7 +25,7 @@ function updateClock(){
  $('prepTrack').hidden=true;
 }
 function confirmFormation(){
- if(phase!=='prep'||finished||document.body.classList.contains('inLobby'))return;
+ if(room.pending||phase!=='prep'||finished||document.body.classList.contains('inLobby'))return;
  clearCarry();hideTip();closeSheet();sel=null;heldItem=false;
  if(!board(me).length&&bench(me).length)bench(me).sort((a,b)=>a.pos-b.pos)[0].pos=10;
  if(room.playing&&(round>=4||room.hydraReady))readyOnline();else start();
@@ -46,9 +46,11 @@ function showShopOdds(){
  }).join('');
 }
 function sample(lvl){const tiers=availableTiers(lvl).filter(t=>t.w>0);let roll=Math.random()*tiers.reduce((s,t)=>s+t.w,0);for(const t of tiers){roll-=t.w;if(roll<=0){let k=Math.random()*t.ids.reduce((s,h)=>s+remaining(h.i),0);return t.ids.find(h=>(k-=remaining(h.i))<=0)?.i??t.ids[0].i}}return null}
-function draw(){shop=[];for(let i=0;i<5;i++)shop.push(sample(level));return shop}
+function draw(){
+ if(room.playing&&room.market&&room.initialized){market74();return shop}
+ shop=[];for(let i=0;i<5;i++)shop.push(sample(level));return shop}
 function merge(p){for(let star=1;star<3;star++){for(const h of roster){const group=p.pieces.filter(u=>u.id===h.i&&u.star===star).sort((a,b)=>a.pos-b.pos);if(group.length>=3){group[0].star++;if(p===me){group[0].promoted=Date.now();sfx45('merge')}mergeGear(group[0],group.slice(1,3),p);p.pieces=p.pieces.filter(u=>u!==group[1]&&u!==group[2]);merge(p);return}}}}
-function buy(i,to=null){if(phase!=='prep'||shop[i]==null)return;const id=shop[i],h=roster[id],reserve=free(me,28,37);
+function buy(i,to=null){if(room.pending||phase!=='prep'||shop[i]==null)return;const id=shop[i],h=roster[id],reserve=free(me,28,37);
  const occupant=to===null?null:me.pieces.find(u=>u.pos===to);
  if(to!==null&&to<28&&!occupant&&board(me).length>=cap())return msg('Equipe cheia. Solte sobre um herói para trocá-lo.');
  if(occupant&&reserve===undefined)return msg('Reserva cheia. Libere espaço para a troca.');
@@ -58,7 +60,7 @@ function gainXP(n){xp+=n;while(level<10&&xp>=xpSteps[level]){xp-=xpSteps[level];
 function move(from,to){if(phase!=='prep'||from==null||to==null)return;const a=me.pieces.find(u=>u.pos===from),b=me.pieces.find(u=>u.pos===to);if(!a)return;if(from>=28&&to<28&&!b&&board(me).length>=cap())return msg('Equipe cheia. Troque com um herói em campo ou compre XP.');if(b)b.pos=from;a.pos=to;sel=null;update()}
 function choose(pos){if(phase!=='prep')return;if(heldItem){equipAt(pos);return}if(sel!==null&&sel!==pos){move(sel,pos);return}sel=me.pieces.some(u=>u.pos===pos)&&sel!==pos?pos:null;update()}
 function salePrice(u){return roster[u.id].cost*3**(u.star-1)-(u.star>1&&roster[u.id].cost>1?1:0)}
-function sell(){if(sel===null||phase!=='prep')return;const u=me.pieces.find(x=>x.pos===sel);if(!u)return;const remainingSlots=cap()-equipment(u).filter(id=>id===53).length;if(board(me).length-(u.pos<28?1:0)>remainingSlots)return msg('Mova um herói para a reserva antes de vender o Helicarrier.');const value=salePrice(u);gold+=value;equipment(u).forEach(grant);me.pieces=me.pieces.filter(x=>x!==u);sel=null;update();msg(roster[u.id].name+" · +"+value+" de ouro")}
+function sell(){if(room.pending||sel===null||phase!=='prep')return;const u=me.pieces.find(x=>x.pos===sel);if(!u)return;const remainingSlots=cap()-equipment(u).filter(id=>id===53).length;if(board(me).length-(u.pos<28?1:0)>remainingSlots)return msg('Mova um herói para a reserva antes de vender o Helicarrier.');const value=salePrice(u);gold+=value;equipment(u).forEach(grant);me.pieces=me.pieces.filter(x=>x!==u);sel=null;update();msg(roster[u.id].name+" · +"+value+" de ouro")}
 function art(id){return 'unit-'+id+'.webp?v=edition68'}
 function stats(u){
  const h=roster[u.id];
@@ -81,32 +83,180 @@ function roleHint(id){const h=roster[id];if(h.npc)return h.range<3?'Hydra · lin
  if(shooter)return 'Última fileira · '+shooter.range+' casas. Priorize crítico e velocidade de ataque.';
  const close=stats({id,star:1}).range<3;const foe=board(enemy),ranged=foe.filter(u=>stats(u).range>=3).length;
  return close?'Frente · '+(ranged>foe.length/2?'aproxime-se dos atiradores inimigos.':'intercepte o avanço antes que alcancem sua retaguarda.'):'Retaguarda · '+(ranged>foe.length/2?'separe seus atiradores para reduzir o dano em área.':'deixe um aliado corpo a corpo entre você e a linha inimiga.')}
-// Mesmo ritmo das salas online. Durante a Hydra, os bots também começam no nível 1.
+function poolStock74(){
+ const stock=roster.map(h=>pool[h.cost-1]||0);
+ for(const p of players)if(p.hp!==0)for(const u of p.pieces)stock[u.id]-=3**(u.star-1);
+ for(const id of shop)if(id!=null)stock[id]--;
+ return stock;
+}
+function stockDraw74(lvl,stock){
+ const totals=[0,0,0,0,0];
+ for(const h of playable)totals[h.cost-1]+=Math.max(0,stock[h.i]);
+ const weights=odds[lvl-1].map((w,i)=>totals[i]?w:0);
+ let r=Math.random()*weights.reduce((s,v)=>s+v,0);
+ const index=weights.findIndex(w=>(r-=w)<0);
+ if(index<0)return null;
+ let j=Math.random()*totals[index];
+ return playable.find(h=>h.cost===index+1&&(j-=Math.max(0,stock[h.i]))<0)?.i??null;
+}
+function updateWallet74(){
+ const btn=$('wallet74'),box=$('balance74');
+ if(!btn||!box)return;
+ const estimate=outcome=>payout74(gold,me.streak,round+1,outcome);
+ const p=estimate(null),interest=p.interest,spare=gold-10*interest;
+ const run=Math.abs(me.streak);
+ const hint=me.hp<=18?'Risco de eliminação. Use o ouro para melhorar o time agora.':
+  me.hp<=30?'Vida baixa. Procure melhorias mesmo que perca juros.':
+  round<=11&&gold<50?'Priorize o time em campo e guarde ouro para os juros.':
+  gold>=50?'Slow Roll · '+Math.floor(spare/2)+' atualizações sem cair abaixo de 50.':
+  'Faltam '+(10-spare)+' de ouro para ganhar mais 1 de juros.';
+ const reserve=bench(me).reduce((s,u)=>s+salePrice(u),0);
+ const line=(s,v)=>'<div><span>'+s+'</span><b>'+v+'</b></div>';
+ const after=outcome=>{const f=estimate(outcome);return '+'+f.total+' → '+(gold+f.total)};
+ const loss=cost=>interest-interest74(Math.max(gold-cost,0));
+ btn.setAttribute('aria-label',gold+' de ouro. Juros atuais +'+interest+'. Consultar renda');
+ $('ticks74').innerHTML=Array.from({length:5},(_,i)=>'<i class="'+(i<interest?'earned':'')+'"></i>').join('');
+ box.innerHTML='<strong>Economia</strong>'+line('Renda base','+'+p.base)+line('Juros atuais','+'+interest+' / 5')+
+  line(run?run+(me.streak>0?' vitória':' derrota')+(run===1?'':'s'):'Sem sequência','+'+p.bonus)+
+  (round<=3?line('Após a Hydra',after(null)):line('Se vencer',after(true))+line('Se perder',after(false)))+
+  '<hr>'+line('Livre para gastar',spare)+line('Valor da reserva',reserve)+
+  (me.lastPay?line('Último pagamento','+'+me.lastPay.total):'')+'<p>'+hint+'</p>';
+ $('roll').title='Atualizar loja (D) · 2 de ouro'+(loss(2)?' · −1 de juros':'');
+ $('xp').title=level===10?'Nível máximo':'Comprar 4 XP (F) · 4 de ouro'+(loss(4)?' · −1 de juros':'');
+}
+function setupWallet74(){
+ const btn=$('wallet74'),box=$('balance74');
+ let pinned=false;
+ function show(on){box.hidden=!on;btn.setAttribute('aria-expanded',String(on))}
+ btn.onpointerenter=e=>{if(e.pointerType==='mouse')show(true)};
+ btn.onpointerleave=()=>{if(!pinned)show(false)};
+ btn.onclick=()=>{pinned=!pinned;show(pinned)};
+ btn.onfocus=()=>show(true);
+ btn.onblur=()=>{pinned=false;show(false)};
+ document.addEventListener('pointerdown',e=>{if(!btn.contains(e.target)){pinned=false;show(false)}});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'){pinned=false;show(false)}});
+}
+window.addEventListener('DOMContentLoaded',setupWallet74);
+
+// Pagamento na entrada da rodada. O ouro da vitória já rende juros.
+function interest74(balance){return Math.min(5,Math.floor(balance/10))}
+function payout74(balance,run,n,result){
+ const base=[0,3,2,2,3,4][n]??5,win=Number(result===true);
+ const streak=result==null?run:win?Math.max(0,run)+1:Math.min(0,run)-1;
+ const length=Math.abs(streak),bonus=length>=6?3:length>=5?2:length>=2?1:0;
+ const interest=interest74(balance+win);
+ return {base,win,interest,streak,bonus,total:base+win+interest+bonus};
+}
+function settleIncome(result){
+ const pay=payout74(gold,me.streak,round+1,result);
+ me.streak=pay.streak;me.lastPay=pay;gold+=pay.total;gainXP(2);
+ return pay;
+}
+function stage74(n){
+ return n<=4?{stage:1,step:n,size:4}:{stage:2+Math.floor((n-5)/7),step:1+(n-5)%7,size:7};
+}
 function botLevel(n,ceiling){
- return Math.min(ceiling,n<=3?n:2+Math.floor(n/3),9);
+ const target=[1,2,3,5,8,13,16,20,27,35].filter(at=>n>=at).length;
+ return Math.min(ceiling,target);
+}
+// Só contam integrantes distintos. Compare o time inteiro antes de vender alguém.
+function formationValue(ids){
+ const counts=[],unique=new Set(ids);
+ let score=0,front=0;
+ for(const id of unique){
+  const h=roster[id];
+  if(h.range<=2)front++;
+  score+=h.cost*.78;
+  for(const t of h.teams)counts[t]=(counts[t]||0)+1;
+ }
+ for(const [t,n] of counts.entries())if(n){
+  const gates=traitDefs[t].thresholds;
+  if(gates[0]>1)score+=Math.min(2,n-1)*.48+gates.filter(k=>k<=n).length*3.5;
+ }
+ if(front&&front<ids.length)score+=3;
+ if(ids.length>=5&&front>=2&&ids.length-front>=2)score+=1.8;
+ return score;
+}
+function botShop(p){
+ const stock=poolStock74(),offers=[];
+ for(let k=0;k<5;k++){
+  const id=stockDraw74(p.level,stock);
+  if(id==null)break;
+  stock[id]--;offers.push(id);
+ }
+ for(let k=0;k<5&&offers.length;k++){
+  const field=board(p),ids=field.map(u=>u.id),base=formationValue(ids);
+  let best=null;
+  for(const id of offers){
+   const cost=roster[id].cost;
+   if(cost>p.gold)continue;
+   const same=p.pieces.filter(u=>u.id===id),copies=same.reduce((s,u)=>s+3**(u.star-1),0);
+   function consider(value,sell=null){
+    if(value>0&&(!best||value>best.value))best={id,value,sell};
+   }
+   if(copies){
+    if(copies>=(cost<=3&&p.plan==='roll'?9:3)||bench(p).length>=9&&copies%3!==2)continue;
+    if(copies%3===2||p.gold-cost>=p.floor||round<9&&p.gold>=cost+2&&cost===1)consider(copies%3===2?6:1.2);
+   }else if(ids.length<p.level)consider(12+formationValue([...ids,id])-base);
+   else for(const [i,u] of field.entries()){
+    if(u.star>1||p.gold-cost+salePrice(u)<p.floor)continue;
+    const swap=ids.slice();swap[i]=id;
+    consider(formationValue(swap)-base-.65-(p.pieces.some(v=>v!==u&&v.id===u.id)?1:0),u);
+   }
+  }
+  if(!best)break;
+  const {id,sell}=best;
+  if(sell){
+   for(const u of p.pieces.filter(u=>u.id===sell.id))p.gold+=salePrice(u);
+   p.pieces=p.pieces.filter(u=>u.id!==sell.id);
+  }
+  const pos=board(p).length<p.level&&!p.pieces.some(u=>u.id===id)?free(p,0,28):free(p,28,37)??37;
+  p.gold-=roster[id].cost;offers.splice(offers.indexOf(id),1);
+  p.pieces.push(newUnit(id,pos));merge(p);
+ }
+}
+const botItems74={Brutamonte:[17,20,18,23,29,19],Lutador:[21,13,43,37,9],Mago:[34,30,16,33,25,44],Atirador:[32,15,36,40,14,9]};
+function equipBot(p){
+ const field=board(p);
+ for(const u of p.pieces)u.gear=[];
+ const count=round<4?0:round===4?1:Math.min(8,Math.max(3,2+Math.floor((round-5)/3)));
+ for(let k=0;k<count;k++){
+  const value=u=>((roster[u.id].range>2)===(k%2===0)?9:0)+u.star*1.6+roster[u.id].cost*.45-u.gear.length*2.3;
+  const u=field.filter(u=>u.gear.length<3).sort((a,b)=>value(b)-value(a))[0];
+  if(!u)break;
+  const choices=botItems74[combatProfile(u.id).role],start=((p.idx||0)+Math.floor(k/2))%choices.length;
+  u.gear.push([...choices.slice(start),...choices.slice(0,start)].find(id=>!u.gear.includes(id)));
+ }
 }
 function recruitBot(p){
- const lvl=botLevel(round,level);
- p.level=lvl;
- const deploy=()=>{
-  for(const u of bench(p).sort((a,b)=>b.star-a.star||roster[b.id].cost-roster[a.id].cost)){
-   if(board(p).length>=lvl)break;
-   u.pos=free(p,0,28);
-  }
- };
- deploy();
- const rolls=round<=3?1:2;
- for(let k=0;k<rolls;k++){
-  const pos=board(p).length<lvl?free(p,0,28):free(p,28,37);
-  if(pos==null)break;
-  const id=sample(lvl);
-  if(id==null)break;
-  p.pieces.push(newUnit(id,pos));
-  merge(p);
-  deploy();
+ if(p.prepared===round)return;
+ p.prepared=round;
+ if(round===1){
+  p.level=1;p.xp=0;p.gold=initialGold;p.streak=0;
+  p.plan=['roll','fast8','fast9'][((p.idx||players.indexOf(p))-1)%3];
+  const id=sample(1);if(id!=null)p.pieces.push(newUnit(id,3));
+  return;
  }
- formation(p);
+ const pay=payout74(p.gold,p.streak,round,p.result);
+ p.result=null;p.streak=pay.streak;p.gold+=pay.total;p.xp+=2;
+ const cap=botLevel(round,level),urgent=p.hp<=30,protect=p.hp<=18?0:urgent?10:50;
+ const target=urgent?cap:Math.min(cap,p.plan==='roll'&&round<20?5+(p.idx%3||0):p.plan==='fast8'&&round<30?8:10);
+ const budget=urgent?0:round<=9?2:round<=13?10:20;
+ while(p.level<cap){
+  if(p.xp>=xpSteps[p.level]){p.xp-=xpSteps[p.level++];continue}
+  const spend=Math.ceil((xpSteps[p.level]-p.xp)/4)*4;
+  if(p.level>=target||p.gold-spend<budget+2)break;
+  p.gold-=spend;p.xp+=spend;
+ }
+ p.floor=urgent?0:Math.min(protect,interest74(p.gold)*10);
+ botShop(p);
+ const rollNow=urgent||round>=12&&(p.plan==='roll'||p.level>=(p.plan==='fast9'?9:8));
+ if(rollNow)for(let k=0;k<(urgent?12:5)&&p.gold>=protect+3;k++){
+  p.gold-=2;botShop(p);
+ }
+ formation(p);equipBot(p);
 }
+
 function formation(player){
  const used=new Set();for(const u of board(player).sort((a,b)=>stats(a).range-stats(b).range)){
  const rows=stats(u).range<=2?[0,1,2,3]:[3,2,1,0];const candidates=rows.flatMap(r=>[3,2,4,1,5,0,6].map(c=>r*7+c));u.pos=candidates.find(n=>!used.has(n));used.add(u.pos)}
@@ -119,10 +269,14 @@ function renderAgentLives(){
   row.className=p===me?'ownAgent':p.hp===0?'eliminated':'';
   name.textContent=p===me?'Você':p.name;life.textContent='♥ '+p.hp;
   row.title=(p===me?profile.name:p.name+(room.playing&&!p.bot?' · Online':' · Bot'))+' · '+p.hp+' de vida';
+  if(p!==me&&p.hp>0&&p.pieces.length){
+   const counts=countTraits(p),active=Object.keys(counts).filter(t=>tier(t,counts)).map(t=>t+' '+counts[t]);
+   row.title+='\n'+board(p).map(u=>roster[u.id].name+' '+u.star+'★').join(' · ')+(active.length?'\n'+active.join(' · '):'');
+  }
   const portrait=document.createElement('img');portrait.src=heroPortraitURL(p.pieces[0]?.id??7);portrait.alt='';row.append(portrait,name,life);return row;
  }));
 }
-function update(){document.querySelector('main').style.setProperty('--scene', 'url(scene-'+profile.arena+'.webp)');$('farBench').replaceChildren(...Array.from({length:9},(_,i)=>{const slot=document.createElement('i'),u=bench(enemy)[i];if(u?.id===1){slot.style.backgroundImage='url(arcade-1.png?v=stark14)';slot.style.backgroundSize='3600% 400%';slot.style.backgroundPosition=((u.star-1)*12/35*100)+'% 0%'}else if(u)slot.style.backgroundImage='url('+art(u.id)+')';return slot}));renderAgentLives();hideTip();const prep=phase==='prep';$('timeline').innerHTML=Array.from({length:6},(_,n)=>'<i class="'+(n===(round-1)%6?'now':n<(round-1)%6?'past':'')+'"></i>').join('');$('round').textContent=Math.floor((round-1)/6)+1+'-'+((round-1)%6+1);$('arenaName').textContent=round<=3?'Hydra · '+round+'/3':arenas[profile.arena];$('phase').textContent=prep?'Planejamento':phase==='fight'?'Combate':phase==='waiting'||phase==='settling'||phase==='intermission'?'Aguardando':'Encerrada';$('units').textContent=board(me).length+'/'+cap()+' EM CAMPO';$('bc').textContent=bench(me).length+'/9';$('roll').disabled=!prep||gold<2;$('xp').disabled=!prep||gold<4||level===10;$('lock').disabled=!prep;const lock=$('lock');lock.innerHTML=uiIcon(locked?'lock-keyhole':'lock-keyhole-open');lock.setAttribute('aria-pressed',String(locked));lock.setAttribute('aria-label','Travar loja');lock.title=locked?'Destravar loja':'Travar loja';$('launch').hidden=!prep||finished;
+function update(){document.querySelector('main').style.setProperty('--scene', 'url(scene-'+profile.arena+'.webp)');$('farBench').replaceChildren(...Array.from({length:9},(_,i)=>{const slot=document.createElement('i'),u=bench(enemy)[i];if(u?.id===1){slot.style.backgroundImage='url(arcade-1.png?v=stark14)';slot.style.backgroundSize='3600% 400%';slot.style.backgroundPosition=((u.star-1)*12/35*100)+'% 0%'}else if(u)slot.style.backgroundImage='url('+art(u.id)+')';return slot}));renderAgentLives();hideTip();const prep=phase==='prep'&&!room.pending;const now=stage74(round);$('timeline').innerHTML=Array.from({length:now.size},(_,n)=>'<i class="'+(n===(now.step-1)?'now':n<(now.step-1)?'past':'')+'"></i>').join('');$('round').textContent=now.stage+'-'+now.step;$('arenaName').textContent=round<=3?'Hydra · '+round+'/3':arenas[profile.arena];$('phase').textContent=prep?'Planejamento':phase==='fight'?'Combate':phase==='waiting'||phase==='settling'||phase==='intermission'?'Aguardando':'Encerrada';$('units').textContent=board(me).length+'/'+cap()+' EM CAMPO';$('bc').textContent=bench(me).length+'/9';$('roll').disabled=!prep||gold<2;$('xp').disabled=!prep||gold<4||level===10;$('lock').disabled=!prep;const lock=$('lock');lock.innerHTML=uiIcon(locked?'lock-keyhole':'lock-keyhole-open');lock.setAttribute('aria-pressed',String(locked));lock.setAttribute('aria-label','Travar loja');lock.title=locked?'Destravar loja':'Travar loja';$('launch').hidden=!prep||finished;
  $('launch').title=room.playing?'Confirmar formação e aguardar os outros jogadores':'Iniciar a batalha';
  $('newMatch').hidden=true;results52();$('cards').replaceChildren(...shop.map((id,i)=>{const b=document.createElement('button');b.className='card';if(id==null){b.classList.add('empty');b.textContent='Recrutado';b.disabled=true;return b}const h=roster[id];b.dataset.price=h.cost;b.style.setProperty('--rarity',coins[h.cost-1]);b.style.setProperty('--h',h.a);b.innerHTML=gem45()+'<div class="portrait" style="background-image:url('+heroPortraitURL(id)+')"></div><span class="cost" title="'+h.cost+' de ouro"><i aria-hidden="true"></i>'+h.cost+'</span><strong><span>'+cardName52(h.name)+'</span></strong><small>'+traitsOf(h)+'</small>' ;b.setAttribute('aria-label',h.name+' · '+h.cost+(h.cost===1?' crédito':' créditos')+(gold<h.cost?' · ouro insuficiente':''));const ev=evolution(id);if(ev.copies&&ev.best<3)b.insertAdjacentHTML('beforeend','<span class="copies">'+ev.copies+'/'+ev.goal+' ★</span>');
  b.disabled=!prep;b.classList.toggle('unaffordable',gold<h.cost);b.setAttribute('aria-disabled',String(!prep||gold<h.cost));b.onpointerdown=e=>{
@@ -473,7 +627,7 @@ function refreshLive41(panel,u){
 
 function bindTip(el,u){el.onpointerenter=el.onpointermove=e=>carry?.moving?hideTip():heldItem&&me.pieces.includes(u)?previewEquip(u,e.clientX,e.clientY):tooltip(u,e.clientX,e.clientY,el);el.onpointerleave=deferHeroClose;el.onfocus=()=>{const b=el.getBoundingClientRect();tooltip(u,b.left,b.top,el)};el.onblur=deferHeroClose}
 function hideTip(){inspectedBody=null;heroSource=null;retainHero();heroTipKey=null;heroAnchor=null;$('tip').classList.remove('heroPopup');$('tip').hidden=true;if(traitTrigger?.closest('#tip'))closeTraitDetail()}
-$('roll').onclick=()=>{if(phase==='prep'&&gold>=2){gold-=2;draw();update();msg('')}};$('xp').onclick=()=>{if(phase==='prep'&&gold>=4&&level<10){gold-=4;gainXP(4);update();msg('Experiência comprada.')}};$('lock').onclick=()=>{locked=!locked;update()};$('sell').onclick=sell;
+$('roll').onclick=()=>{if(!room.pending&&phase==='prep'&&gold>=2){if(room.playing&&room.market)return market74(true);gold-=2;draw();update();msg('')}};$('xp').onclick=()=>{if(!room.pending&&phase==='prep'&&gold>=4&&level<10){gold-=4;gainXP(4);update();msg('Experiência comprada.')}};$('lock').onclick=()=>{locked=!locked;update()};$('sell').onclick=sell;
 const posOf=(u,side)=>side?27-u.pos:42+u.pos;
 function hex(i){return boardPoint(room.battle&&room.battle.seats[1]===me.idx?69-i:i)}
 function boardPoint(i){let r=Math.floor(i/7),c=i%7;const w=62+2.3*r;return {x:510+(c-3+((r%2)-.5)*.46)*w,y:97+r*46.8}}
@@ -708,7 +862,7 @@ function tick(dt){
  if([0,1].some(i=>!units.some(u=>u.side===i&&u.hp>0)))closeBattle47()}
 function hurt(p,n){p.hp=Math.max(0,p.hp-n);if(!p.hp)p.pieces=[]}
 function finishHydra(win){
- const n=round,income=2+n+Math.min(5,Math.floor(gold/10));if(!win)hurt(me,2);gold+=income;gainXP(2);round++;
+ if(!win)hurt(me,2);const income=settleIncome(null).total;round++;
 
  if(!room.playing)players.slice(1).forEach(recruitBot);
  enemy=round<=3?hydraWave(round):players.find(p=>p!==me);if(!locked)draw();units=[];effects=[];
@@ -716,8 +870,8 @@ function finishHydra(win){
   phase='intermission';room.request={path:'hydra',round};pollRoom();
  }else beginPlanning();
  update();msg((win?'Vitória':'Recuo')+' contra a Hydra · +'+income+' créditos e +2 XP. '+(round===4?'Os duelos entre agentes começaram.':''));}
-function finish(){if(room.battle){onlineOutcome();return}const score=s=>units.filter(v=>v.side===s).reduce((a,v)=>a+v.hp,0),win=score(0)>score(1);if(round<=3){finishHydra(win);return}hurt(win?enemy:me,5+Math.floor(round/4)+units.filter(v=>v.side===(win?0:1)&&v.hp>0).length);const others=players.slice(1).filter(p=>p!==enemy&&p.hp>0).sort(()=>Math.random()-.5);for(let i=0;i+1<others.length;i+=2){const power=p=>board(p).reduce((n,u)=>n+stats(u).hp,0)*(.7+Math.random()*.6);hurt(power(others[i])>power(others[i+1])?others[i+1]:others[i],6+Math.floor(round/4))}
- me.streak=win?Math.max(0,me.streak)+1:Math.min(0,me.streak)-1;if(win)gold++;const interest=Math.min(5,Math.floor(gold/10)),st=Math.abs(me.streak),income=5+interest+(st>=6?3:st>=5?2:st>=2?1:0);gold+=income;gainXP(2);round++;beginPlanning();const live=players.slice(1).filter(p=>p.hp>0);
+function finish(){if(room.battle){onlineOutcome();return}const score=s=>units.filter(v=>v.side===s).reduce((a,v)=>a+v.hp,0),win=score(0)>score(1);if(round<=3){finishHydra(win);return}hurt(win?enemy:me,5+Math.floor(round/4)+units.filter(v=>v.side===(win?0:1)&&v.hp>0).length);enemy.result=!win;const others=players.slice(1).filter(p=>p!==enemy&&p.hp>0).sort(()=>Math.random()-.5);for(let i=0;i+1<others.length;i+=2){const power=p=>board(p).reduce((n,u)=>n+stats(u).hp*(1+.12*equipment(u).length),0)*(1+.08*Object.entries(countTraits(p)).reduce((s,[name,n])=>s+tier(name,{[name]:n}),0))*(.7+Math.random()*.6);const a=others[i],b=others[i+1];a.result=power(a)>power(b);b.result=!a.result;hurt(a.result?b:a,6+Math.floor(round/4))}
+ const {total:income,interest}=settleIncome(win);round++;beginPlanning();const live=players.slice(1).filter(p=>p.hp>0);
  if(!live.length||!me.hp){phase='end';finished=true;msg(me.hp?'Vitória! Seu agente venceu a simulação.':'Agente eliminado. Clique em Nova partida para tentar de novo.')}else{live.forEach(recruitBot);enemy=live[(oppIndex+round-1)%live.length];if(!locked)draw();if(round%3===0)grant(rollHydraComponent());msg((win?'Vitória':'Derrota')+' contra '+players[oppIndex].name+' · +'+income+' créditos de renda ('+interest+' de juros) · +2 XP.')}units=[];effects=[];update()}
 function pathHex(x,y){ctx.beginPath();for(const [i,[dx,dy]] of [[0,-34],[45,-17],[45,17],[0,34],[-45,17],[-45,-17]].entries()){if(!i)ctx.moveTo(x+dx*(62+(y-97)/46.8*2.3)/90,y+dy*.92);else ctx.lineTo(x+dx*(62+(y-97)/46.8*2.3)/90,y+dy*.92)}ctx.closePath()}
 let previewHero=null,previewStar=1,previewAnim='idle';
@@ -992,7 +1146,7 @@ document.addEventListener('drop',e=>{if(!heldItem||phase!=='prep')return;e.preve
 
 function tutorial(){
  resetBarHover();hideTip();previewHero=null;
- $('inside').innerHTML='<h2>Como jogar</h2><ol class="lessons"><li><b>Posicione.</b> Arraste seus heróis para as quatro fileiras inferiores. Brutamontes na frente, atiradores atrás.</li><li><b>Recrute.</b> Três cópias iguais dão 2 estrelas. Nove dão 3. Cada 10 de ouro guardado rende 1 de juros, até 5.</li><li><b>Equipe.</b> Recolha os componentes da Hydra com o cursor ou toque. Junte dois no mesmo herói para criar um item.</li><li><b>Inicie.</b> Toque em <b>Batalha!</b> quando terminar de organizar a equipe. Online, a rodada começa quando todos confirmarem.</li><li><b>Combata.</b> Todo ataque básico causa dano físico, inclusive o dos magos. A armadura reduz esse dano. Energia cheia ativa a habilidade. Depois de três rodadas da Hydra, enfrente os outros agentes.</li><li><b>Prorrogação.</b> Aos 30 s, o dano e a velocidade de ataque sobem e a cura diminui por até 15 s. O resultado dura 5 s.</li></ol><details class="moreRules"><summary>Controles e loja</summary><p>D atualiza a loja por 2 de ouro. F compra 4 XP por 4 de ouro. Subir de nível libera vagas e altera as chances de cada custo.</p><p>Clique com o botão direito ou segure um herói para ver a ficha. Consulte as características à esquerda para ver os bônus.</p></details><div id="tutorialLinks"></div>';
+ $('inside').innerHTML='<h2>Como jogar</h2><ol class="lessons"><li><b>Posicione.</b> Arraste seus heróis para as quatro fileiras inferiores. Brutamontes na frente, atiradores atrás.</li><li><b>Recrute.</b> Três cópias iguais dão 2 estrelas. Nove dão 3. Cada 10 de ouro guardado rende 1 de juros, até 5. Passe o mouse ou toque nas moedas para prever a próxima renda.</li><li><b>Equipe.</b> Recolha os componentes da Hydra com o cursor ou toque. Junte dois no mesmo herói para criar um item.</li><li><b>Inicie.</b> Toque em <b>Batalha!</b> quando terminar de organizar a equipe. Online, a rodada começa quando todos confirmarem.</li><li><b>Combata.</b> Todo ataque básico causa dano físico, inclusive o dos magos. A armadura reduz esse dano. Energia cheia ativa a habilidade. Depois de três rodadas da Hydra, enfrente os outros agentes.</li><li><b>Prorrogação.</b> Aos 30 s, o dano e a velocidade de ataque sobem e a cura diminui por até 15 s. O resultado dura 5 s.</li></ol><details class="moreRules"><summary>Controles e loja</summary><p>D atualiza a loja por 2 de ouro. F compra 4 XP por 4 de ouro. Subir de nível libera vagas e altera as chances de cada custo.</p><p>Clique com o botão direito ou segure um herói para ver a ficha. Consulte as características à esquerda para ver os bônus.</p></details><details class="moreRules"><summary>Economia e estratégias</summary><p>Você começa com 3 de ouro. A renda base de 1-2 até 2-2 é 2, 2, 3, 4 e 5. Depois fica em 5. Você ganha 2 XP por rodada até o nível 10.</p><p>Vencer um agente dá 1 antes dos juros. Com 29, uma vitória rende juros sobre 30. De 2 a 4 vitórias ou derrotas seguidas dão mais 1, 5 dão 2 e 6 ou mais dão 3. A Hydra preserva a sequência.</p><p><b>Slow Roll.</b> Gaste apenas o que passar de 50. Para buscar heróis de custo 1, 2 ou 3, tente os níveis 5, 6 ou 7, respectivamente. Cada loja disputa cópias com os outros agentes. Vender devolve as cópias e pode aumentar seus juros.</p><p><b>Fast 8.</b> Se estiver forte, guarde ouro para XP. Mire nível 4 em 2-1, 5 em 2-5, 6 em 3-2, 7 em 3-5 e 8 perto de 4-2. Reserve ouro para procurar heróis de custo 4.</p><p><b>Fast 9.</b> Com boa vida, suba ao 9 para buscar custo 5. A chance passa de 3% para 15%.</p><p><b>Rolldown.</b> Com pouca vida, use a reserva para fortalecer o time antes de ser eliminado. Cada inimigo que você derruba reduz a perda de vida.</p></details><div id="tutorialLinks"></div>';
  for(const [id,label] of [['catalog','Heróis'],['armory','Itens'],['guide','Sinergias'],['config','Agente e arena']]){
  const b=document.createElement('button');b.textContent=label;b.onclick=()=>{$('modal').close();$(id).click()};$('tutorialLinks').append(b)
  }
@@ -1323,6 +1477,7 @@ function previewDive48(g,ms){
 function resources49(){
  const bar=$('meter49'),wallet=$('gold'),hp=Math.max(0,Math.min(100,me.hp));
  if(!bar||!wallet)return;
+ updateWallet74();
  const previous=bar.getAttribute('aria-valuenow');
  const fresh=bar.owner49!==me;
  function animate(el,down=false){

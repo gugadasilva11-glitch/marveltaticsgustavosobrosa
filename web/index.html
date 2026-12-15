@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Marvel tatics</title><link rel="stylesheet" href="style.css?v=central7"><link rel="stylesheet" href="arena.css?v=battle73"><body class="inLobby">
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Marvel tatics</title><link rel="stylesheet" href="style.css?v=central7"><link rel="stylesheet" href="arena.css?v=economy74"><body class="inLobby">
 <!-- ISC License
 
 Copyright (c) for portions of Lucide are held by Cole Bemis 2013-2022 as part of Feather (MIT). All other copyright (c) for Lucide are held by Lucide Contributors 2022.
@@ -220,7 +220,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
     <b id="agentHealth"></b>
     <div class="rail49" aria-hidden="true"><div class="well49"><i class="lag49"></i><i class="fill49"></i></div></div>
   </div>
-  <div class="money49" title="Ouro disponível">
+  <button type="button" class="money49" id="wallet74" aria-expanded="false" aria-controls="balance74">
     <svg viewBox="0 0 32 32" aria-hidden="true"><defs>
     <linearGradient id="edge49" x2=".3" y2="1"><stop stop-color="#fff7ac"/><stop offset=".42" stop-color="#ffd65a"/><stop offset="1" stop-color="#af5a12"/></linearGradient>
     <linearGradient id="face49" x2=".5" y2="1"><stop stop-color="#a85612"/><stop offset=".52" stop-color="#f4ad26"/><stop offset="1" stop-color="#ffec7a"/></linearGradient></defs>
@@ -229,9 +229,9 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
     <circle cx="16" cy="14.8" r="10.4" fill="url(#face49)" stroke="#ac6418" stroke-width="1.3"/>
     <path fill="#99510e" d="m16 7 7 8-7 8-7-8Z"/><path fill="#fff6a1" d="m16 7 7 7-7 7-7-7Z"/><path fill="#ffcb39" d="M16 7v14l7-7Z"/>
     <path stroke="#fffde2" stroke-width="2.1" stroke-linecap="round" fill="none" d="M5 10Q8 3 15 3"/>
-    </svg><b id="gold" aria-live="polite"></b>
-  </div>
-</div>
+    </svg><b id="gold" aria-live="polite"></b><span id="ticks74" aria-hidden="true"></span>
+  </button>
+</div><div id="balance74" hidden></div>
 <section class="shop"><div class="shoprail"><div id="xpReadout"><span id="agentLevel"></span><progress id="xpBar" value="0" max="2" aria-label="Experiência do agente"></progress><span id="xpCount" aria-hidden="true"></span></div><button id="lock" aria-label="Travar loja" title="Travar loja" aria-pressed="false"><svg class="uiIcon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#ui-lock-keyhole-open"></use></svg></button></div><div id="shopOdds" aria-label="Chances por custo na próxima loja"></div><div class="actions"><button id="roll" title="Atualizar loja (D)" aria-label="Atualizar loja por 2 de ouro"><svg class="uiIcon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#ui-refresh-cw"></use></svg><span>Atualizar</span><b><svg class="uiIcon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#ui-coins"></use></svg> 2</b></button><button id="xp" aria-label="Comprar 4 XP por 4 de ouro"><svg class="uiIcon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#ui-chevrons-up"></use></svg><span>Comprar XP</span><b><svg class="uiIcon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#ui-coins"></use></svg> 4</b></button></div><div id="cards"></div></section>
-<button type="button" id="launch" hidden><span>Batalha!</span><svg aria-hidden="true" viewBox="0 0 26 22"><path d="M1 1h6l8 10-8 10H1l8-10zM11 1h6l8 10-8 10h-6l8-10z"/></svg></button><div id="status" role="status"></div></main><div id="ghost" hidden></div><div id="tip" hidden></div><dialog id="modal"><button class="close" id="close" aria-label="Fechar"><svg class="uiIcon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#ui-x"></use></svg></button><div id="inside"></div></dialog><script src="heroes.js?v=combat73"></script><script src="expansion.js?v=combat73"></script><script src="rules.js?v=combat73"></script><script src="sprites.js?v=edition68"></script><script src="effects.js?v=dome73"></script><script src="items.js?v=edition68"></script><script src="forge.js?v=edition68"></script><script src="gear-combat.js?v=dome73"></script><script src="abilities.js?v=dome73"></script><script src="game.js?v=battle73"></script><script src="duelo.js?v=combat73"></script><script src="mobile.js?v=edition68"></script></body></html>
+<button type="button" id="launch" hidden><span>Batalha!</span><svg aria-hidden="true" viewBox="0 0 26 22"><path d="M1 1h6l8 10-8 10H1l8-10zM11 1h6l8 10-8 10h-6l8-10z"/></svg></button><div id="status" role="status"></div></main><div id="ghost" hidden></div><div id="tip" hidden></div><dialog id="modal"><button class="close" id="close" aria-label="Fechar"><svg class="uiIcon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#ui-x"></use></svg></button><div id="inside"></div></dialog><script src="heroes.js?v=combat73"></script><script src="expansion.js?v=combat73"></script><script src="rules.js?v=combat73"></script><script src="sprites.js?v=edition68"></script><script src="effects.js?v=dome73"></script><script src="items.js?v=edition68"></script><script src="forge.js?v=edition68"></script><script src="gear-combat.js?v=dome73"></script><script src="abilities.js?v=dome73"></script><script src="game.js?v=economy74"></script><script src="duelo.js?v=economy74"></script><script src="mobile.js?v=edition68"></script></body></html>
 
