@@ -1087,18 +1087,20 @@ function drawPreview(ms){
  const c=$('motion');if(!c)return;const g=c.getContext('2d'),t=(ms%1600)/1600;
  g.setTransform(3,0,0,3,0,0);g.clearRect(0,0,256,96);g.imageSmoothingEnabled=true;
  if(previewHero===11&&previewAnim==='cast')return previewDive48(g,ms);
- const run=previewAnim==='run',atk=previewAnim==='attack'||previewAnim==='cast',n=framesFor(previewHero),cycle=t*1.45,mode=atk&&cycle>=1?'idle':previewAnim;
+ const walk=previewAnim==='walk',run=walk||previewAnim==='run',atk=previewAnim==='attack'||previewAnim==='cast',n=framesFor(previewHero),cycle=t*1.45,mode=atk&&cycle>=1?'idle':run?'run':previewAnim;
  const f=(mode==='attack'||mode==='cast')?Math.floor(cycle*n):(run?Math.floor(ms*n/(gaitSeconds*1000)):Math.floor(ms/100))%n;
  const hero=roster[previewHero],ability=previewAnim==='cast';
- const preview={id:previewHero,star:previewStar,range:hero.range,casts:1,motionStart:0,end:1,releaseAt:.25};
+ const preview={id:previewHero,star:previewStar,preview:true,walk,range:hero.range,casts:1,motionStart:0,end:1,releaseAt:.25};
  const weapon=strikeKind(preview,ability);
  preview.strikeKind=weapon;
  const close=hero.range<=1||contactKinds.has(weapon);
- const lap=(ms%4000)/2000,sx=run?42+138*(lap<1?lap:2-lap):close&&atk?91:53,sy=85;
+ const duration=walk?3100:2000,lap=ms/duration%2,sx=run?52+148*(lap<1?lap:2-lap):close&&atk?91:53,sy=85;
+ const size=previewSize51(previewHero,previewStar),flight=airPose(preview,mode,ms*.001,run?ms*.001:cycle,size,true);
+ if(flight)inAir.set(preview,flight);
  const tx=close?151:199;
  const jet=previewHero===16&&ability;
  if(jet)preview.releaseAt=.34;
- g.fillStyle='#253748';g.fillRect(0,0,c.width,c.height);g.fillStyle='#53695c';g.fillRect(0,84,c.width,2);g.save();g.translate(sx,sy-(jet?jetHeight(cycle)*.48:0));if(run&&lap>=1)g.scale(-1,1);drawHeroPose(g,preview,mode,f,previewSize51(previewHero,previewStar),run?ms/1000:cycle,0);g.restore();
+ g.fillStyle='#253748';g.fillRect(0,0,c.width,c.height);g.fillStyle='#53695c';g.fillRect(0,84,c.width,2);g.save();g.translate(sx,sy-(jet?jetHeight(cycle)*.48:flight?.lift||0));if(run&&lap>=1)g.scale(-1,1);drawHeroPose(g,preview,mode,f,size,run?ms/1000:cycle,0);g.restore();
  if(jet){
   for(const [x,y] of [[203,58],[230,36],[229,88]]){
    g.save();g.translate(x,y);g.scale(-1,1);g.drawImage(sprite(33,'idle',0),-17,-32,34,34);g.restore();
@@ -1182,12 +1184,17 @@ function frame(ms){refreshSheet(ms);if(mobileScreen.matches&&ms-last<frameInterv
  const focus=(anim==='attack'||anim==='cast')?u.motionTarget:null;
  const dest=focus?actorPoint(focus,elapsed):null;
  const aim=dest?Math.atan2(dest.y-y,Math.max(1,Math.abs(dest.x-x)*field.clientWidth*.6/field.clientHeight)):0;
- if(phase==='fight'&&u.flashUntil>elapsed)x+=(u.hitFrom||1)*(u.heavy45?9:4)*(u.flashUntil-elapsed)/.14;bodies.push({x,y,pos:u.pos,sz,atlasWidth:size.side,unit:u});ctx.fillStyle='#10142887';ctx.beginPath();ctx.ellipse(x,y+3,22,6,0,0,7);ctx.fill();if(hovered===u.pos)drawHoverRing(x,y,blend);decor45(ctx,u,x,y,size,anim,ms);
+ if(phase==='fight'&&u.flashUntil>elapsed)x+=(u.hitFrom||1)*(u.heavy45?9:4)*(u.flashUntil-elapsed)/.14;
+ const flight=airPose(u,anim,ms*.001,elapsed,size);
+ if(flight)inAir.set(u,flight);else inAir.delete(u);
+ const elevation=flight?flight.lift/35:0;
+ bodies.push({x,y,pos:u.pos,sz,atlasWidth:size.side,unit:u});
+ ctx.fillStyle='rgba(16,20,40,'+(.53-elevation*.32)+')';ctx.beginPath();ctx.ellipse(x,y+3,22-6*elevation,6-elevation*2,0,0,7);ctx.fill();if(hovered===u.pos)drawHoverRing(x,y,blend);decor45(ctx,u,x,y,size,anim,ms);
  if(!lessMotion.matches){
-  if(float45.has(u.id)&&!u.seed45)y-=4+Math.sin(ms*.003+u.id)*2;
+  if(flight){y-=flight.lift;bodies.at(-1).y=y}
   if(phase==='fight'&&u.evade45>elapsed)x+=(u.side?1:-1)*13*Math.sin(Math.PI*(u.evade45-elapsed)/.24);
   if(phase==='fight'&&delay&&u.hp>0)y-=Math.sin(Math.PI*Math.min(1,delay/.6))*8;
-  if(anim==='run'&&u.id===2)y-=10*Math.abs(Math.sin(elapsed*6));
+  
  }
  if(u.id===16&&anim==='cast'){
   y-=jetHeight(elapsed-u.motionStart);bodies.at(-1).y=y;
@@ -1321,7 +1328,9 @@ function armorIcon(u){
 function inspectHero(id,star=1){
  const h=roster[id],u={id,star};previewHero=id;previewStar=star;previewAnim='idle';$('inside').innerHTML='<button id="backHeroes">Voltar aos heróis</button><h2 class="catalogHeroTitle">'+heroName(u)+costBadge(h)+'</h2>'+(id===1?'<div class="poseButtons armorForms">'+starkForms.map((form,i)=>'<button data-star="'+(i+1)+'" aria-pressed="'+(i+1===star)+'">'+(i+1)+'★ '+form.name.replace('Homem de Ferro · ','')+'</button>').join('')+'</div>':'')+'<div>'+traitsOf(h,true)+'</div><canvas id="motion" width="768" height="288"></canvas><div class="poseButtons"></div><h3>'+skillName(u)+'</h3><p>'+skillMarkup(u)+'</p><p class="energyText">Custo: '+h.energyCost+' de Energia.</p><p>'+combatText(scalingText(id,stats(u),star))+'</p><p><b>'+combatProfile(id).role+'</b> · '+roleHint(id)+'</p>'+levelsTable(id)+'<p>3 cópias → 2★ · 9 cópias → 3★. A cada estrela, a Vida, o AD e o PH base são multiplicados por 1,65.</p>';
  $('backHeroes').onclick=()=>{previewHero=null;$('catalog').click()};for(const b of $('inside').querySelectorAll('[data-star]'))b.onclick=()=>inspectHero(id,Number(b.dataset.star));const group=$('inside').querySelector('.poseButtons:not(.armorForms)');
- for(const [mode,label] of [['idle','Descanso'],['run','Corrida'],['attack','Ataque'],['cast','Habilidade']]){const b=document.createElement('button');b.textContent=label;b.setAttribute('aria-pressed',String(mode===previewAnim));b.onclick=()=>{previewAnim=mode;for(const el of group.children)el.setAttribute('aria-pressed',String(el===b))};group.append(b)}
+ const aerial=airModes.has(id)&&!(id===1&&star===3);
+ const movement=aerial?[['run','Voo']]:id===93||id===84?[['run','Movimento']]:[['walk','Caminhada'],['run','Corrida']];
+ for(const [mode,label] of [['idle','Descanso'],...movement,['attack','Ataque'],['cast','Habilidade']]){const b=document.createElement('button');b.textContent=label;b.setAttribute('aria-pressed',String(mode===previewAnim));b.onclick=()=>{previewAnim=mode;for(const el of group.children)el.setAttribute('aria-pressed',String(el===b))};group.append(b)}
 }
 
 $('guide').onclick=showSynergies;
@@ -1531,7 +1540,7 @@ function uniqueState45(u){
  }
 }
 
-const float45=new Set([50,77,75,1,6,13,14,23,24,41,76,80,94]);
+
 function decor45(g,u,x,y,size,anim,ms){
  const z=u.star||1,clock=ms*.001,run=anim==='run',live=phase==='fight',h=size.visible;
  const wave=lessMotion.matches?0:Math.sin(clock*3+u.id);

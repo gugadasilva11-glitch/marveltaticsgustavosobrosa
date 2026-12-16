@@ -140,7 +140,7 @@ function strikeTile(g,key,size,shadow,mid,light,white='#fff'){
  });
 }
 function paintStrike(g,e,time,project=hex){
- if(time<e.t)return;const k=Math.min(1,Math.max(0,(time-e.t)/(e.end-e.t))), P=e.path.map((n,i)=>{const p=e.targets?(i?actorPoint(e.targets[i-1],time):e.origin):project(n);const unit=i?e.targets?.[i-1]:e.source;const high=e.weapon==='optic'&&!i;const height=unit?actorSize(unit.id,unit.star,unit.grade).visible:44;return {x:p.x,y:p.y-height*(high?.88:.56)}}), a=P[0], b=P[1];
+ if(time<e.t)return;const k=Math.min(1,Math.max(0,(time-e.t)/(e.end-e.t))), P=e.path.map((n,i)=>{const p=e.targets?(i?actorPoint(e.targets[i-1],time):e.origin):project(n);const unit=i?e.targets?.[i-1]:e.source;const high=e.weapon==='optic'&&!i;const height=unit?actorSize(unit.id,unit.star,unit.grade).visible:44;return {x:p.x,y:p.y-(inAir.get(unit)?.lift||0)-height*(high?.88:.56)}}), a=P[0], b=P[1];
  const outlet=typeof sockets44==='undefined'?null:sockets44.get(e.source);
  if(outlet&&outlet.at===e.source.releaseAt&&['optic','repulsor','starkMissile','arrow','boxing','cable','web','bullet','blaster','shell','volley'].includes(e.weapon)){
   const inv=g.getTransform().inverse();
