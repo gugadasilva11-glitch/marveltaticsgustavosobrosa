@@ -11,7 +11,7 @@ async function market74(paid=false,resume=null){
   }
  }
  if(room.pending)return;
- const version=room.version,request=resume||{serial:room.serial+1,owned:owned74(),level,paid};
+ const version=room.version,request=resume||{serial:room.serial+1,owned:owned74(),completed:completedHeroes(me).slice(),level,paid};
  room.inflight=request;room.pending=true;update();
  let retries=0;
  while(version===room.version&&room.inflight===request){
@@ -84,7 +84,7 @@ function onlineOutcome(){
  room.battle=null;phase='settling';units=[];effects=[];update();msg('Combate concluído. Aguardando os outros tabuleiros.');pollRoom();
 }
 function nextOnlineRound(state){
- const won=state.won===true,income=settleIncome(won).total;round=state.round;if(!locked)draw();if(round%3===0)grant(rollHydraComponent());
+ const won=state.won===true,income=settleIncome(won).total;round=state.round;if(hydraRound(round))enemy=hydraWave(round);if(!locked)draw();if(round%3===0&&!hydraRound(round))grant(rollHydraComponent());
  beginPlanning();update();msg((won?'Vitória':'Derrota')+' · +'+income+' créditos. Prepare a próxima formação.');
 }
 function applyRoomState(state){
@@ -101,13 +101,14 @@ function applyRoomState(state){
  if(phase==='intermission'&&state.prepRound===round){
   beginPlanning();update();
  }
- if(phase==='waiting'&&round<=3&&state.prepRound===round){
+ if(phase==='waiting'&&hydraRound(round)&&state.prepRound===round){
   if(state.hydraReady>=state.humans){phase='prep';start()}
   else msg('Prontos · '+state.hydraReady+' de '+state.humans);
  }
  if(phase==='fight'||round<=3)return;
  if((state.phase==='end'||!me.hp)&&phase!=='end'){phase='end';finished=true;update();msg(me.hp?'Vitória! Você venceu a partida online.':'Seu agente foi eliminado.');leaveRoom();return}
  if(phase==='settling'&&state.round>round){nextOnlineRound(state);return}
+ if(phase==='waiting'&&hydraRound(round))return;
  if(phase==='waiting'){const battle=state.round===round?state.battle:state.previousBattle;if(battle){startOnlineFight(battle);return}msg('Formação confirmada · '+state.ready+' de '+state.humans+' jogadores prontos.')}
 }
 async function pollRoom(){

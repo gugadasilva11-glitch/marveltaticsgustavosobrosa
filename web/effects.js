@@ -71,20 +71,20 @@ function attackEffect(u,target,ability=false,chain=[],impact=null){
  const melee=contactKinds.has(kind);
  const instant=melee||beamKinds.has(kind);
  const flight=Math.max(.14,Math.min(.39,Math.hypot(hex(u.pos).x-hex(target.pos).x,hex(u.pos).y-hex(target.pos).y)/1100));
- const duration=({palm:.19,arrow:flight,bullet:flight*.76,blaster:flight*.86,shell:flight,starkMissile:.36,starkSiege:.66,shield:.56,hammer:.6,optic:u.id===8?(ability?.55:.145):.38,lightning:.3,roots:.44,vortex:.47,airdrop:.44,ring:.46})[kind]??(melee?.23:.31);
- const release=kind==='palm'?.15:kind==='shield'?.24:['arrow','boxing','cable'].includes(kind)?.22:kind==='web'?.18:melee?(roster[u.id].tank?.2:.17):.11,launch=elapsed+release;
+ const duration=({palm:.19,arrow:flight,bullet:flight*.76,blaster:ability&&u.id===16?.36:flight*.86,shell:flight,starkMissile:.36,starkSiege:.66,shield:.56,hammer:.6,optic:u.id===8?(ability?.55:.145):.38,lightning:.3,roots:.44,vortex:.47,airdrop:.44,ring:.46})[kind]??(melee?.23:.31);
+ const release=ability&&u.id===16?.34:kind==='palm'?.15:kind==='shield'?.24:['arrow','boxing','cable'].includes(kind)?.22:kind==='web'?.18:melee?(roster[u.id].tank?.2:.17):.11,launch=elapsed+release;
  if(ability&&u.hp>0&&elapsed-u.motionStart>=.26&&u.anim!=='run'&&[9,31,55,67,74,75,89,91].includes(u.id)){
   u.motionStart=elapsed;u.end=elapsed+.38;u.anim='cast';
  }
  if(u.releaseAt!==launch||u.strikeKind!==kind){
   u.motionTarget=target;u.releaseAt=launch;u.strikeKind=kind;
-  if(target!==u)u.face=hex(target.pos).x<hex(u.pos).x;
+  if(target!==u&&!(ability&&u.id===20))u.face=hex(target.pos).x<hex(u.pos).x;
  }
  if(kind==='shield'){u.end=elapsed+.96;u.motionStart=elapsed;u.cd=.98}
  const targets=[target,...chain];
  const events=impact?targets.map((v,i)=>({at:launch+(returning?duration*(i+1)/(targets.length+1):instant?0:duration),apply:()=>{if(v.hp>0||kind==='starkSiege'){impact(v);if(v.side!==u.side)fx("contact",v.pos,v.pos,roster[u.id].b)}}})):[];
  const origin=actorPoint(u,launch);
- effects.push({kind:'strike',weapon:kind,path:[u.pos,...targets.map(v=>v.pos)],origin,source:u,targets,events,ability,t:launch,end:launch+duration,color:roster[u.id].b});
+ effects.push({kind:'strike',weapon:kind,path:[u.pos,...targets.map(v=>v.pos)],origin,source:u,targets,events,slashSide:u.swingSide,ability,t:launch,end:launch+duration,color:roster[u.id].b});
 }
 // Horizontal runs of opaque pixels. The rightmost pixel is the tip at impact.
 const strikeTiles=Object.fromEntries(Object.entries({
@@ -139,12 +139,12 @@ function strikeTile(g,key,size,shadow,mid,light,white='#fff'){
  });
 }
 function paintStrike(g,e,time,project=hex){
- if(time<e.t)return;const k=Math.min(1,Math.max(0,(time-e.t)/(e.end-e.t))), P=e.path.map((n,i)=>{const p=e.targets?(i?actorPoint(e.targets[i-1],time):e.origin):project(n);const unit=i?e.targets?.[i-1]:e.source;const high=e.weapon==='optic'&&!i;const height=unit?82*(1+.065*(unit.star-1)):44;return {x:p.x,y:p.y-height*(high?.88:.56)}}), a=P[0], b=P[1];
+ if(time<e.t)return;const k=Math.min(1,Math.max(0,(time-e.t)/(e.end-e.t))), P=e.path.map((n,i)=>{const p=e.targets?(i?actorPoint(e.targets[i-1],time):e.origin):project(n);const unit=i?e.targets?.[i-1]:e.source;const high=e.weapon==='optic'&&!i;const height=unit?actorSize(unit.id,unit.star,unit.grade).visible:44;return {x:p.x,y:p.y-height*(high?.88:.56)}}), a=P[0], b=P[1];
  const outlet=typeof sockets44==='undefined'?null:sockets44.get(e.source);
- if(outlet&&outlet.at===e.source.releaseAt&&['repulsor','starkMissile','arrow','boxing','cable','web','bullet','blaster','shell','volley'].includes(e.weapon)){
+ if(outlet&&outlet.at===e.source.releaseAt&&['optic','repulsor','starkMissile','arrow','boxing','cable','web','bullet','blaster','shell','volley'].includes(e.weapon)){
   const inv=g.getTransform().inverse();
   const pt={x:inv.a*outlet.x+inv.c*outlet.y+inv.e,y:inv.b*outlet.x+inv.d*outlet.y+inv.f};
-  if(!e.point44||e.weapon==='web')e.point44=pt;
+  if(!e.point44||e.weapon==='web'||e.weapon==='optic')e.point44=pt;
  }
  if(e.point44){a.x=e.point44.x;a.y=e.point44.y}
  else if(!e.ability&&['bullet','blaster','arrow','shell','spear','baton'].includes(e.weapon)){
@@ -160,6 +160,12 @@ function paintStrike(g,e,time,project=hex){
  const pulse=Math.sin(Math.PI*k),span=Math.hypot(b.x-a.x,b.y-a.y);
  const id=e.source?.id??e.actorId;
  const tint=({5:'#c09bff',6:'#fe426c',13:'#b4edff',14:'#ffc1e0',16:'#89eaff',21:'#93f7b9',29:'#fee36f',44:'#ffe881',45:'#ffb435',52:'#a48aff',63:'#ec596d',67:'#bceaff',71:'#f87e53',75:'#a5e9ff',78:'#ffdb7b',80:'#ffbd45',82:'#ffd673',85:'#87dcff',86:'#ffe774',87:'#fff7cc',88:'#6caaff',90:'#bcff50',93:'#f6a6fc',94:'#daf3ff'})[id]||e.color;
+ if(id===16&&e.ability){
+  splitPulse(g,P,k);g.restore();return;
+ }
+ if(id===9&&kind==='claws'){
+  drawClawImpact(g,e,k,b,ang);g.restore();return;
+ }
  if(['blade','blades','claws'].includes(kind)){
   g.save();g.translate(b.x,b.y);g.rotate(ang);
   const r=kind==='claws'?18:26,flip=e.ability?-1:1;
@@ -368,7 +374,7 @@ function paintVisorRay(g,e,k,project,b){
  const height=82*(preview?.86:1)*(1+.065*((u?.star||1)-1));
  const foot=preview?project(e.path[0]):e.origin;
  const facing=u?.face?-1:1;
- const ox=foot.x+(preview?-5:0)+facing*height*.14,oy=foot.y-height*.922;
+ const ox=e.point44?.x??(foot.x+(preview?-5:0)+facing*height*.14),oy=e.point44?.y??(foot.y-height*.922);
  const aim=cast&&!preview?project(e.path[1]):null;
  const tx=aim?aim.x:b.x,ty=aim?aim.y-46*(1+.065*((e.targets[0]?.star||1)-1)):b.y;
  const dx=tx-ox,dy=ty-oy,hit=Math.hypot(dx,dy)||1;
@@ -452,10 +458,11 @@ const shieldColors={
  Thena:[255,214,112],BetaRayBill:[148,209,255],Cannonball:[255,150,72],Patriot:[121,171,255]
 };
 function shieldColor(u){
- if(u.shield>0&&u.owner?.id===20)return shieldColors.groot;
+ if(barkTotal(u)>0)return shieldColors.groot;
  if(u.cageShield>0&&u.cageUntil>elapsed)return shieldColors.cageGuard;
  if(u.starkShield>0&&u.starkUntil>elapsed)return shieldColors.starkArmor;
  if(u.shield>0)return shieldColors[u.shieldSkill]||shieldColors.neutral;
+ if(u.vibranium?.until>elapsed)return [193,126,255];
  if(u.ward)return shieldColors.Wong;
  return u.spellGuard?shieldColors.neutral:null;
 }

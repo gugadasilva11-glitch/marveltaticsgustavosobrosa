@@ -9,7 +9,7 @@ if errorlevel 1 (
 )
 call :ready
 if not errorlevel 1 goto tunnel
-start "Marvel tatics - servidor" "Marvel tatics.exe" --no-browser
+start "Marvel tatics - servidor" "Marvel tatics.exe" --port 4188
 for /l %%i in (1,1,30) do (
  call :ready
  if not errorlevel 1 goto tunnel

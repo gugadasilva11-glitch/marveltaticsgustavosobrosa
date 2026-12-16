@@ -93,7 +93,7 @@ const expansionData=[
    30
   ],
   "skill": "Abram espaço!",
-  "effect": "Dá uma barrigada, causando dano físico e empurrando o alvo uma casa. Volstagg ocupa a casa que ele deixou.",
+  "effect": "Dá uma barrigada, causando dano mágico de 210% do PH e empurrando o alvo uma casa. Volstagg ocupa a casa que ele deixou.",
   "cost": 1,
   "i": 35,
   "slug": "Volstagg",
@@ -228,7 +228,7 @@ const expansionData=[
    28
   ],
   "skill": "Plano improvisado",
-  "effect": "Dispara e marca o alvo por 3 s, causando dano físico e atraindo os ataques aliados.",
+  "effect": "Paira com as botas-foguete e dispara um pulso que se divide entre até 3 inimigos, causando dano mágico de 210% do PH. Por 3 s, os alvos ficam Vulneráveis e recebem 15%/20%/30% a mais de dano de qualquer origem.",
   "cost": 2
  },
  {
@@ -238,7 +238,7 @@ const expansionData=[
    32
   ],
   "skill": "Canhão de sucata",
-  "effect": "Dispara o canhão, causando dano mágico ao alvo e aos inimigos adjacentes. Os tiros básicos causam dano físico e podem ser críticos.",
+  "effect": "Dispara o canhão, causando dano físico ao alvo e aos inimigos adjacentes.",
   "cost": 2
  },
  {
@@ -247,8 +247,8 @@ const expansionData=[
    2,
    32
   ],
-  "skill": "Muralha de espinhos",
-  "effect": "Protege cada aliado adjacente com um escudo por até 4 s. Ao acabar, o escudo explode, causando dano mágico de 80% do PH de Groot aos inimigos a até 1 casa do aliado.",
+  "skill": "Eu sou Groot!",
+  "effect": "Protege toda a equipe, incluindo Groot, com escudos por 2,5 s. Ao fim desse tempo, cada escudo explode, mesmo que já tenha sido quebrado, causando dano mágico de 80% do PH de Groot aos inimigos a até 1 casa do aliado.",
   "cost": 2
  },
  {
@@ -440,7 +440,7 @@ const expansionData=[
    21
   ],
   "skill": "Descarga de vibranium",
-  "effect": "Libera a energia do traje, causando dano físico ao alvo e aos inimigos adjacentes.",
+  "effect": "Durante 2,5 s, o traje reduz o dano recebido em 20%/30%/40% conforme o nível. Ao final, devolve a cada atacante o valor que absorveu dele, causando dano físico.",
   "cost": 3
  },
  {
@@ -481,7 +481,7 @@ const expansionData=[
    31
   ],
   "skill": "Golpe preciso",
-  "effect": "Avança até o inimigo com menos Vida e o golpeia, causando dano físico.",
+  "effect": "Avança até o inimigo com menos Vida, causando dano físico. Cada ataque básico aumenta em 15% o próximo golpe físico. Ataques e Golpe preciso aplicam Sangramento por 4 s, reduzindo a cura em 15% e causando 10/15/25 de dano por segundo conforme o nível. Novos acertos renovam a duração.",
   "cost": 3
  },
  {

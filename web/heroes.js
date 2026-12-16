@@ -21,7 +21,7 @@ const roster=[
 ['Rocket',1,2,'c27c34','556276','80644a','Canhão de sucata','burst'],
 ['Gamora',3,3,'393d57','b48ed3','40324b','Golpe preciso','dash'],
 ['Drax',4,1,'8daba5','a83c3f','8daba5','O Destruidor','taunt'],
-['Groot',2,2,'906032','8dac51','739040','Muralha de espinhos','groot'],
+['Groot',2,2,'906032','8dac51','739040','Eu sou Groot!','groot'],
 ['Mantis',0,1,'337154','b3b66e','273939','Toque empático','empathy'],
 ['Senhor Fantástico',0,3,'3079ad','e6eaf4','493e40','Braço elástico','pull'],
 ['Mulher Invisível',3,4,'397eb9','d8eeff','f1c86a','Campo invisível','protect'],

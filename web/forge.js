@@ -73,9 +73,9 @@ function renderBag(){
  const el=$('items'),signature=JSON.stringify([phase,!!room.pending,chosen,bag.map(b=>[b.key,b.id])]);
  if(el.dataset.signature===signature)return;
  el.dataset.signature=signature;el.replaceChildren();if(!bag.length){el.textContent='Componentes · 0';return}
- for(const entry of bag){const b=document.createElement('button');b.className='bagItem'+(entry.key===chosen?' armed':'');b.innerHTML=itemIcon(itemNames[entry.id]);b.setAttribute('aria-label',itemNames[entry.id]);b.dataset.item=entry.id;b.dataset.key=entry.key;b.draggable=false;b.setAttribute('aria-disabled',String(phase!=='prep'||!!room.pending));
- b.onpointerenter=e=>{if(recipePanel||carry||e.pointerType==='touch')return;$('tip').innerHTML=itemDetail(entry.id,'bag');placeTip(e.clientX,e.clientY)};b.onpointerleave=hideTip;
- b.onclick=e=>{if(!e.detail)selectComponent(entry)};
+ for(const entry of bag){const b=document.createElement('button');b.className='bagItem'+(entry.key===chosen?' armed':'');b.innerHTML=itemIcon(itemNames[entry.id]);b.setAttribute('aria-label',itemNames[entry.id]);b.dataset.item=entry.id;b.dataset.key=entry.key;b.draggable=false;b.setAttribute('aria-pressed',String(entry.key===chosen));b.setAttribute('aria-label',itemNames[entry.id]+' · Detalhes e receitas');
+ b.onpointerenter=e=>{if(recipePanel||carry||!itemFocus.hidden||e.pointerType==='touch')return;$('tip').textContent=itemNames[entry.id];placeTip(e.clientX,e.clientY)};b.onpointerleave=hideTip;
+ b.onclick=e=>{if(!e.detail)inspectComponent(entry)};
   el.append(b)}
  requestAnimationFrame(adjustBag);
 }
@@ -84,7 +84,10 @@ function rollHydraComponent(random=Math.random){
  const roll=random();
  return roll>=0.97?8:Math.floor(roll*8/0.97);
 }
-function dropComponent(u){if((!roster[u.id].npc||u.decoy||u.summon)||u.side!==1||round>3||u.dropped)return;u.dropped=true;
+function dropComponent(u){if((!roster[u.id].npc||u.decoy||u.summon)||u.side!==1||!hydraRound(round)||u.dropped)return;
+ // Nas ondas de reforço, os dois primeiros abates rendem componentes.
+ if(round>3&&units.filter(v=>v.side===1&&v.dropped).length>=2)return;
+ u.dropped=true;
  const start=bodies.find(body=>body.unit===u)||hex(u.pos);
  const occupied=new Set(units.filter(unit=>unit.hp>0).map(unit=>unit.pos));
  const nearby=neighbors(u.pos),free=nearby.filter(pos=>!drops.some(drop=>drop.pos===pos));
@@ -119,7 +122,7 @@ function gearMods(u){
 let recipePanel=null;
 function closeRecipes(){recipePanel?.remove();recipePanel=null}
 function openRecipes(id,anchor){
- closeRecipes();hideTip();resetBarHover();closeTraitDetail();
+ closeItemFocus();closeRecipes();hideTip();resetBarHover();closeTraitDetail();
  const panel=document.createElement('section');recipePanel=panel;
  panel.id='recipes';panel.setAttribute('aria-label','Receitas de '+itemNames[id]);
  const pair=ingredients.get(id);

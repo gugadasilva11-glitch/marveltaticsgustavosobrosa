@@ -12,7 +12,7 @@ for(const row of expansionData){
  h.effect=row.effect;
 }
 const playable=roster.filter(h=>!h.npc);
-const magicIds=new Set([1,3,4,6,8,12,13,14,17,20,21,23,24,32]);
+const magicIds=new Set([1,3,4,6,8,12,13,14,16,20,21,23,24,32]);
 const traitStats={
  physical:['%','de dano físico.'],hybrid:['','de dano de ataque e poder de habilidade.'],
  manaGain:['','de Energia por ataque.'],barrier:['%','da Vida máxima como escudo inicial por 6 s.'],
@@ -21,7 +21,7 @@ const traitStats={
  dodge:['%','de esquiva.'],apBonus:['','de poder de habilidade.'],
  openingMana:['','de Energia no início do combate.'],speedBonus:['%','de velocidade de ataque.'],
  lowLeech:['%','de cura sobre o dano causado enquanto estiver abaixo de metade da Vida.'],
- partnerShield:['%','da Vida máxima como escudo por 6 s se os parceiros começarem adjacentes.'],
+ partnerShield:['%','da Vida máxima como escudo por 6 s com os dois parceiros em campo.'],
  intellect:['%','por característica ativa.'],
  solarPower:['','de poder de habilidade após cada conjuração, até três vezes por combate.']
 };
@@ -110,15 +110,20 @@ function bonuses(h,counts,names=new Set(h.teams.map(i=>teams[i]))){
  }
  return mods;
 }
+// O custo é o preço de uma cópia na loja, independentemente das estrelas.
+function costBadge(h){
+ if(h.npc||!coins[h.cost-1])return '';
+ return '<span class="heroGold" style="--price:'+coins[h.cost-1]+'" aria-label="Preço na loja de '+h.cost+' de ouro">'+uiIcon('coins')+h.cost+' de ouro</span>';
+}
 function memberAbility(h){
- return '<b>'+h.name+' · '+h.skill+'</b><span>'+skillMarkup({id:h.i,star:1})+'</span>';
+ return '<div class="memberName"><b>'+h.name+'</b>'+costBadge(h)+'</div><b>'+h.skill+'</b><span>'+skillMarkup({id:h.i,star:1})+'</span>';
 }
 // Keep shop, tooltip, roster and trait portraits on the same cache key.
 function heroPortraitURL(id){return 'card-'+id+'.webp?v='+([33,95,96,97].includes(id)?'hydra70':'edition68')}
 function traitGallery(d,compact=false){
  const members=d.members.slice().sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
  const owned=me&&!document.body.classList.contains('inLobby')?new Set(me.pieces.map(u=>u.id)):null;
- const icons=members.map((h,i)=>'<button type="button" class="memberIcon'+(owned&&!owned.has(h.i)?' missing':'')+'" data-member="'+h.i+'" aria-pressed="'+(!compact&&i===0)+'" aria-label="'+h.name+'"><img src="'+heroPortraitURL(h.i)+'" alt="" loading="lazy"><span>'+h.name+'</span></button>').join('');
+ const icons=members.map((h,i)=>'<button type="button" class="memberIcon'+(owned&&!owned.has(h.i)?' missing':'')+'" data-member="'+h.i+'" data-price="'+h.cost+'" style="--price:'+coins[h.cost-1]+'" aria-pressed="'+(!compact&&i===0)+'" aria-label="'+h.name+' · '+h.cost+' de ouro"><img src="'+heroPortraitURL(h.i)+'" alt="" loading="lazy"><span>'+h.name+'</span></button>').join('');
  return '<section class="traitGallery">'+(compact?'':'<b>Heróis ('+members.length+')</b>')+'<div class="memberGrid">'+icons+'</div><div class="memberSkill" aria-live="polite"'+(compact?' hidden':'')+'>'+(compact?'':memberAbility(members[0]))+'</div></section>';
 }
 function synergyInfo(d,count){
@@ -142,7 +147,16 @@ const hydraTypes=[
 ];
 for(const [name,skill,action,weapon,range] of hydraTypes){const i=roster.length;roster.push({i,name,skill,action,weapon,range,tank:i===96,a:'#416c51',b:'#ebba61',teams:[],npc:true,cost:0})}
 Object.assign(descriptions,{hydraShot:'Dispara contra o alvo atual, causando dano físico.',hydraRifle:'Dispara três vezes contra o mesmo alvo, causando dano físico a cada acerto.',hydraGuard:'Ergue o escudo, provoca os inimigos e protege os aliados adjacentes.',hydraBomb:'Marca a casa do alvo. A granada explode após 1 s, causando dano físico a até uma casa da marca.'});
+function hydraRound(n){
+ return n<=3||n>=11&&(n-11)%7===0;
+}
 function hydraWave(n){
+ if(n>=11){
+  const stage=stage74(n).stage;
+  const patrol=[[96,9],[96,11],[95,17],[97,24],[33,22],[95,26],[96,10],[97,23],[95,25]];
+  const pieces=patrol.slice(0,Math.min(9,stage+2)).map(([id,pos])=>({id,pos,star:1,item:null}));
+  return {name:'Reforços da Hydra · '+stage,idx:-1,hp:100,pieces};
+ }
  const patrols=[[[33,10]],[[96,10],[95,23]],[[96,9],[33,11],[97,24]]];
  return {name:['Recruta da Hydra','Linha de contenção da Hydra','Demolição da Hydra'][n-1],idx:-1,hp:100,pieces:patrols[n-1].map(([id,pos])=>({id,pos,star:1,item:null}))}
 }
@@ -157,7 +171,7 @@ function energyNow(u){
  return Math.min(limit,u.mana??(has(u,44)?limit:gearMods(u).mana));
 }
 
-for(const h of playable)if(['NovaSamAlexander','Magik','Shuri','Crystal','MilesMorales','Sunspot','Wong','Namora','Sersi','BrotherVoodoo','DoctorStrange','Nova','BlackBolt','Ikaris','GhostRider','Wiccan','CaptainMarvel','Spectrum','BlueMarvel','SpiderWoman','Magneto','ProfessorX','SilverSurfer','IraniRael'].includes(h.slug))magicIds.add(h.i);
+for(const h of playable)if(['Volstagg','NovaSamAlexander','Magik','Shuri','Crystal','MilesMorales','Sunspot','Wong','Namora','Sersi','BrotherVoodoo','DoctorStrange','Nova','BlackBolt','Ikaris','GhostRider','Wiccan','CaptainMarvel','Spectrum','BlueMarvel','SpiderWoman','Magneto','ProfessorX','SilverSurfer','IraniRael'].includes(h.slug))magicIds.add(h.i);
 
 // Role modifiers apply to a hero's naked base stats. Armor and MR are flat additions
 // to the common 20. Equipment, affiliations and Stark forms are applied separately.
@@ -328,7 +342,7 @@ const trait65Rules={
  29:['Linha de sucessão',[9,15,22],'% de redução','O integrante de maior Vida máxima começa coroado. Os outros aliados adjacentes a ele sofrem menos dano. Se cair, a coroa passa ao próximo integrante de maior Vida máxima, que recupera 10% de sua Vida máxima.'],
  30:['Segundo fôlego',[4,6,9],'% de Vida por pulso','Uma vez por combate, ao sofrer dano e sobreviver com até um terço da Vida, cada Imortal recupera esta porcentagem de sua Vida máxima por segundo durante 3 s.'],
  31:['Sequência marcial',[45,75,110],'% de AD','Três ataques básicos do mesmo artista que tirem Vida do mesmo inimigo completam um combo e causam um golpe físico extra. Trocar de alvo reinicia a sequência.'],
- 32:['Tiro de cobertura',[75],'% de AD','Se dois parceiros diferentes começarem adjacentes, o primeiro básico que tirar Vida chama um disparo de cobertura do parceiro vivo contra a mesma vítima. Cada parceiro pode dar cobertura a cada 3 s.'],
+ 32:['Tiro de cobertura',[75],'% de AD','Com os dois parceiros em campo, em qualquer posição, um ataque básico que tirar Vida chama um disparo de cobertura do parceiro vivo contra a mesma vítima. Cada parceiro pode dar cobertura a cada 3 s.'],
  33:['Impulso',[80],'% de AD','Percorrer ao menos duas casas carrega o próximo básico que tirar Vida. Ele causa dano físico adicional e recupera 8 de Energia. Só é possível guardar uma carga.'],
  34:['Reserva solar',[18,30],'% de PH por carga','Cada integrante armazena uma carga solar a cada 2 s, até três. Ao conjurar, consome todas e lança uma descarga mágica no alvo, baseada no PH e no número de cargas.']
 };
@@ -369,7 +383,7 @@ function trait65Start(){
   if(royals?.length){side.crown=biggest65(royals);mark65(side.crown,'Coroa')}
   for(const u of side.groups[32]||[]){
    if(u.k65.partner)continue;
-   const p=side.groups[32].find(v=>v.id!==u.id&&!v.k65.partner&&dist(v.pos,u.pos)===1);
+   const p=side.groups[32].find(v=>v.id!==u.id&&!v.k65.partner);
    if(p){u.k65.partner=p;p.k65.partner=u}
   }
  }

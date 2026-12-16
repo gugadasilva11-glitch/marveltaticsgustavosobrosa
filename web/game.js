@@ -32,10 +32,17 @@ function confirmFormation(){
 }
 function init(){cancelIntent();players=[profile.name,...names.slice(0,6)].map((name,i)=>({name,hp:100,pieces:[],streak:0,idx:i}));me=players[0];me.pieces=[newUnit(pick(playable.filter(h=>h.cost===1)).i,10)];shop=[];gold=initialGold;xp=0;level=1;round=1;locked=false;if(!room.playing)players.slice(1).forEach(recruitBot);beginPlanning();sel=null;enemy=hydraWave(1);units=[];effects=[];finished=false;clearForge();heldItem=false;shop=draw();update();msg('Partida de teste pronta. Recrute, posicione e inicie o combate.')}
 function remaining(id,reserved=shop){return pool[roster[id].cost-1]-players.reduce((n,p)=>n+p.pieces.filter(u=>u.id===id).reduce((a,u)=>a+3**(u.star-1),0),0)-reserved.filter(x=>x===id).length}
-function availableTiers(lvl,reserved=shop){
+// Cada agente guarda suas próprias promoções até o fim da partida.
+function completedHeroes(player){
+ const completed=player.completed??=[];
+ for(const u of player.pieces)if(u.star>=3&&!completed.includes(u.id))completed.push(u.id);
+ return completed;
+}
+function availableTiers(lvl,reserved=shop,owner=me){
  const left=roster.map(h=>pool[h.cost-1]||0);
  for(const player of players)for(const u of player.pieces)left[u.id]-=3**(u.star-1);
  for(const id of reserved)if(id!=null)left[id]--;
+ for(const id of completedHeroes(owner))left[id]=0;
  return odds[Math.min(9,lvl-1)].map((weight,i)=>{
   const ids=playable.filter(h=>h.cost===i+1&&left[h.i]>0);
   return {w:ids.length?weight:0,ids};
@@ -48,7 +55,7 @@ function showShopOdds(){
   return '<span style="--tier:'+coins[i]+'" title="Custo '+(i+1)+' · '+chance+'% por vaga"><b>'+(i+1)+'</b> '+chance+'%</span>';
  }).join('');
 }
-function sample(lvl){const tiers=availableTiers(lvl).filter(t=>t.w>0);if(!tiers.length)return null;let roll=Math.random()*tiers.reduce((s,t)=>s+t.w,0);for(const t of tiers){roll-=t.w;if(roll<=0){let k=Math.random()*t.ids.reduce((s,h)=>s+remaining(h.i),0);return t.ids.find(h=>(k-=remaining(h.i))<=0)?.i??t.ids[0].i}}return null}
+function sample(lvl,owner=me){const tiers=availableTiers(lvl,shop,owner).filter(t=>t.w>0);if(!tiers.length)return null;let roll=Math.random()*tiers.reduce((s,t)=>s+t.w,0);for(const t of tiers){roll-=t.w;if(roll<=0){let k=Math.random()*t.ids.reduce((s,h)=>s+remaining(h.i),0);return t.ids.find(h=>(k-=remaining(h.i))<=0)?.i??t.ids[0].i}}return null}
 function draw(){
  if(room.playing&&room.market&&room.initialized){market74();return shop}
  shop=[];for(let i=0;i<5;i++)shop.push(sample(level));return shop}
@@ -60,6 +67,7 @@ function validCell(n){return Number.isInteger(n)&&n>=0&&n<37}
 function buy(i,to=null,offer=shop,expected=shop[i]){
  if(!canEdit()||offer!==shop||expected!==shop[i]||expected==null||!Number.isInteger(i)||i<0||i>=5)return;
  if(to!==null&&!validCell(to))return msg('Destino inválido.');
+ if(completedHeroes(me).includes(expected))return;
  const id=expected,h=roster[id],reserve=free(me,28,37);
  if(gold<h.cost)return msg('Ouro insuficiente para '+h.name+'.');
  const occupant=me.pieces.find(u=>u.pos===to);
@@ -103,6 +111,11 @@ function art(id){return 'unit-'+id+'.webp?v=edition68'}
 function stats(u){
  const h=roster[u.id];
  if(u.id===98){const [hp,def,atk]=sentinelLevels[(u.grade||1)-1];return {hp,atk,ap:0,range:3}}
+ if(h.npc&&round>=11&&hydraRound(round)&&!u.summon){
+  const tier=stage74(round).stage-2;
+  const hp=420+tier*165,atk=30+tier*9;
+  return {hp:Math.round(hp*(u.id===96?1.45:1)),atk,ap:atk+12,range:h.range};
+ }
  if(h.npc)return {hp:(u.id===96?125:85)+15*round,atk:5+round,ap:10+round,range:h.range};
  const profile=combatProfile(u.id),scale=1.65**(u.star-1),gear=gearMods(u);
  const armor=u.id===1?starkForm(u):null;
@@ -159,7 +172,7 @@ function updateWallet74(){
  $('ticks74').innerHTML=Array.from({length:5},(_,i)=>'<i class="'+(i<interest?'earned':'')+'"></i>').join('');
  box.innerHTML='<strong>Economia</strong>'+line('Renda base','+'+p.base)+line('Juros atuais','+'+interest+' / 5')+
   line(run?run+(me.streak>0?' vitória':' derrota')+(run===1?'':'s'):'Sem sequência','+'+p.bonus)+
-  (round<=3?line('Após a Hydra',after(null)):line('Se vencer',after(true))+line('Se perder',after(false)))+
+  (hydraRound(round)?line('Após a Hydra',after(null)):line('Se vencer',after(true))+line('Se perder',after(false)))+
   '<hr>'+line('Livre para gastar',spare)+line('Valor da reserva',reserve)+
   (gold>=2?line('Atualizar → '+(gold-2)+' de ouro','Juros +'+interest74(gold-2)):'')+
   (gold>=4&&level<10?line('Comprar XP → '+(gold-4)+' de ouro','Juros +'+interest74(gold-4)):'')+
@@ -222,6 +235,7 @@ function formationValue(ids){
 }
 function botShop(p){
  const stock=poolStock74(),offers=[];
+ for(const id of completedHeroes(p))stock[id]=0;
  for(let k=0;k<5;k++){
   const id=stockDraw74(p.level,stock);
   if(id==null)break;
@@ -277,7 +291,7 @@ function recruitBot(p){
  if(round===1){
   p.level=1;p.xp=0;p.gold=initialGold;p.streak=0;
   p.plan=['roll','fast8','fast9'][((p.idx||players.indexOf(p))-1)%3];
-  const id=sample(1);if(id!=null)p.pieces.push(newUnit(id,3));
+  const id=sample(1,p);if(id!=null)p.pieces.push(newUnit(id,3));
   return;
  }
  const pay=payout74(p.gold,p.streak,round,p.result);
@@ -327,15 +341,20 @@ function renderAgentLives(){
  }));
 }
 function update(){
+ const completed=completedHeroes(me);
+ for(let i=0;i<shop.length;i++)if(completed.includes(shop[i]))shop[i]=null;
+ const fieldIds=new Set(board(me).map(u=>u.id));
  syncPhase();
  document.querySelector('main').style.setProperty('--scene', 'url(scene-'+profile.arena+'.webp)');const farKey=JSON.stringify(bench(enemy).map(u=>[u.id,u.star]));
  if($('farBench').dataset.key!==farKey){
  $('farBench').dataset.key=farKey;
- $('farBench').replaceChildren(...Array.from({length:9},(_,i)=>{const slot=document.createElement('i'),u=bench(enemy)[i];if(u?.id===1){slot.style.backgroundImage='url(arcade-1.png?v=stark14)';slot.style.backgroundSize='3600% 400%';slot.style.backgroundPosition=((u.star-1)*12/35*100)+'% 0%'}else if(u)slot.style.backgroundImage='url('+art(u.id)+')';return slot}));}renderAgentLives();hideTip();const prep=phase==='prep'&&!room.pending;const now=stage74(round);if($('timeline').dataset.round!==String(round)){$('timeline').dataset.round=round;$('timeline').innerHTML=Array.from({length:now.size},(_,n)=>'<i class="'+(n===(now.step-1)?'now':n<(now.step-1)?'past':'')+'"></i>').join('');}$('round').textContent=now.stage+'-'+now.step;$('arenaName').textContent=round<=3?'Hydra · '+round+'/3':arenas[profile.arena];$('phase').textContent=room.pending?'Atualizando…':prep?'Planejamento':phase==='fight'?'Combate':phase==='waiting'||phase==='settling'||phase==='intermission'?'Aguardando':'Encerrada';$('units').textContent=board(me).length+'/'+cap()+' EM\u00a0CAMPO';$('bc').textContent=bench(me).length+'/9';$('xp').disabled=!prep||gold<4||level===10;$('lock').disabled=!prep;$('roll').disabled=phase!=='prep'||gold<2+2*(room.queued||0)+(room.inflight?.paid?2:0);
+ $('farBench').replaceChildren(...Array.from({length:9},(_,i)=>{const slot=document.createElement('i'),u=bench(enemy)[i];if(u?.id===1){slot.style.backgroundImage='url(arcade-1.png?v=stark14)';slot.style.backgroundSize='3600% 400%';slot.style.backgroundPosition=((u.star-1)*12/35*100)+'% 0%'}else if(u)slot.style.backgroundImage='url('+art(u.id)+')';return slot}));}renderAgentLives();hideTip();const prep=phase==='prep'&&!room.pending;const now=stage74(round);if($('timeline').dataset.round!==String(round)){$('timeline').dataset.round=round;$('timeline').innerHTML=Array.from({length:now.size},(_,n)=>'<i class="'+(n===(now.step-1)?'now':n<(now.step-1)?'past':'')+'"></i>').join('');}$('round').textContent=now.stage+'-'+now.step;$('arenaName').textContent=round<=3?'Hydra · '+round+'/3':hydraRound(round)?'Reforços da Hydra':arenas[profile.arena];$('phase').textContent=room.pending?'Atualizando…':prep?'Planejamento':phase==='fight'?'Combate':phase==='waiting'||phase==='settling'||phase==='intermission'?'Aguardando':'Encerrada';$('units').textContent=board(me).length+'/'+cap()+' EM\u00a0CAMPO';$('bc').textContent=bench(me).length+'/9';$('xp').disabled=!prep||gold<4||level===10;$('lock').disabled=!prep;$('roll').disabled=phase!=='prep'||gold<2+2*(room.queued||0)+(room.inflight?.paid?2:0);
  $('roll').setAttribute('aria-busy',String(!!room.pending));if(room.marketError)$('roll').disabled=true;
  const lock=$('lock');lock.innerHTML=uiIcon(locked?'lock-keyhole':'lock-keyhole-open');lock.setAttribute('aria-pressed',String(locked));lock.setAttribute('aria-label',locked?'Destravar loja':'Travar loja');lock.title=locked?'Destravar loja':'Travar loja';$('launch').hidden=!prep||finished;
  $('launch').title=room.playing?'Confirmar formação e aguardar os outros jogadores':'Iniciar a batalha';
  $('newMatch').hidden=true;results52();$('cards').replaceChildren(...shop.map((id,i)=>{const b=document.createElement('button');b.className='card';if(id==null){b.classList.add('empty');b.textContent='Recrutado';b.disabled=true;return b}const h=roster[id];b.dataset.price=h.cost;b.style.setProperty('--rarity',coins[h.cost-1]);b.style.setProperty('--h',h.a);b.innerHTML=gem45()+'<div class="portrait" style="background-image:url('+heroPortraitURL(id)+')"></div><span class="cost" title="'+h.cost+' de ouro"><i aria-hidden="true"></i>'+h.cost+'</span><strong><span>'+cardName52(h.name)+'</span></strong><small>'+traitsOf(h)+'</small>' ;b.setAttribute('aria-label',h.name+' · '+h.cost+(h.cost===1?' crédito':' créditos')+(gold<h.cost?' · ouro insuficiente':''));const ev=evolution(id);if(ev.copies&&ev.best<3)b.insertAdjacentHTML('beforeend','<span class="copies">'+ev.copies+'/'+ev.goal+' ★</span>');
+ b.classList.toggle('onField',fieldIds.has(id));
+ b.setAttribute('aria-label',h.name+', '+h.cost+' de ouro'+(fieldIds.has(id)?', em campo':'')+(gold<h.cost?', ouro insuficiente':''));
  b.disabled=!prep;b.classList.toggle('unaffordable',gold<h.cost);b.setAttribute('aria-disabled',String(!prep||gold<h.cost));const offer=shop;
  b.onpointerdown=e=>beginOffer(e,b,offer,i,id);
  b.onclick=e=>{if(!e.detail&&b.isConnected)buy(i,null,offer,id)};
@@ -364,7 +383,7 @@ const actorMetrics=[[120,134],[120,134],[113,132],[120,134],[120,134],[120,134],
 for(const i of [30,49,52,82,85,87])actorMetrics[i]=[114,130];actorMetrics[34]=[114,130];actorMetrics[40]=[114,130];actorMetrics[58]=[114,130];actorMetrics[93]=[114,130];actorMetrics[50]=[114,127];actorMetrics[45]=[118,133];actorMetrics[71]=[94,112];actorMetrics[42]=[118,132];actorMetrics[77]=[118,129];actorMetrics[83]=[116,133];actorMetrics[18]=[106,132];actorMetrics[67]=[115,131];actorMetrics[75]=[114,129];
 function actorSize(id,star,grade=star){
  if(id===98){const visible=142+8*(grade-1);return {visible,side:visible*144/114,foot:visible*129/114}}
- const [height,feet]=id===1&&star===3?[114,134]:actorMetrics[id],visible=82*(id===36 ? 0.8 : 1)*(1+.065*(star-1)),side=144*visible/height;
+ const [height,feet]=id===1&&star===3?[114,134]:actorMetrics[id],visible=82*(id===36?.8:id===17?.70:id===20?1.30:1)*(1+.065*(star-1)),side=144*visible/height;
  return {visible,side,foot:feet*visible/height};
 }
 let reserveActors=[];
@@ -494,7 +513,7 @@ function placeTip(x,y,body=null){
 }
 
 function tooltip(u,x,y,anchor=null){
- if(pinnedHero||carry?.moving)return;
+ if(pinnedHero||carry?.moving||!itemFocus.hidden)return;
  retainHero();
  const key=[u.id,u.star,u.pos,u.side,anchor?'':point].join('/');
  if(heroTipKey===key&&heroAnchor===anchor&&!$('tip').hidden)return;
@@ -609,6 +628,9 @@ function inspectStats(u,owner){
   ['Esquiva',pct(live?u.dodge:Math.min(.85,b.dodge+g.dodge))],
   ['Escudo',num(live?shieldTotal(u):Math.round(s.hp*b.barrier))]
  ];
+ if(live&&u.vulnerable?.until>elapsed)statsList.push(['Vulnerável','+'+u.vulnerable.percent+'% · '+Math.ceil(u.vulnerable.until-elapsed)+' s']);
+ if(live&&u.nextCut)statsList.push(['Próximo golpe físico','+15%']);
+ if(live&&u.bleed?.until>elapsed)statsList.push(['Sangramento · −15% cura',u.bleed.damage+'/s · '+Math.ceil(u.bleed.until-elapsed)+' s']);
  if(live&&u.confusion?.until>elapsed)statsList.push(['Confusão Mental',(u.confusion.until-elapsed).toFixed(1)+' s']);
  if(intellect)statsList.push(['Dano mágico · Super Inteligência','+'+pct(intellect)]);
  if(live)statsList.push(['Dano físico causado',num(u.physicalDealt||0)],['Dano mágico causado',num(u.magicDealt||0)]);
@@ -664,7 +686,7 @@ document.addEventListener('contextmenu',e=>{
  else if(e.target.matches('#farBench i')){
   const u=bench(enemy)[[...$('farBench').children].indexOf(e.target)];if(u)pair=[u,null];
  }
- else if(e.target===field)pair=boardInspection(hitPos(e));
+ else if(e.target===field)pair=phase==='fight'?battleInspection(e):boardInspection(hitPos(e));
  if(pair){e.preventDefault();pinHero(...pair)}
 });
 document.addEventListener('pointerdown',e=>{if(e.button===0&&pinnedHero&&!e.target.closest('#heroSheet,#traitDetail'))closeSheet()},true);
@@ -720,9 +742,44 @@ function start(){if(finished){document.body.classList.add('inLobby');return}if(p
 $('launch').onclick=confirmFormation;
 $('newMatch').onclick=()=>{if(finished){document.body.classList.add('inLobby');$('deploy').focus()}};
 function fx(kind,a,b,color,value){effects.push({kind,a,b,color,value,t:elapsed,end:elapsed+(kind==='label'?.75:.32)})}
-function explode(u){const g=u.owner;u.shield=0;u.shieldSkill=null;u.owner=null;if(!g)return;fx('area',u.pos,u.pos,'#b3e785');for(const v of units)if(v.side!==g.side&&v.hp>0&&dist(u.pos,v.pos)<=1)hit(g,v,g.ap*.8,true)}
+// Escudos de Groot têm prazo próprio, inclusive quando outro aliado gera escudo.
+function barkTotal(u){
+ return u.bark?.reduce((n,b)=>n+b.hp,0)||0;
+}
+function growShields(groot,friends,health){
+ const damage=groot.ap*.8;
+ const layers=friends.map(v=>{
+  const layer={hp:health};
+  (v.bark??=[]).push(layer);
+  fx('area',v.pos,v.pos,'#84ed87');
+  if(v!==groot)attackEffect(groot,v,true);
+  return {v,layer};
+ });
+ later(2.5,()=>{
+  for(const {v,layer} of layers)v.bark=v.bark.filter(x=>x!==layer);
+  for(const {v} of layers){
+   fx('area',v.pos,v.pos,'#b3e785');
+   for(const foe of units)if(foe.side!==groot.side&&foe.hp>0&&dist(v.pos,foe.pos)<=1)hit(groot,foe,damage,true);
+  }
+ });
+}
+function chargeSuit(u){
+ if(u.vibranium?.until>elapsed)return;
+ const state=u.vibranium={until:elapsed+2.5,rate:[.2,.3,.4][u.star-1],sources:new Map(),total:0};
+ fx('area',u.pos,u.pos,'#be78ff');
+ later(2.5,()=>{
+  if(u.vibranium!==state)return;
+  u.vibranium=null;
+  if(u.hp<=0||!state.total)return;
+  fx('area',u.pos,u.pos,'#ce85ff');
+  for(const [v,amount] of state.sources)if(v.hp>0&&v.side!==u.side){
+   fx('beam',u.pos,v.pos,'#ce85ff');
+   hit(u,v,amount,false,false,true,false,'return');
+  }
+ });
+}
 function shieldTotal(u){
- return (u.shield||0)+(u.cageUntil>elapsed?u.cageShield||0:0)+(u.starkUntil>elapsed?u.starkShield||0:0);
+ return barkTotal(u)+(u.shield||0)+(u.cageUntil>elapsed?u.cageShield||0:0)+(u.starkUntil>elapsed?u.starkShield||0:0);
 }
 function breakShield(u,amount){
  const cage=u.cageUntil>elapsed?u.cageShield||0:0,used=Math.min(cage,amount);
@@ -732,9 +789,13 @@ function breakShield(u,amount){
  }
  const stark=Math.min(u.starkUntil>elapsed?u.starkShield||0:0,amount-used);
  if(stark)u.starkShield-=stark;
- const other=Math.min(u.shield||0,amount-used-stark);
- if(other){u.shield-=other;if(!u.shield&&u.owner)explode(u)}
- return used+stark+other;
+ let remaining=amount-used-stark;
+ if(u.bark)for(const layer of u.bark){
+  const spent=Math.min(remaining,layer.hp);layer.hp-=spent;remaining-=spent;
+ }
+ const other=Math.min(u.shield||0,remaining);
+ if(other)u.shield-=other;
+ return amount-remaining+other;
 }
 function criticalMultiplier(u,chance){
  return 1.5+(has(u,15)?.1:0)+(has(u,33)?.4:0)+Math.max(0,chance-1);
@@ -747,7 +808,7 @@ function effectiveDefense(u,magic,enemies){
 function basicHit(a,b,multiplier=1,proc=false){
  return hit(a,b,a.atk*multiplier,false,true,proc);
 }
-function hit(a,b,n,magical,basic=false,proc=false,ignoreArmor=false){
+function hit(a,b,n,magical,basic=false,proc=false,ignoreArmor=false,fixed=null){
  const magic=!basic&&magical;
  if(b.hp<=0||below48(b))return 0;
  if(basic&&elapsed<a.orderUntilAlly)n*=1.15;
@@ -756,18 +817,38 @@ function hit(a,b,n,magical,basic=false,proc=false,ignoreArmor=false){
  n=modifyIncoming(a,b,n,basic,proc);if(n<=0)return 0;
  if(!basic&&!proc&&b.spellGuard){b.spellGuard=false;fx('label',b.pos,b.pos,'#aaffea','Bloqueio');return 0}if(basic&&!has(a,39)&&((b.id===59&&!proc&&(b.spider45=(b.spider45||0)+1)%4===0)||fightRandom()<b.dodge)){b.evade45=elapsed+.24;fx('label',b.pos,b.pos,'#93dfcd','Esquiva');return 0}
  if(powered){a.cageCharged=false;fx('area',a.pos,b.pos,'#ffd36d')}
- const critical=(!magic||has(a,33))&&fightRandom()<a.crit;
+ const sword=a.id===18&&!magic&&!proc;
+ if(sword&&a.nextCut){n*=1.15;a.nextCut=false}
+ const critical=!fixed&&(!magic||has(a,33))&&fightRandom()<a.crit;
  n=trait65Damage(a,b,n,magic,basic,proc);
  const raw=n*ramp47()*(a.quarry===b?[1,1.10,1.20,1.35][a.hunt]:1)*(magic?1+(a.intellect||0):a.physical)*(critical&&!has(b,17)?criticalMultiplier(a,a.crit):1)*(has(a,14)?(b.max>1600?1.45:1.2):1);
  const live=units.filter(v=>v.side!==b.side&&v.hp>0);
  let defense=effectiveDefense(b,magic,live);
  if(basic&&b.fracture){defense*=.45;b.fracture=false}
- let d=Math.max(1,Math.round(raw*100/(100+(ignoreArmor?0:defense))+1e-9));
+ let d=fixed?n:Math.max(1,Math.round(raw*100/(100+(ignoreArmor?0:defense))+1e-9));
  if(basic&&b.id===2)b.gamma=Math.min(10,(b.gamma||0)+1);
+ if(b.vulnerable?.until>elapsed)d=Math.round(d*(100+b.vulnerable.percent)/100);
+ const suit=b.vibranium;
+ if(suit?.until>elapsed&&d>0){
+  const held=Math.round(d*suit.rate);
+  d-=held;
+  // O retorno de outro traje não pode alimentar um ciclo de reflexos.
+  if(held&&fixed!=='return'&&a.side!==b.side){
+   suit.total+=held;suit.sources.set(a,(suit.sources.get(a)||0)+held);
+  }
+ }
  if(shieldTotal(b)>0)d-=breakShield(b,d);
- d=Math.min(b.hp,d);b.hp-=d;b.mana=Math.min(energyLimit(b),b.mana+5*(b.avenger?.energy||1));
+ d=Math.min(b.hp,d);b.hp-=d;
+ if(sword&&d>0){
+  if(basic)a.nextCut=true;
+  if(b.hp>0){
+   if(!b.bleed)fx('label',b.pos,b.pos,'#ff865d','Sangramento');
+   b.bleed={source:a,damage:[10,15,25][a.star-1],next:b.bleed?.next??elapsed+1,until:elapsed+4};
+  }
+ }
+ if(!fixed)b.mana=Math.min(energyLimit(b),b.mana+5*(b.avenger?.energy||1));
  if(d){b.heavy45=d>=b.max*.14;sfx45(b.armor>=45?'metal':'punch');if(basic&&!proc){a.basicDealt=(a.basicDealt||0)+d;if(critical&&!has(b,17))a.basicCrits=(a.basicCrits||0)+1}if(magic)a.magicDealt=(a.magicDealt||0)+d;else a.physicalDealt=(a.physicalDealt||0)+d;b.flashUntil=elapsed+.14;b.hitFrom=hex(a.pos).x<=hex(b.pos).x?1:-1;fx('label',b.pos,b.pos,magic?'#52baff':'#ff683b',Math.round(d)+(critical?'!':''));if(a.hp>0)healUnit(a,d*(a.leech+(a.hp<a.max*.5?(a.lowLeech||0):0)))}
- if(b.hp<=0){b.starkBurn=null;b.confusion=null}gearAfterHit(a,b,d,magic,basic,proc,critical);afterExpansionHit(a,b,d,basic,proc);finishHit45(a,b,d,proc);if(b.inSight&&(b.hp<=0||b.decoy))refreshHunt(1-b.side,b);if(b.hp<=0&&!b.decoy)dropComponent(b);trait65Hit(a,b,d,magic,basic,proc,critical&&!has(b,17));return d
+ if(b.hp<=0){b.vulnerable=null;b.vibranium=null;b.bleed=null;b.nextCut=false;b.starkBurn=null;b.confusion=null}gearAfterHit(a,b,d,magic,basic,proc,critical);afterExpansionHit(a,b,d,basic,proc);finishHit45(a,b,d,proc);if(b.inSight&&(b.hp<=0||b.decoy))refreshHunt(1-b.side,b);if(b.hp<=0&&!b.decoy)dropComponent(b);trait65Hit(a,b,d,magic,basic,proc,critical&&!has(b,17));return d
 }
 function basicAttack(u,t,foes){u.swingSide=(u.swings||0)%2;gearStartAttack(u,t,foes);onExpandedBasic(u,t,foes);const blast=u.id===17&&u.swings%4===0;attackEffect(u,t,false,[],()=>{const boosted=u.phaseCharge;
  if(boosted){u.phaseCharge=false;u.phaseVictim=null}
@@ -791,6 +872,7 @@ function scalingText(id,s,star=1){
   return '';
  }
  if(id===1)return 'Dano mágico por impacto · '+Math.round(starkForm({star}).impact*s.ap)+' antes da resistência mágica.';
+ if(id===5)return 'Redução de dano · '+[20,30,40][star-1]+'% por 2,5 s';
  if(id===2)return 'Dano físico · 210% a 525% do AD · ignora armadura.';
  return magicIds.has(id)?'Poder de habilidade (PH) · '+s.ap:'Ataque físico (AD) · '+s.atk;
 }
@@ -825,7 +907,17 @@ function castGamma(u,amount){
   for(const v of units.filter(v=>v.side!==u.side&&v.hp>0&&dist(center,v.pos)<=2))hit(u,v,damage,false,false,false,true);
  }}]});
 }
+function tickBleed(v){
+ const wound=v.bleed;if(!wound)return;
+ while(v.bleed===wound&&v.hp>0&&wound.next<=Math.min(elapsed,wound.until)+1e-8){
+  wound.next++;
+  // Dano periódico fixo, absorvido pelo escudo. Não dispara outro golpe da espada.
+  hit(wound.source,v,wound.damage,false,false,true,false,'bleed');
+ }
+ if(v.hp<=0||elapsed+1e-8>=wound.until)v.bleed=null;
+}
 function healUnit(u,amount){
+ if(u.bleed&&elapsed<u.bleed.until)amount*=.85;
  if(u.hp<=0||u.starkBurn&&elapsed<u.starkBurn.until)return;
  u.hp=Math.min(u.max,u.hp+amount*(1-Math.min(.7,overtime47()*.1)));
 }
@@ -858,7 +950,7 @@ function castStark(u,target){
   for(const foe of units)if(foe.hp>0&&foe.side!==u.side&&dist(foe.pos,v.pos)<=1)burnImpact(u,foe,amount);
  });
 }
-function cast(u,t,foes){sfx45('charge');const h=roster[u.id],a=h.action, friends=units.filter(v=>v.side===u.side&&v.hp>0),magical=magicIds.has(u.id),amt=(magical?u.ap:u.atk)*2.1*(isPhoenix(u)?1.15:1);u.mana=has(u,44)?20:0;u.manaLimit=h.energyCost;gearCast(u);if(u.spearCharges>0){u.spearCharges--;fx("beam",u.pos,t.pos,"#ffdb78");hit(u,t,u.ap*.65,true,false,true)}if(u.hp<=0)return;trait65Cast(u,t);u.anim='cast';u.motionStart=elapsed;u.motionTarget=t;u.releaseAt=null;u.strikeKind=strikeKind(u,true,t);u.end=elapsed+.52;fx('label',u.pos,u.pos,'#ffde75',skillName(u));
+function cast(u,t,foes){sfx45('charge');const h=roster[u.id],a=h.action, friends=units.filter(v=>v.side===u.side&&v.hp>0),magical=magicIds.has(u.id),amt=(magical?u.ap:u.atk)*2.1*(isPhoenix(u)?1.15:1);u.mana=has(u,44)?20:0;u.manaLimit=h.energyCost;gearCast(u);if(u.spearCharges>0){u.spearCharges--;fx("beam",u.pos,t.pos,"#ffdb78");hit(u,t,u.ap*.65,true,false,true)}if(u.hp<=0)return;trait65Cast(u,t);u.anim='cast';u.motionStart=elapsed;u.motionTarget=t;u.releaseAt=null;u.strikeKind=strikeKind(u,true,t);u.end=elapsed+(u.id===8?.82:.52);fx('label',u.pos,u.pos,'#ffde75',skillName(u));
  if(u.id===30){
   u.orderUntil=elapsed+5;
   fx('area',u.pos,u.pos,'#ffce59');
@@ -867,6 +959,19 @@ function cast(u,t,foes){sfx45('charge');const h=roster[u.id],a=h.action, friends
    fx('beam',u.pos,v.pos,'#ffd76a');fx('label',v.pos,v.pos,'#ffda78','+15%');
   }
   return
+ }
+ if(u.id===16){
+  const extra=foes.filter(v=>v!==t&&v.hp>0&&!below48(v)).sort((a,b)=>dist(a.pos,t.pos)-dist(b.pos,t.pos)||a.pos-b.pos).slice(0,2);
+  u.end=elapsed+.96;
+  attackEffect(u,t,true,extra,v=>{
+   const blocked=v.spellGuard||below48(v);
+   hit(u,v,amt,true);
+   if(blocked||v.hp<=0)return;
+   const percent=[15,20,30][u.star-1];
+   if(!(v.vulnerable?.until>elapsed&&v.vulnerable.percent>percent))v.vulnerable={percent,until:elapsed+3};
+   fx('label',v.pos,v.pos,'#ffae73','Vulnerável');
+  });
+  return;
  }
  if(u.summon){contain(u);return}
  if(u.id===1){castStark(u,t);return}
@@ -877,7 +982,9 @@ function cast(u,t,foes){sfx45('charge');const h=roster[u.id],a=h.action, friends
  if(castSignature(u,t,foes,friends))return;
  if(h.slug){castExpansion(u,t,foes,friends,amt);return}if(a==='drain'){for(let j=0;j<3;j++)later(j*.15,()=>{if(u.hp>0&&t.hp>0){attackEffect(u,t,true,[],v=>{const dealt=hit(u,v,amt/3,magical);if(u.hp>0)healUnit(u,dealt*.5)})}});return}
  if(a==='gamma'){castGamma(u,amt);return}if(a==='bamf'){castBamf(u,foes,amt);return}
- if(a==='groot'||a==='protect'||a==='taunt'){const targets=a==='groot'?friends.filter(v=>v!==u&&dist(v.pos,u.pos)<=1):a==='protect'?[friends.sort((x,y)=>x.hp/x.max-y.hp/y.max)[0]]:[u];for(const v of targets){v.shieldSkill=a;v.shield=Math.round(amt*1.5);v.until=elapsed+4;v.owner=a==='groot'?u:null;attackEffect(u,v,true);fx('area',v.pos,v.pos,'#84e5ce')}if(a==='taunt')u.mark=elapsed+3;return}
+ if(a==='groot'){growShields(u,friends,Math.round(amt*1.5));return}
+ if(u.id===5){chargeSuit(u);return}
+ if(a==='protect'||a==='taunt'){const targets=a==='protect'?[friends.sort((x,y)=>x.hp/x.max-y.hp/y.max)[0]]:[u];for(const v of targets){v.shieldSkill=a;v.shield=Math.round(amt*1.5);v.until=elapsed+4;attackEffect(u,v,true);fx('area',v.pos,v.pos,'#84e5ce')}if(a==='taunt')u.mark=elapsed+3;return}
  if(a==='dash'){t=foes.slice().sort((x,y)=>x.hp-y.hp)[0];const n=neighbors(t.pos).find(n=>!units.some(v=>v.hp>0&&v.pos===n));if(n!=null){beginDisplacement(u,n)}}
  if(a==='pull'){t=foes.slice().sort((x,y)=>dist(u.pos,y.pos)-dist(u.pos,x.pos))[0];const n=neighbors(u.pos).find(n=>!units.some(v=>v.hp>0&&v.pos===n));if(n!=null){beginDisplacement(t,n)}}
  let targets=[t];if(['storm','slam','burst'].includes(a))targets=foes.filter(v=>dist(v.pos,t.pos)<=1);if(a==='chain')targets=foes.slice(0,3);
@@ -923,10 +1030,10 @@ function tick(dt){
 
  trait65Tick();
  if(elapsed>=3){refreshHunt(0);refreshHunt(1)}
- for(const v of units){advanceDive48(v);tickStarkBurn(v);uniquePulse45(v)}
+ for(const v of units){advanceDive48(v);tickStarkBurn(v);tickBleed(v);uniquePulse45(v)}
  for(const e of effects)if(e.kind==='strike'&&!e.played45&&e.t<=elapsed){e.played45=true;sfx45(e.weapon,e.source?.id)}
  for(const e of [...effects])if(e.events)while(e.events.length&&e.events[0].at<=elapsed)e.events.shift().apply();
- effects=effects.filter(e=>e.end>elapsed);for(const u of units){if(u.phaseStart!=null)continue;gearPulse(u);if(has(u,18)&&u.hp>0&&elapsed>=(u.flareAt??2.5)){u.flareAt=elapsed+2.5;const t=units.find(v=>v.side!==u.side&&v.hp>0&&dist(u.pos,v.pos)<=2);if(t)hit(u,t,40,true,false,true)}if(u.shield&&elapsed>=u.until)explode(u);if(u.hp<=0||u.stun>elapsed||u.seed45||u.return45)continue;const enemies=units.filter(v=>v.side!==u.side&&v.hp>0&&!below48(v));
+ effects=effects.filter(e=>e.end>elapsed);for(const u of units){if(u.phaseStart!=null)continue;gearPulse(u);if(has(u,18)&&u.hp>0&&elapsed>=(u.flareAt??2.5)){u.flareAt=elapsed+2.5;const t=units.find(v=>v.side!==u.side&&v.hp>0&&dist(u.pos,v.pos)<=2);if(t)hit(u,t,40,true,false,true)}if(u.shield&&elapsed>=u.until){u.shield=0;u.shieldSkill=null}if(u.hp<=0||u.stun>elapsed||u.seed45||u.return45)continue;const enemies=units.filter(v=>v.side!==u.side&&v.hp>0&&!below48(v));
  if(!enemies.length)continue;
  const forced=u.phaseCharge&&enemies.includes(u.phaseVictim)?u.phaseVictim:forcedTarget(u,enemies);
  const rotation=forced?.summon&&forced.tauntUntil>elapsed?null:confusionTargets(u);
@@ -943,20 +1050,24 @@ function hurt(p,n){p.hp=Math.max(0,p.hp-n);if(!p.hp)p.pieces=[]}
 function finishHydra(win){
  if(!win)hurt(me,2);const income=settleIncome(null).total;round++;
 
- if(!room.playing)players.slice(1).forEach(recruitBot);
- enemy=round<=3?hydraWave(round):players.find(p=>p!==me);if(!locked)draw();units=[];effects=[];
+ const rivals=players.filter(p=>p!==me&&p.hp>0);
+ if(!room.playing)rivals.forEach(recruitBot);
+ enemy=hydraRound(round)?hydraWave(round):rivals[(round-4)%rivals.length]||enemy;
+ units=[];effects=[];
+ if(!me.hp&&!room.playing){phase='end';finished=true;update();msg('Agente eliminado pela Hydra.');return}
+ if(!locked&&me.hp)draw();
  if(room.playing&&room.timed){
-  phase='intermission';room.request={path:'hydra',round};pollRoom();
+  phase='intermission';room.request={path:'hydra',round,win};pollRoom();
  }else beginPlanning();
  update();msg((win?'Vitória':'Recuo')+' contra a Hydra · +'+income+' créditos e +2 XP. '+(round===4?'Os duelos entre agentes começaram.':''));}
-function finish(){if(room.battle){onlineOutcome();return}const score=s=>units.filter(v=>v.side===s).reduce((a,v)=>a+v.hp,0),win=score(0)>score(1);if(round<=3){finishHydra(win);return}hurt(win?enemy:me,5+Math.floor(round/4)+units.filter(v=>v.side===(win?0:1)&&v.hp>0).length);enemy.result=!win;const others=players.slice(1).filter(p=>p!==enemy&&p.hp>0).sort(()=>Math.random()-.5);for(let i=0;i+1<others.length;i+=2){const power=p=>board(p).reduce((n,u)=>n+stats(u).hp*(1+.12*equipment(u).length),0)*(1+.08*Object.entries(countTraits(p)).reduce((s,[name,n])=>s+tier(name,{[name]:n}),0))*(.7+Math.random()*.6);const a=others[i],b=others[i+1];a.result=power(a)>power(b);b.result=!a.result;hurt(a.result?b:a,6+Math.floor(round/4))}
+function finish(){if(room.battle){onlineOutcome();return}const score=s=>units.filter(v=>v.side===s).reduce((a,v)=>a+v.hp,0),win=score(0)>score(1);if(hydraRound(round)){finishHydra(win);return}hurt(win?enemy:me,5+Math.floor(round/4)+units.filter(v=>v.side===(win?0:1)&&v.hp>0).length);enemy.result=!win;const others=players.slice(1).filter(p=>p!==enemy&&p.hp>0).sort(()=>Math.random()-.5);for(let i=0;i+1<others.length;i+=2){const power=p=>board(p).reduce((n,u)=>n+stats(u).hp*(1+.12*equipment(u).length),0)*(1+.08*Object.entries(countTraits(p)).reduce((s,[name,n])=>s+tier(name,{[name]:n}),0))*(.7+Math.random()*.6);const a=others[i],b=others[i+1];a.result=power(a)>power(b);b.result=!a.result;hurt(a.result?b:a,6+Math.floor(round/4))}
  const {total:income,interest}=settleIncome(win);round++;beginPlanning();const live=players.slice(1).filter(p=>p.hp>0);
- if(!live.length||!me.hp){phase='end';finished=true;msg(me.hp?'Vitória! Seu agente venceu a simulação.':'Agente eliminado. Clique em Nova partida para tentar de novo.')}else{live.forEach(recruitBot);enemy=live[(oppIndex+round-1)%live.length];if(!locked)draw();if(round%3===0)grant(rollHydraComponent());msg((win?'Vitória':'Derrota')+' contra '+players[oppIndex].name+' · +'+income+' créditos de renda ('+interest+' de juros) · +2 XP.')}units=[];effects=[];update()}
+ if(!live.length||!me.hp){phase='end';finished=true;msg(me.hp?'Vitória! Seu agente venceu a simulação.':'Agente eliminado. Clique em Nova partida para tentar de novo.')}else{live.forEach(recruitBot);enemy=hydraRound(round)?hydraWave(round):live[(oppIndex+round-1)%live.length];if(!locked)draw();if(round%3===0&&!hydraRound(round))grant(rollHydraComponent());msg((win?'Vitória':'Derrota')+' contra '+players[oppIndex].name+' · +'+income+' créditos de renda ('+interest+' de juros) · +2 XP.')}units=[];effects=[];update()}
 function pathHex(x,y){ctx.beginPath();for(const [i,[dx,dy]] of [[0,-34],[45,-17],[45,17],[0,34],[-45,17],[-45,-17]].entries()){if(!i)ctx.moveTo(x+dx*(62+(y-97)/46.8*2.3)/90,y+dy*.92);else ctx.lineTo(x+dx*(62+(y-97)/46.8*2.3)/90,y+dy*.92)}ctx.closePath()}
 let previewHero=null,previewStar=1,previewAnim='idle';
 function previewSize51(id,star){
  const base=actorSize(id,star);
- const scale=.86;
+ const scale=Math.min(.86,79/base.visible);
  return {side:base.side*scale,foot:base.foot*scale,visible:base.visible*scale};
 }
 function drawPreview(ms){
@@ -972,11 +1083,17 @@ function drawPreview(ms){
  const close=hero.range<=1||contactKinds.has(weapon);
  const lap=(ms%4000)/2000,sx=run?42+138*(lap<1?lap:2-lap):close&&atk?91:53,sy=85;
  const tx=close?151:199;
- g.fillStyle='#253748';g.fillRect(0,0,c.width,c.height);g.fillStyle='#53695c';g.fillRect(0,84,c.width,2);g.save();g.translate(sx,sy);if(run&&lap>=1)g.scale(-1,1);drawCombatPose(g,preview,mode,f,previewSize51(previewHero,previewStar),run?ms/1000:cycle,0);g.restore();
- if(atk&&weapon!=='guard'){g.save();g.translate(tx,85);g.scale(-1,1);g.drawImage(sprite(33,'idle',Math.floor(ms/100)%framesFor(33)),-38,-73,78,78);g.restore()}
+ const jet=previewHero===16&&ability;
+ if(jet)preview.releaseAt=.34;
+ g.fillStyle='#253748';g.fillRect(0,0,c.width,c.height);g.fillStyle='#53695c';g.fillRect(0,84,c.width,2);g.save();g.translate(sx,sy-(jet?jetHeight(cycle)*.48:0));if(run&&lap>=1)g.scale(-1,1);drawHeroPose(g,preview,mode,f,previewSize51(previewHero,previewStar),run?ms/1000:cycle,0);g.restore();
+ if(jet){
+  for(const [x,y] of [[203,58],[230,36],[229,88]]){
+   g.save();g.translate(x,y);g.scale(-1,1);g.drawImage(sprite(33,'idle',0),-17,-32,34,34);g.restore();
+  }
+ }else if(atk&&weapon!=='guard'){g.save();g.translate(tx,85);g.scale(-1,1);g.drawImage(sprite(33,'idle',Math.floor(ms/100)%framesFor(33)),-38,-73,78,78);g.restore()}
  if(atk){
-  const starts=weapon==='starkMissile'?[.2,.35,.5]:[.25],duration=weapon==='starkMissile'?.34:contactKinds.has(weapon)?.28:.56;
-  for(const launch of starts)if(cycle>=launch&&cycle<launch+duration)paintStrike(g,{weapon,source:preview,actorId:previewHero,path:[0,1],ability:previewAnim==='cast',t:launch,end:launch+duration,color:roster[previewHero].b},cycle,n=>({x:n&&weapon!=='guard'?tx:sx+5,y:n?70:85}));
+  const starts=jet?[.34]:weapon==='starkMissile'?[.2,.35,.5]:[.25],duration=weapon==='starkMissile'?.34:contactKinds.has(weapon)?.28:previewHero===8&&!ability?.19:.56;
+  for(const launch of starts)if(cycle>=launch&&cycle<launch+duration)paintStrike(g,{weapon,source:preview,actorId:previewHero,path:jet?[0,1,2,3]:[0,1],ability:previewAnim==='cast',t:launch,end:launch+duration,color:roster[previewHero].b},cycle,n=>jet&&n?{x:n===1?203:230,y:[0,88,66,118][n]}:({x:n&&weapon!=='guard'?tx:sx+5,y:n?70:85}));
   if(weapon==='starkSiege'&&cycle<1){g.strokeStyle='#8ce3ec';g.lineWidth=2;g.beginPath();g.ellipse(sx,46,35,37,0,0,Math.PI*2);g.stroke()}
  }
 
@@ -1059,6 +1176,9 @@ function frame(ms){refreshSheet(ms);if(mobileScreen.matches&&ms-last<frameInterv
   if(phase==='fight'&&delay&&u.hp>0)y-=Math.sin(Math.PI*Math.min(1,delay/.6))*8;
   if(anim==='run'&&u.id===2)y-=10*Math.abs(Math.sin(elapsed*6));
  }
+ if(u.id===16&&anim==='cast'){
+  y-=jetHeight(elapsed-u.motionStart);bodies.at(-1).y=y;
+ }
  ctx.save();ctx.translate(x,y-(u.jumpAt!=null&&elapsed-u.jumpAt<.48?48*Math.sin(Math.PI*(elapsed-u.jumpAt)/.48):0));ctx.scale((field.clientHeight/600)/(field.clientWidth/1000),1);
  const dome=phase==='fight'&&!u.seed45&&shieldFrame(u,size.visible);
  if(dome)drawShieldDome(ctx,0,dome.y,dome.r,dome.t,dome.tint,false,dome.alpha);
@@ -1078,7 +1198,7 @@ function frame(ms){refreshSheet(ms);if(mobileScreen.matches&&ms-last<frameInterv
   if(elapsed<u.orderUntilAlly){
    ctx.save();ctx.strokeStyle='#ffcd59';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,-2,18,6,0,0,7);ctx.stroke();ctx.restore()
   }
-  drawCombatPose(ctx,u,anim,f,size,elapsed,aim)
+  drawHeroPose(ctx,u,anim,f,size,elapsed,aim)
  }
  ctx.restore();
  if(dome)drawShieldDome(ctx,0,dome.y,dome.r,dome.t,dome.tint,true,dome.alpha);
@@ -1089,7 +1209,13 @@ function frame(ms){refreshSheet(ms);if(mobileScreen.matches&&ms-last<frameInterv
   if(top>=4&&top<580&&!bars52.some(b=>Math.abs(b.x-x)<58&&b.top<top+height&&top<b.top+b.height)){by=top;break}
  }
  bodies.at(-1).barY=by;bars52.push({x,top:by,height});
- drawVitals(u,x,by);teamVisual(u,x,y,by);equipment(u).slice(0,3).forEach((id,i)=>{const icon=gearArt[id];if(icon.complete&&icon.naturalWidth)ctx.drawImage(icon,x-18+i*13,by+11,12,12)});
+ drawVitals(u,x,by);
+ if(u.vulnerable?.until>elapsed){
+  ctx.strokeStyle='#ffad64';ctx.lineWidth=2;ctx.beginPath();
+  for(const off of [0,5]){ctx.moveTo(x+23,by+off);ctx.lineTo(x+28,by+off+4);ctx.lineTo(x+33,by+off)}
+  ctx.stroke();
+ }
+ teamVisual(u,x,y,by);equipment(u).slice(0,3).forEach((id,i)=>{const icon=gearArt[id];if(icon.complete&&icon.naturalWidth)ctx.drawImage(icon,x-18+i*13,by+11,12,12)});
  if(u.id===46||u.id===65){ctx.fillStyle='#fdd584';ctx.font='bold 10px Georgia';ctx.fillText(u.id===46?((u.casts||0)%2?'❄':'☀'):((u.casts||0)%2?'☽':'☾'),x+21,by+8)}
  ctx.globalAlpha=1;if(u.promoted&&Date.now()-u.promoted<1900){ctx.fillStyle='#ffe18e';ctx.textAlign='center';ctx.font='bold 15px Georgia';ctx.fillText('Evolução '+u.star+'★',x,by-15);ctx.textAlign='left'}}
  for(const e of effects){if(e.kind==='timer')continue;if(e.kind==='strike'){paintStrike(ctx,e,elapsed);continue}const a=hex(e.a),b=hex(e.b),k=(elapsed-e.t)/(e.end-e.t);ctx.save();ctx.globalAlpha=1-k;ctx.strokeStyle=e.color;ctx.fillStyle=e.color;if(e.kind==='label'){ctx.font=/^\d+!$/.test(e.value)?'900 18px Consolas':'bold 13px Consolas';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#20202c';ctx.strokeText(e.value,b.x,b.y-35-k*26);ctx.fillText(e.value,b.x,b.y-35-k*26)}else if(e.kind==='contact'){ctx.lineWidth=2;for(let j=0;j<6;j++){const angle=j*Math.PI/3-.35;ctx.beginPath();ctx.moveTo(b.x+Math.cos(angle)*(4+8*k),b.y-30+Math.sin(angle)*(4+8*k));ctx.lineTo(b.x+Math.cos(angle)*(10+13*k),b.y-30+Math.sin(angle)*(10+13*k));ctx.stroke()}}else if(e.kind==='warning'){ctx.globalAlpha=.5+.4*Math.sin(k*16);ctx.strokeStyle='#ff7946';ctx.setLineDash([6,3]);ctx.beginPath();ctx.ellipse(b.x,b.y,54-12*k,35-8*k,0,0,7);ctx.stroke()}else if(e.kind==='gamma'){const wave=(elapsed-e.t-.48)/.38;if(wave>=0){ctx.globalAlpha=1-wave;ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(b.x,b.y,4+173*wave,3+98*wave,0,0,7);ctx.stroke()}}else if(e.kind==='beam'){ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(a.x+(b.x-a.x)*k,a.y-18+(b.y-a.y)*k);ctx.lineTo(a.x+(b.x-a.x)*Math.min(1,k+.3),a.y-18+(b.y-a.y)*Math.min(1,k+.3));ctx.stroke()}else{ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(b.x,b.y,35*k+2,20*k+2,0,0,7);ctx.stroke()}ctx.restore()}
@@ -1128,7 +1254,7 @@ function energyHover(){
  }
  barTipActive=true;return true
 }
-function hover(e){if(recipePanel||pinnedHero)return;barPointer={x:e.clientX,y:e.clientY};if(energyHover())return;if(carry?.moving)return hideTip();point=hitPos(e);if(heldItem)return previewEquip(me.pieces.find(v=>v.pos<28&&v.pos===point-42),e.clientX,e.clientY);if(point==null)return deferHeroClose();let u=phase==='fight'?units.find(v=>v.hp>0&&v.pos===point):boardInspection(point)?.[0];if(u)tooltip(u,e.clientX,e.clientY);else deferHeroClose()}
+function hover(e){if(recipePanel||pinnedHero)return;if(!itemFocus.hidden&&!heldItem)return;barPointer={x:e.clientX,y:e.clientY};if(energyHover())return;if(carry?.moving)return hideTip();const battleUnit=phase==='fight'?battleInspection(e)?.[0]:null;point=battleUnit?.pos??hitPos(e);if(heldItem){const receiver=me.pieces.find(v=>v.pos<28&&v.pos===point-42);if(receiver)closeItemFocus();return previewEquip(receiver,e.clientX,e.clientY)}if(point==null)return deferHeroClose();let u=phase==='fight'?battleUnit:boardInspection(point)?.[0];if(u)tooltip(u,e.clientX,e.clientY);else deferHeroClose()}
 function overSale(e){
  if(!carry?.moving||!carry.unit||phase!=='prep'||!me.pieces.includes(carry.unit)||carry.unit.pos!==carry.from)return false;
  const cards=$('cards'),r=cards.getBoundingClientRect();
@@ -1157,8 +1283,9 @@ $('catalog').onclick=()=>{
  for(const h of playable){
   const b=document.createElement('button');b.type='button';b.className='heroentry';
   b.dataset.search=normalize([h.name,combatProfile(h.i).role,...h.teams.map(i=>teams[i])].join(' '));
+  b.style.setProperty('--price',coins[h.cost-1]);b.dataset.price=h.cost;
   b.onclick=()=>inspectHero(h.i);
-  b.innerHTML='<img src="'+heroPortraitURL(h.i)+'" alt="" loading="lazy"><strong>'+h.name+'</strong><span class="catalogCost" aria-label="Custo '+h.cost+'">'+uiIcon('coins')+' '+h.cost+'</span>';
+  b.innerHTML='<img src="'+heroPortraitURL(h.i)+'" alt="" loading="lazy"><strong>'+h.name+'</strong><span class="catalogCost" aria-label="Preço na loja de '+h.cost+' de ouro">'+uiIcon('coins')+' '+h.cost+'</span>';
   grid.append(b);
  }
  filters52(panel,grid,normalize);
@@ -1179,7 +1306,7 @@ function armorIcon(u){
  return '<span aria-hidden="true" style="display:inline-block;vertical-align:middle;width:48px;height:48px;background-image:url(arcade-1.png?v=stark14);background-size:3600% 400%;background-position:'+offset+'% 0%;image-rendering:pixelated"></span>';
 }
 function inspectHero(id,star=1){
- const h=roster[id],u={id,star};previewHero=id;previewStar=star;previewAnim='idle';$('inside').innerHTML='<button id="backHeroes">Voltar aos heróis</button><h2>'+heroName(u)+'</h2>'+(id===1?'<div class="poseButtons armorForms">'+starkForms.map((form,i)=>'<button data-star="'+(i+1)+'" aria-pressed="'+(i+1===star)+'">'+(i+1)+'★ '+form.name.replace('Homem de Ferro · ','')+'</button>').join('')+'</div>':'')+'<div>'+traitsOf(h,true)+'</div><canvas id="motion" width="768" height="288"></canvas><div class="poseButtons"></div><h3>'+skillName(u)+'</h3><p>'+skillMarkup(u)+'</p><p class="energyText">Custo: '+h.energyCost+' de Energia.</p><p>'+combatText(scalingText(id,stats(u),star))+'</p><p><b>'+combatProfile(id).role+'</b> · '+roleHint(id)+'</p><p>Preço na loja: '+h.cost+' créditos.</p>'+levelsTable(id)+'<p>3 cópias → 2★ · 9 cópias → 3★. A cada estrela, a Vida, o AD e o PH base são multiplicados por 1,65.</p>';
+ const h=roster[id],u={id,star};previewHero=id;previewStar=star;previewAnim='idle';$('inside').innerHTML='<button id="backHeroes">Voltar aos heróis</button><h2 class="catalogHeroTitle">'+heroName(u)+costBadge(h)+'</h2>'+(id===1?'<div class="poseButtons armorForms">'+starkForms.map((form,i)=>'<button data-star="'+(i+1)+'" aria-pressed="'+(i+1===star)+'">'+(i+1)+'★ '+form.name.replace('Homem de Ferro · ','')+'</button>').join('')+'</div>':'')+'<div>'+traitsOf(h,true)+'</div><canvas id="motion" width="768" height="288"></canvas><div class="poseButtons"></div><h3>'+skillName(u)+'</h3><p>'+skillMarkup(u)+'</p><p class="energyText">Custo: '+h.energyCost+' de Energia.</p><p>'+combatText(scalingText(id,stats(u),star))+'</p><p><b>'+combatProfile(id).role+'</b> · '+roleHint(id)+'</p>'+levelsTable(id)+'<p>3 cópias → 2★ · 9 cópias → 3★. A cada estrela, a Vida, o AD e o PH base são multiplicados por 1,65.</p>';
  $('backHeroes').onclick=()=>{previewHero=null;$('catalog').click()};for(const b of $('inside').querySelectorAll('[data-star]'))b.onclick=()=>inspectHero(id,Number(b.dataset.star));const group=$('inside').querySelector('.poseButtons:not(.armorForms)');
  for(const [mode,label] of [['idle','Descanso'],['run','Corrida'],['attack','Ataque'],['cast','Habilidade']]){const b=document.createElement('button');b.textContent=label;b.setAttribute('aria-pressed',String(mode===previewAnim));b.onclick=()=>{previewAnim=mode;for(const el of group.children)el.setAttribute('aria-pressed',String(el===b))};group.append(b)}
 }
@@ -1189,7 +1316,7 @@ $('deploy').onclick=()=>{init();document.body.classList.remove('inLobby');msg('R
 
 function tutorial(){
  resetBarHover();hideTip();previewHero=null;
- $('inside').innerHTML='<h2>Como jogar</h2><ol class="lessons"><li><b>Posicione.</b> Arraste seus heróis para as quatro fileiras inferiores. Brutamontes na frente, atiradores atrás.</li><li><b>Recrute.</b> Três cópias iguais dão 2 estrelas. Nove dão 3. Cada 10 de ouro guardado rende 1 de juros, até 5. Passe o mouse ou toque nas moedas para prever a próxima renda.</li><li><b>Equipe.</b> Recolha os componentes da Hydra com o cursor ou toque. Junte dois no mesmo herói para criar um item.</li><li><b>Inicie.</b> Toque em <b>Batalha!</b> quando terminar de organizar a equipe. Online, a rodada começa quando todos confirmarem.</li><li><b>Combata.</b> Todo ataque básico causa dano físico, inclusive o dos magos. A armadura reduz esse dano. Energia cheia ativa a habilidade. Depois de três rodadas da Hydra, enfrente os outros agentes.</li><li><b>Prorrogação.</b> Aos 30 s, o dano e a velocidade de ataque sobem e a cura diminui por até 15 s. O resultado dura 5 s.</li></ol><details class="moreRules"><summary>Controles e loja</summary><p>Atualizar a loja custa 2 de ouro. Comprar 4 XP custa 4 de ouro. Subir de nível libera vagas e altera as chances de cada custo.</p><p>'+(mobileScreen.matches?'Segure um herói para ver a ficha ou um componente para ver as receitas. Toque na sinergia para consultar os bônus.':'Use D para atualizar e F para comprar XP. Clique com o botão direito em um herói para ver a ficha ou em um item para consultar as receitas.')+' Arraste um herói até a loja para vendê-lo.</p></details><details class="moreRules"><summary>Economia e estratégias</summary><p>Você começa com 3 de ouro. A renda base de 1-2 até 2-2 é 2, 2, 3, 4 e 5. Depois fica em 5. Você ganha 2 XP por rodada até o nível 10.</p><p>Vencer um agente dá 1 antes dos juros. Com 29, uma vitória rende juros sobre 30. De 2 a 4 vitórias ou derrotas seguidas dão mais 1, 5 dão 2 e 6 ou mais dão 3. A Hydra preserva a sequência.</p><p><b>Slow Roll.</b> Gaste apenas o que passar de 50. Para buscar heróis de custo 1, 2 ou 3, tente os níveis 5, 6 ou 7, respectivamente. Cada loja disputa cópias com os outros agentes. Vender devolve as cópias e pode aumentar seus juros.</p><p><b>Fast 8.</b> Se estiver forte, guarde ouro para XP. Mire nível 4 em 2-1, 5 em 2-5, 6 em 3-2, 7 em 3-5 e 8 perto de 4-2. Reserve ouro para procurar heróis de custo 4.</p><p><b>Fast 9.</b> Com boa vida, suba ao 9 para buscar custo 5. A chance passa de 3% para 15%.</p><p><b>Rolldown.</b> Com pouca vida, use a reserva para fortalecer o time antes de ser eliminado. Cada inimigo que você derruba reduz a perda de vida.</p></details><div id="tutorialLinks"></div>';
+ $('inside').innerHTML='<h2>Como jogar</h2><ol class="lessons"><li><b>Posicione.</b> Arraste seus heróis para as quatro fileiras inferiores. Brutamontes na frente, atiradores atrás.</li><li><b>Hydra.</b> Depois das três rodadas iniciais, os reforços retornam em 2-7, 3-7 e ao final de cada etapa seguinte. Recolha os componentes que caírem. A sequência de duelos é preservada.</li><li><b>Recrute.</b> Três cópias iguais dão 2 estrelas. Nove dão 3. Cada 10 de ouro guardado rende 1 de juros, até 5. Passe o mouse ou toque nas moedas para prever a próxima renda.</li><li><b>Equipe.</b> Recolha os componentes da Hydra com o cursor ou toque. Junte dois no mesmo herói para criar um item.</li><li><b>Inicie.</b> Toque em <b>Batalha!</b> quando terminar de organizar a equipe. Online, a rodada começa quando todos confirmarem.</li><li><b>Combata.</b> Todo ataque básico causa dano físico, inclusive o dos magos. A armadura reduz esse dano. Energia cheia ativa a habilidade. Depois de três rodadas da Hydra, enfrente os outros agentes.</li><li><b>Prorrogação.</b> Aos 30 s, o dano e a velocidade de ataque sobem e a cura diminui por até 15 s. O resultado dura 5 s.</li></ol><details class="moreRules"><summary>Controles e loja</summary><p>Atualizar a loja custa 2 de ouro. Comprar 4 XP custa 4 de ouro. Subir de nível libera vagas e altera as chances de cada custo.</p><p>'+(mobileScreen.matches?'Segure um herói para ver a ficha. Toque no item para ler o efeito ou segure para ver as receitas. Toque na sinergia para consultar os bônus.':'Use D para atualizar e F para comprar XP. Clique com o botão direito em um herói para ver a ficha. Em um item, o botão esquerdo mostra o efeito e o direito abre as receitas.')+' A borda do retrato indica o preço de uma cópia, de 1 a 5 de ouro. Arraste um herói até a loja para vendê-lo.</p></details><details class="moreRules"><summary>Economia e estratégias</summary><p>Você começa com 3 de ouro. A renda base de 1-2 até 2-2 é 2, 2, 3, 4 e 5. Depois fica em 5. Você ganha 2 XP por rodada até o nível 10.</p><p>Vencer um agente dá 1 antes dos juros. Com 29, uma vitória rende juros sobre 30. De 2 a 4 vitórias ou derrotas seguidas dão mais 1, 5 dão 2 e 6 ou mais dão 3. A Hydra preserva a sequência.</p><p><b>Slow Roll.</b> Gaste apenas o que passar de 50. Para buscar heróis de custo 1, 2 ou 3, tente os níveis 5, 6 ou 7, respectivamente. Cada loja disputa cópias com os outros agentes. Vender devolve as cópias e pode aumentar seus juros.</p><p><b>Fast 8.</b> Se estiver forte, guarde ouro para XP. Mire nível 4 em 2-1, 5 em 2-5, 6 em 3-2, 7 em 3-5 e 8 perto de 4-2. Reserve ouro para procurar heróis de custo 4.</p><p><b>Fast 9.</b> Com boa vida, suba ao 9 para buscar custo 5. A chance passa de 3% para 15%.</p><p><b>Rolldown.</b> Com pouca vida, use a reserva para fortalecer o time antes de ser eliminado. Cada inimigo que você derruba reduz a perda de vida.</p></details><div id="tutorialLinks"></div>';
  for(const [id,label] of [['catalog','Heróis'],['armory','Itens'],['guide','Sinergias'],['config','Agente e arena']]){
  const b=document.createElement('button');b.textContent=label;b.onclick=()=>{$('modal').close();$(id).click()};$('tutorialLinks').append(b)
  }
@@ -1286,7 +1413,7 @@ function heroHead41(u,owner){
  const h=roster[u.id],role=u.summon?'Sentinela':h.npc?'Hydra':combatProfile(u.id).role;
  
  const portrait=u.summon?'<span class="s41bot" style="background-size:185%;background-position:50% 5%;background-image:url('+(heroHead41.botImage??=sprite(98,'idle',0).toDataURL())+')"></span>':u.id===1&&u.star>1?armorIcon(u):portrait63(u.id);
- return '<button type="button" class="sheetClose" aria-label="Fechar ficha">×</button><header class="s41head" style="--rarity:'+(coins[h.cost-1]||'#b49adb')+'"><div class="s41art">'+portrait+'</div><div><div class="s41legend">'+role+'</div><strong>'+heroName(u)+'</strong><div class="s41rank">'+(h.npc?'':('★'.repeat(u.star||1)+'<span>'+uiIcon('coins')+h.cost+'</span>'))+'</div></div></header><div class="s41traits">'+traitsOf(h,true,withEmblems(u))+'</div>';
+ return '<button type="button" class="sheetClose" aria-label="Fechar ficha">×</button><header class="s41head" style="--rarity:'+(coins[h.cost-1]||'#b49adb')+'"><div class="s41art">'+portrait+'</div><div><div class="s41legend">'+role+'</div><strong>'+heroName(u)+'</strong><div class="s41rank">'+(h.npc||u.summon?'':'★'.repeat(u.star||1)+costBadge(h))+'</div></div></header><div class="s41traits">'+traitsOf(h,true,withEmblems(u))+'</div>';
 }
 
 
@@ -1380,7 +1507,8 @@ function uniqueState45(u){
  if(u.max==null)return '';
  switch(u.id){
  case 9:return 'Regeneração · '+Math.round(u.max*.02)+' de Vida/s';
- case 5:return 'Energia cinética · '+Math.floor(u.kinetic45||0)+' / '+Math.ceil(u.max*.075);
+ case 5:if(u.vibranium)return 'Vibranium · −'+Math.round(u.vibranium.rate*100)+'% · '+u.vibranium.total+' absorvido';
+  return 'Energia cinética · '+Math.floor(u.kinetic45||0)+' / '+Math.ceil(u.max*.075);
  case 4:return 'Digno · '+(u.worthy45||0)+'/5';
  case 59:return 'Sentido Aranha · '+((u.spider45||0)%4)+'/4';
  case 17:return 'Arsenal · '+(u.swings%4)+'/4';
@@ -1513,7 +1641,7 @@ function previewDive48(g,ms){
  const attack=t>=diveEnd48&&t<diveEnd48+.56;
  const actor={id:11,range:1,star:previewStar,phaseStart:0,motionStart:attack?diveEnd48:0,end:attack?diveEnd48+.56:diveEnd48,releaseAt:hitAt,strikeKind:attack?'brawl':'phase'};
  g.save();g.translate(emerged?204:53,85);if(emerged)g.scale(-1,1);
- drawCombatPose(g,actor,t<diveEnd48?'cast':attack?'attack':'idle',Math.floor(t*12),previewSize51(previewHero,previewStar),t,0);g.restore();
+ drawHeroPose(g,actor,t<diveEnd48?'cast':attack?'attack':'idle',Math.floor(t*12),previewSize51(previewHero,previewStar),t,0);g.restore();
  if(t>=hitAt&&t<hitAt+.23)paintStrike(g,{weapon:'brawl',actorId:11,path:[0,1],ability:false,t:hitAt,end:hitAt+.23,color:'#ffe177'},t,n=>({x:n?target:204,y:68}));
 }
 

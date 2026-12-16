@@ -1,5 +1,5 @@
 from pathlib import Path
-import argparse, functools, hashlib, json, os, re, secrets, sys, threading, time, webbrowser
+import argparse, functools, hashlib, json, os, re, secrets, sys, threading, time
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit
 
@@ -12,6 +12,10 @@ class ArenaServer(ThreadingHTTPServer):
     request_queue_size = 128
 
 class Handler(SimpleHTTPRequestHandler):
+    def log_message(self, fmt, *args):
+        if sys.stderr is not None:
+            super().log_message(fmt, *args)
+
     def reply(self, status, obj):
         data = json.dumps(obj).encode()
         self.send_response(status)
@@ -48,22 +52,59 @@ class Handler(SimpleHTTPRequestHandler):
         except (ValueError, TypeError, UnicodeError):
             self.reply(400, {"error":"Pedido inválido."})
 
-if __name__ == "__main__":
-    parser=argparse.ArgumentParser()
-    parser.add_argument("--port",type=int,default=4188)
-    parser.add_argument("--no-browser",action="store_true")
-    args=parser.parse_args()
+def run_desktop(server, url):
+    import subprocess
+    app = Path(sys._MEIPASS) / "desktop" / "Janela.exe"
+    worker = threading.Thread(target=server.serve_forever, daemon=True)
+    worker.start()
     try:
-        server=ArenaServer(("127.0.0.1",args.port),functools.partial(Handler,directory=str(ROOT)))
-    except OSError:
-        sys.exit("Porta ocupada. Feche o servidor anterior ou use --port.")
-    url="http://127.0.0.1:"+str(server.server_port)
-    print("Marvel tatics | "+url+" | Ctrl+C para encerrar.",flush=True)
-    if not args.no_browser:
-        webbrowser.open(url)
-    try:
-        server.serve_forever()
-    except KeyboardInterrupt:
-        pass
+        return subprocess.call([str(app), url, str(os.getpid())], cwd=app.parent)
     finally:
-        server.server_close()
+        server.shutdown()
+        worker.join()
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--port", type=int)
+    parser.add_argument("--no-browser", action="store_true", help="Executar somente o servidor")
+    args = parser.parse_args()
+    desktop = sys.platform == "win32" and getattr(sys, "frozen", False) and not args.no_browser
+    port = 4188 if args.port is None else args.port
+    if not 0 <= port <= 65535:
+        raise ValueError("Porta inválida.")
+    handler = functools.partial(Handler, directory=str(ROOT))
+    try:
+        server = ArenaServer(("127.0.0.1", port), handler)
+    except OSError as err:
+        if not desktop or args.port is not None or err.winerror != 10048:
+            raise RuntimeError("Não foi possível iniciar o servidor na porta " + str(port) + ".") from err
+        # Evita carregar conteúdo de outro programa que já esteja usando a porta.
+        server = ArenaServer(("127.0.0.1", 0), handler)
+    with server:
+        url = "http://127.0.0.1:" + str(server.server_port) + "/"
+        if desktop:
+            return run_desktop(server, url)
+        if sys.stdout:
+            print("Marvel tatics | " + url + " | Ctrl+C para encerrar.", flush=True)
+        if not args.no_browser:
+            import webbrowser
+            webbrowser.open(url)
+        try:
+            server.serve_forever()
+        except KeyboardInterrupt:
+            pass
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except Exception as error:
+        if sys.stderr:
+            raise
+        if "--no-browser" not in sys.argv:
+            import ctypes
+            ctypes.windll.user32.MessageBoxW(None, str(error), "Marvel Tatics", 16)
+        sys.exit(1)
+

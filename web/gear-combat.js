@@ -15,7 +15,7 @@ function equipCombat(){
  if(has(u,27))u.mark=3;
  }
  for(const u of units){
- if(u.partnerShield&&units.some(v=>v!==u&&v.side===u.side&&v.id!==u.id&&v.partnerShield&&dist(u.pos,v.pos)===1)){
+ if(u.partnerShield&&units.some(v=>v!==u&&v.side===u.side&&v.id!==u.id&&v.partnerShield)){
   u.shield+=Math.round(u.max*u.partnerShield);
  }
  const row=units.filter(v=>v.side===u.side&&Math.floor(v.pos/7)===Math.floor(u.pos/7));

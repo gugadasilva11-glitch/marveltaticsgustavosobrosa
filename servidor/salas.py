@@ -38,7 +38,9 @@ def stock_left(players,owner,owned):
         if p is not owner and p['hp']>0:used.update(used_copies(p))
     return {i:POOL[COSTS[i]]-used[i] for i in PLAYABLE_IDS}
 
-def offers(level,left):
+def offers(level,left,completed=()):
+    # O bloqueio é local à loja. Outros jogadores ainda têm acesso às cópias.
+    for i in completed:left[i]=0
     counts=[sum(max(0,left[i]) for i in group) for group in BY_COST.values()]
     result=[]
     for _ in range(5):
@@ -60,7 +62,10 @@ def market(p,players,data):
     if serial!=p.get('serial',0)+1:return 409,{'error':'Loja fora de sequência.'}
     left=stock_left(players,p,owned)
     if min(left.values())<0:return 409,{'error':'Sem cópias disponíveis.'}
-    shop=offers(level,left)
+    completed=data.get('completed',[])
+    if not valid_stock(completed):return 400,{'error':'Lista de promoções inválida.'}
+    blocked={i for i,n in Counter(owned).items() if n>=9}
+    shop=offers(level,left,blocked.union(completed))
     p.update(stock=owned+shop,shop=shop,serial=serial)
     return 200,{'shop':shop}
 
@@ -81,7 +86,7 @@ def team_value(ids):
 def spend_bot(p,players,floor):
     field=p['pieces']
     reserve=p['reserve']
-    shop=offers(p['level'],stock_left(players,p,used_copies(p)))
+    shop=offers(p['level'],stock_left(players,p,used_copies(p)),[u['id'] for u in field if u['star']==3])
     while shop:
         ids=[u['id'] for u in field]
         base=team_value(ids)
@@ -180,13 +185,19 @@ def bot_board(p,n,ceiling=10,players=()):
     return field
 
 
+def hydra_round(r):
+    n=r['prepRound']
+    return r['timed'] and (n<4 or (n>=11 and (n-11)%7==0))
+
 def settle(r):
     bots=r['players']
-    if r['timed'] and r['prepRound']<4 and all(i in r['hydra'] for i in human(r)):
+    if hydra_round(r) and all(i in r['hydra'] for i in human(r)):
+        if r['prepRound']>=11:
+            r['round']+=1
         r['prepRound']+=1
         r['hydra'].clear()
         r['hydraReady'].clear()
-    if r['phase']=='prep' and all(i in r['ready'] for i in human(r)):
+    if r['phase']=='prep' and not hydra_round(r) and all(i in r['ready'] for i in human(r)):
         ids=alive(r);random.Random(r['seed']+r['round']).shuffle(ids)
         ceiling=max((bots[i].get('level',9) for i in human(r)),default=9)
         for i in ids:
@@ -266,11 +277,13 @@ def action(path,data):
     if path=='/api/start' and seat==r['host'] and r['phase']=='lobby':
         while len(ps)<7:ps.append(agent(BOT_NAMES[len(ps)],True))
         r['phase']='prep'
-    if path=='/api/ready' and r['phase']=='prep' and r['prepRound']<4 and data.get('round')==r['prepRound']:
+    if path=='/api/ready' and r['phase']=='prep' and hydra_round(r) and data.get('round')==r['prepRound']:
         r['hydraReady'].add(seat)
-    if path=='/api/hydra' and r['phase']=='prep' and r['prepRound']<4 and data.get('round')==r['prepRound']+1:
+    if path=='/api/hydra' and r['phase']=='prep' and hydra_round(r) and data.get('round')==r['prepRound']+1:
+        if seat not in r['hydra'] and r['prepRound']>=11 and data.get('win') is False:
+            p['hp']=max(0,p['hp']-2)
         r['hydra'].add(seat)
-    if path=='/api/ready' and r['phase']=='prep' and data.get('round')==r['round'] and seat not in r['ready'] and p['hp']>0:
+    if path=='/api/ready' and r['phase']=='prep' and not hydra_round(r) and data.get('round')==r['round'] and seat not in r['ready'] and p['hp']>0:
         pieces=data.get('pieces')
         if not check_squad(pieces):return 400,{'error':'Formação inválida.'}
         level=data.get('level',9)
