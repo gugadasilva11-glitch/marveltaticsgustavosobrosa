@@ -164,6 +164,11 @@ function paintStrike(g,e,time,project=hex){
  if(id===16&&e.ability){
   splitPulse(g,P,k);g.restore();return;
  }
+ if((kind==='brawl'&&!e.ability||id===15&&e.ability)&&outlet&&outlet.at===e.source.releaseAt){
+  const inv=g.getTransform().inverse();
+  if(!e.strike84)e.strike84={x:inv.a*outlet.x+inv.c*outlet.y+inv.e,y:inv.b*outlet.x+inv.d*outlet.y+inv.f};
+  drawContact84(g,e.strike84,k,ang,id===15);g.restore();return;
+ }
  if(id===9&&kind==='claws'){
   drawClawImpact(g,e,k,b,ang);g.restore();return;
  }
