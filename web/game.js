@@ -730,7 +730,15 @@ $('xp').onclick=()=>{
 $('lock').onclick=()=>{if(!canEdit()||carry)return;locked=!locked;update();msg(locked?'Loja travada.':'Loja liberada.')};
 $('sell').onclick=()=>{if(!carry)sell()};
 const posOf=(u,side)=>side?27-u.pos:42+u.pos;
-function hex(i){return boardPoint(room.battle&&room.battle.seats[1]===me.idx?69-i:i)}
+// Projeção visual. O cálculo de distância e os tempos de impacto usam o tabuleiro lógico.
+function viewCell(i){return room.battle&&room.battle.seats[1]===me.idx?69-i:i}
+function rowStep(){return mobileScreen.matches?40.2:46.8}
+function hex(i){
+ const cell=viewCell(i),p=boardPoint(cell);
+ if(mobileScreen.matches)p.y=157+Math.floor(cell/7)*rowStep();
+ return p;
+}
+function halfCell(i){return (62+Math.floor(viewCell(i)/7)*2.3)/2}
 function boardPoint(i){let r=Math.floor(i/7),c=i%7;const w=62+2.3*r;return {x:510+(c-3+((r%2)-.5)*.46)*w,y:97+r*46.8}}
 function dist(i,j){function cube(n){let r=Math.floor(n/7),q=n%7-(r-(r&1))/2;return [q,r,-q-r]}let a=cube(i),b=cube(j);return Math.max(...a.map((v,k)=>Math.abs(v-b[k])))}
 const neighbors=i=>Array.from({length:70},(_,n)=>n).filter(n=>dist(i,n)===1);
@@ -1063,7 +1071,12 @@ function finishHydra(win){
 function finish(){if(room.battle){onlineOutcome();return}const score=s=>units.filter(v=>v.side===s).reduce((a,v)=>a+v.hp,0),win=score(0)>score(1);if(hydraRound(round)){finishHydra(win);return}hurt(win?enemy:me,5+Math.floor(round/4)+units.filter(v=>v.side===(win?0:1)&&v.hp>0).length);enemy.result=!win;const others=players.slice(1).filter(p=>p!==enemy&&p.hp>0).sort(()=>Math.random()-.5);for(let i=0;i+1<others.length;i+=2){const power=p=>board(p).reduce((n,u)=>n+stats(u).hp*(1+.12*equipment(u).length),0)*(1+.08*Object.entries(countTraits(p)).reduce((s,[name,n])=>s+tier(name,{[name]:n}),0))*(.7+Math.random()*.6);const a=others[i],b=others[i+1];a.result=power(a)>power(b);b.result=!a.result;hurt(a.result?b:a,6+Math.floor(round/4))}
  const {total:income,interest}=settleIncome(win);round++;beginPlanning();const live=players.slice(1).filter(p=>p.hp>0);
  if(!live.length||!me.hp){phase='end';finished=true;msg(me.hp?'Vitória! Seu agente venceu a simulação.':'Agente eliminado. Clique em Nova partida para tentar de novo.')}else{live.forEach(recruitBot);enemy=hydraRound(round)?hydraWave(round):live[(oppIndex+round-1)%live.length];if(!locked)draw();if(round%3===0&&!hydraRound(round))grant(rollHydraComponent());msg((win?'Vitória':'Derrota')+' contra '+players[oppIndex].name+' · +'+income+' créditos de renda ('+interest+' de juros) · +2 XP.')}units=[];effects=[];update()}
-function pathHex(x,y){ctx.beginPath();for(const [i,[dx,dy]] of [[0,-34],[45,-17],[45,17],[0,34],[-45,17],[-45,-17]].entries()){if(!i)ctx.moveTo(x+dx*(62+(y-97)/46.8*2.3)/90,y+dy*.92);else ctx.lineTo(x+dx*(62+(y-97)/46.8*2.3)/90,y+dy*.92)}ctx.closePath()}
+function pathHex(x,y,i){
+ const w=halfCell(i),h=rowStep()/3;
+ ctx.beginPath();ctx.moveTo(x,y-2*h);
+ ctx.lineTo(x+w,y-h);ctx.lineTo(x+w,y+h);ctx.lineTo(x,y+2*h);
+ ctx.lineTo(x-w,y+h);ctx.lineTo(x-w,y-h);ctx.closePath()
+}
 let previewHero=null,previewStar=1,previewAnim='idle';
 function previewSize51(id,star){
  const base=actorSize(id,star);
@@ -1156,7 +1169,7 @@ function frame(ms){refreshSheet(ms);if(mobileScreen.matches&&ms-last<frameInterv
  if(phase==='prep')for(let i=42;i<70;i++){
   const {x,y}=hex(i),focus=point===i,dragging=carry?.moving;
   const valid=carry?.from<28||board(me).length<cap()||me.pieces.some(v=>v.pos===i-42);
-  pathHex(x,y);
+  pathHex(x,y,i);
   ctx.fillStyle=dragging&&focus?(valid?'#76dfab80':'#e1656680'):sel!==null&&i===sel+42?'#ffd56872':focus?'#a4e5f548':dragging?'#247fa736':'#16588810';
   ctx.fill();ctx.strokeStyle=dragging?'#a7e3f59c':'#d1efff52';ctx.lineWidth=dragging?1.6:1.15;ctx.stroke();
  }
@@ -1232,7 +1245,7 @@ function frame(ms){refreshSheet(ms);if(mobileScreen.matches&&ms-last<frameInterv
   }
  }
  requestAnimationFrame(frame)}
-function hitPos(e,body=true){const r=field.getBoundingClientRect(),x=(e.clientX-r.left)*1000/r.width,y=(e.clientY-r.top)*600/r.height;for(let j=body?bodies.length-1:-1;j>=0;j--){const b=bodies[j];if(Math.abs(b.x-x)<b.sz*.24&&y>=b.y-b.sz*.78&&y<=b.y+2)return b.pos}let best=null,score=Infinity;for(let i=0;i<70;i++){const p=hex(i),dx=Math.abs(x-p.x),dy=Math.abs(y-p.y);const w=(62+(p.y-97)/46.8*2.3)/2;if(dx>w||dy>31.28-15.64*dx/w)continue;let d=dx*dx+dy*dy;if(d<score){score=d;best=i}}return best}
+function hitPos(e,body=true){const r=field.getBoundingClientRect(),x=(e.clientX-r.left)*1000/r.width,y=(e.clientY-r.top)*600/r.height;for(let j=body?bodies.length-1:-1;j>=0;j--){const b=bodies[j];if(Math.abs(b.x-x)<b.sz*.24&&y>=b.y-b.sz*.78&&y<=b.y+2)return b.pos}let best=null,score=Infinity;for(let i=0;i<70;i++){const p=hex(i),dx=Math.abs(x-p.x),dy=Math.abs(y-p.y);const w=halfCell(i);if(dx>w||dy>rowStep()/3*(2-dx/w))continue;let d=dx*dx+dy*dy;if(d<score){score=d;best=i}}return best}
 function resetBarHover(){barPointer=null;barTipActive=false;barSignature=''}
 function energyHover(){
  if(recipePanel)return false;

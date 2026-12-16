@@ -70,7 +70,8 @@ function attackEffect(u,target,ability=false,chain=[],impact=null){
  const returning=['shield','hammer','ring'].includes(kind);
  const melee=contactKinds.has(kind);
  const instant=melee||beamKinds.has(kind);
- const flight=Math.max(.14,Math.min(.39,Math.hypot(hex(u.pos).x-hex(target.pos).x,hex(u.pos).y-hex(target.pos).y)/1100));
+ const sourceCell=boardPoint(viewCell(u.pos)),targetCell=boardPoint(viewCell(target.pos));
+ const flight=Math.max(.14,Math.min(.39,Math.hypot(sourceCell.x-targetCell.x,sourceCell.y-targetCell.y)/1100));
  const duration=({palm:.19,arrow:flight,bullet:flight*.76,blaster:ability&&u.id===16?.36:flight*.86,shell:flight,starkMissile:.36,starkSiege:.66,shield:.56,hammer:.6,optic:u.id===8?(ability?.55:.145):.38,lightning:.3,roots:.44,vortex:.47,airdrop:.44,ring:.46})[kind]??(melee?.23:.31);
  const release=ability&&u.id===16?.34:kind==='palm'?.15:kind==='shield'?.24:['arrow','boxing','cable'].includes(kind)?.22:kind==='web'?.18:melee?(roster[u.id].tank?.2:.17):.11,launch=elapsed+release;
  if(ability&&u.hp>0&&elapsed-u.motionStart>=.26&&u.anim!=='run'&&[9,31,55,67,74,75,89,91].includes(u.id)){

@@ -72,14 +72,17 @@ main .shop #cards .card.unaffordable[data-price]{
  filter:grayscale(1) brightness(.78);cursor:not-allowed;
 }
 main .shop #cards .card.unaffordable[data-price] .portrait{filter:brightness(.78);transform:none}
+/* A moldura acompanha o botão inteiro. ::before fica reservado à faixa do nome. */
+main .shop #cards:not([data-sale]){overflow:visible}
 main .shop #cards .card.onField[data-price]{
- border-color:white;box-shadow:0 0 6px #ffffffcf;isolation:isolate;
+ border-color:#fff;outline:1px solid #fff;outline-offset:-2px;
+ box-shadow:0 0 3px 1px #fff,0 0 8px 1px #ffffff94;
 }
-main .shop #cards .card.onField[data-price]::before{
- content:'';pointer-events:none;position:absolute;inset:0;z-index:12;
- border-radius:inherit;box-shadow:inset 0 0 0 1px #fff,inset 0 0 9px #ffffffc9;
-}
+main .shop #cards .card.onField.unaffordable[data-price]{filter:grayscale(1)}
 @media (prefers-reduced-motion:no-preference){
- main .shop #cards .card.onField[data-price]::before{animation:fieldGleam 1.7s ease-in-out infinite alternate}
- @keyframes fieldGleam{from{opacity:.56}to{opacity:1}}
+ main .shop #cards .card.onField[data-price]{animation:fieldGleam 1.45s ease-in-out infinite alternate}
+ @keyframes fieldGleam{
+  from{box-shadow:0 0 2px 0 #fff,0 0 4px 0 #ffffff78}
+  to{box-shadow:0 0 3px 1px #fff,0 0 9px 1px #ffffffc9}
+ }
 }
