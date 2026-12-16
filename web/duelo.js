@@ -2,40 +2,49 @@ function owned74(){
  return me.pieces.flatMap(u=>Array(3**(u.star-1)).fill(u.id));
 }
 // A sala reserva as cinco ofertas antes de mostrá-las. IDs repetidos tornam a recuperação idempotente.
-async function market74(paid=false){
- if(room.pending||!room.playing)return;
- const version=room.version,request={serial:++room.serial,owned:owned74(),level};
- room.pending=true;update();
+async function market74(paid=false,resume=null){
+ if(!room.playing||room.marketError)return;
+ if(!resume&&paid){
+  if(phase!=='prep'||gold<2*(1+(room.queued||0)+Number(!!room.inflight?.paid)))return;
+  if(room.pending){
+   room.queued=(room.queued||0)+1;update();return;
+  }
+ }
+ if(room.pending)return;
+ const version=room.version,request=resume||{serial:room.serial+1,owned:owned74(),level,paid};
+ room.inflight=request;room.pending=true;update();
  let retries=0;
- for(;;){
+ while(version===room.version&&room.inflight===request){
   try{
    const reply=await roomPost('market',request);
-   if(version!==room.version)return;
-   if(!Array.isArray(reply.shop))throw Error('A sala precisa do servidor atualizado.');
-   shop=reply.shop;
-   if(paid){gold-=2;msg('')}
-   room.pending=false;update();return;
+   if(version!==room.version||room.inflight!==request)return;
+   if(!Array.isArray(reply.shop)||reply.shop.length>5||reply.shop.some(id=>!Number.isInteger(id)||!roster[id]))throw Error('Oferta inválida.');
+   shop=Array.from({length:5},(_,i)=>reply.shop[i]??null);room.serial=request.serial;
+   if(request.paid)gold-=2;
+   room.inflight=null;room.pending=false;msg('');
+   if(room.queued){room.queued--;return market74(true)}
+   update();return;
   }catch(e){
-   if(version!==room.version)return;
-   if(++retries>=3){
-    room.pending=false;room.serial--;update();
-    msg('Loja indisponível. Tente novamente. Nenhum ouro foi gasto.');return;
+   if(version!==room.version||room.inflight!==request)return;
+   if(e.status>=400&&e.status<500&&![408,429].includes(e.status)){
+    room.marketError=true;room.queued=0;update();
+    msg(e.message+' Recarregue a página para conferir a sessão.');return;
    }
    msg('Reconectando à loja…');
-   await new Promise(resolve=>setTimeout(resolve,1200));
-   if(version!==room.version)return;
+   await new Promise(resolve=>setTimeout(resolve,Math.min(4000,500*2**Math.min(3,retries++))));
   }
  }
 }
 
+
 const room={session:null,playing:false,battle:null,request:null,busy:false,version:0,seed:0,debt:0};
 async function roomPost(path,extra={}){
  const res=await fetch('/api/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...room.session,...extra}),signal:AbortSignal.timeout(9000)});
- const data=await res.json();if(!res.ok)throw Error(data.error||'Servidor indisponível.');return data;
+ const data=await res.json();if(!res.ok)throw Object.assign(Error(data.error||'Servidor indisponível.'),{status:res.status});return data;
 }
 function leaveRoom(){
  if(room.session)roomPost('leave').catch(()=>{});
- room.version++;room.pending=false;room.initialized=false;room.session=null;room.playing=false;room.timed=false;room.battle=null;room.request=null;
+ if(room.playing)forgetSave();room.version++;room.inflight=null;room.marketError=false;room.queued=0;room.pending=false;room.initialized=false;room.session=null;room.playing=false;room.timed=false;room.battle=null;room.request=null;
 }
 function fightRandom(){if(!room.battle)return Math.random();room.seed=(Math.imul(1664525,room.seed)+1013904223)>>>0;return room.seed/4294967296}
 function networkTick(dt){

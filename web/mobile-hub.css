@@ -1,0 +1,191 @@
+/* Portrait lobby and its dialogs. Match screens use their own layout. */
+@media (orientation: portrait) and (max-width: 760px) {
+  body.inLobby {
+    --hub-gap: clamp(8px, 1.35dvh, 14px);
+    --hub-pad: clamp(10px, 3.6vw, 20px);
+    --hub-title: Impact, "Roboto Condensed", "Arial Narrow", sans-serif;
+    --hub-edge: #43546a;
+    background: radial-gradient(ellipse at 65% 0, #213048, transparent 62%), #0b101b;
+  }
+  body.inLobby #lobby {
+    min-height: 100dvh;
+    max-width: 640px;
+    gap: var(--hub-gap);
+    padding: max(var(--hub-pad),env(safe-area-inset-top)) var(--hub-pad) max(var(--hub-pad),env(safe-area-inset-bottom));
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    grid-template-columns: minmax(0,1fr);
+    align-items: stretch;
+  }
+  #lobby .missionCopy h1, #lobby .navCard strong, .inLobby #inside h2 { font-synthesis: style; }
+  #lobby button, .inLobby #modal button { -webkit-tap-highlight-color: transparent; }
+  #lobby .hubTop { gap: 6px; padding: 0; height: auto; }
+  #lobby .hubIdentity {
+    flex: none;
+    gap: 7px;
+    color: #e1ecf5;
+  }
+  #lobby .hubIdentity img { width: 33px; height: 33px; }
+  #lobby .hubIdentity > span { font-size: clamp(12px,3.4vw,17px); letter-spacing: .07em; }
+  #lobby .agentAccess {
+    display: grid;
+    grid-template-columns: auto minmax(0,1fr) auto;
+    min-width: 0;
+    gap: 8px;
+    margin: 0;
+    padding: 5px 6px;
+    border-color: var(--hub-edge);
+    background: #121d2e;
+  }
+  #lobby .agentMark { border-color: var(--agent-accent); color: #ffda88; background: #09121e; }
+  #lobby .agentAccess small { letter-spacing: .06em; font: 700 10px/1.25 system-ui,sans-serif; color: #adbed2; }
+  #lobby #hubAgent { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #lobby .missionCover {
+    align-items: flex-end;
+    min-height: 278px;
+    border-color: #51617a;
+    border-radius: 4px;
+    background-color: #091320;
+    container-type: inline-size;
+  }
+  #lobby .coverScene { background-image: linear-gradient(115deg,#1114238c,transparent 45%),var(--cover-bg,url(art-9-Background.webp)); }
+  #lobby .coverDots { background: radial-gradient(circle,#060f2077 1px,transparent 1.3px) 0 0/5px 5px; }
+  #lobby #coverFigure {
+    left: -1%;
+    top: -2%;
+    width: 100%;
+    height: calc(100% - 62px);
+    object-position: 50% 20%;
+  }
+  #lobby .missionCover::after {
+    border-bottom: 3px solid #e23c39;
+    background: linear-gradient(0deg,#09101e 8%,#0b111ee8 18%,transparent 45%),linear-gradient(42deg,#0a101cdb 20%,transparent 51%);
+  }
+  #lobby .coverSelector { inset: 14px 12px auto auto; }
+  #lobby .coverChoices { flex-direction: column; gap: 8px; }
+  #lobby .coverChoices button {
+    width: clamp(44px,12vw,54px);
+    height: clamp(44px,12vw,54px);
+    padding: 0;
+    margin: 0;
+    border: 2px solid #314058;
+    box-shadow: 0 2px 5px #02081580;
+    border-radius: 4px;
+  }
+  #lobby .coverChoices img { display: block; }
+  #lobby .coverChoices [aria-pressed=true] {
+    border-color: #ffcf64;
+    box-shadow: 0 0 0 2px #171829, 0 0 12px #ffcc617a;
+  }
+  #lobby .missionCopy { max-width: 100%; width: 100%; padding: 0 3.5% 15px; background: none; }
+  #lobby .missionCopy h1 {
+    font: italic 900 clamp(50px,min(18cqw,8.6dvh),91px)/.94 var(--hub-title);
+    letter-spacing: -.045em;
+    text-shadow: 2px 3px 0 #050b17, 0 0 12px #000a;
+    gap: 4px;
+    margin: 0 0 clamp(10px,1.8dvh,19px);
+  }
+  #lobby .missionCopy h1 span {
+    font: 900 .44em/1 var(--hub-title);
+    padding: 2px 5px;
+    background: #eb2432;
+  }
+  #lobby .playChoices {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 8px;
+    align-items: stretch;
+  }
+  #lobby .playChoices :is(#deploy,#duel,button) {
+    min-width: 0;
+    width: 100%;
+    min-height: clamp(48px,6.6dvh,62px);
+    margin: 0;
+    padding: 7px 6px;
+    gap: 6px;
+    font: 800 clamp(12px,3.45vw,16px)/1.15 system-ui,sans-serif;
+    letter-spacing: .01em;
+    text-wrap: balance;
+  }
+  #lobby .playChoices :is(#deploy,#duel) .uiIcon { flex: none; width: 16px; height: 16px; padding-right: 6px; }
+  #lobby .playChoices button:not([id]) {
+    border-color: #86acc3;
+    background: linear-gradient(115deg,#203d55,#102436 75%);
+    color: #e8f6ff;
+  }
+  #lobby .hubNav { grid-template-columns: 1fr; gap: var(--hub-gap); }
+  #lobby .hubNav .navCard {
+    align-items: center;
+    margin: 0;
+    padding: 0 12px 0 17px;
+    height: clamp(53px,9.2dvh,90px);
+    border-radius: 3px;
+    border-color: var(--hub-edge);
+    border-left: 3px solid #eac073;
+    text-shadow: 1px 2px 3px #080f19;
+  }
+  #lobby .navCard::before {
+    background: linear-gradient(100deg,#111e30 24%,#101a2db8 44%,transparent 70%,#071222d0),var(--tile-art) right 33%/82% auto no-repeat;
+  }
+  #lobby .gearCard::before { background: linear-gradient(90deg,#111e30 54%,transparent 69%,#071222 88%),var(--tile-art) 81% 42%/53% auto no-repeat,#111e30; }
+  #lobby .navCard strong { font: italic 900 clamp(19px,5.7vw,28px)/1.1 var(--hub-title); }
+  #lobby .navCard > .uiIcon { width: 24px; height: 24px; filter: drop-shadow(0 1px 3px #000); }
+  #lobby .navCard:active, #lobby .agentAccess:active { background-color: #294465; border-color: #ffcb6a; }
+  /* Keep the title and exit control above scrolling content, including the sticky search. */
+  .inLobby #modal {
+    --inset: clamp(12px,3.6vw,20px);
+    width: min(96vw,610px);
+    max-width: 96vw;
+    max-height: 96dvh;
+    border-radius: 8px;
+  }
+  .inLobby #modal::backdrop { background:#020711cd; }
+  .inLobby #modal #close { top: 7px; right: 9px; width: 44px; height: 44px; }
+  .inLobby #modal #close svg { width: 21px; height: 21px; }
+  .inLobby #modal #inside {
+    padding: 0 var(--inset) var(--inset);
+    max-height: calc(96dvh - 6px);
+    scroll-padding-block: 64px 10px;
+    font: 14px/1.4 system-ui,sans-serif;
+    color: #e4edf9;
+    overflow-wrap: anywhere;
+  }
+  .inLobby #inside > h2 {
+    position: sticky;
+    top: 0;
+    z-index: 8;
+    display: flex;
+    align-items: center;
+    min-height: 59px;
+    margin: 0 calc(-1 * var(--inset)) 12px;
+    padding: 6px 58px 6px var(--inset);
+    font: italic 900 clamp(23px,6.8vw,30px)/1.12 var(--hub-title);
+    background: #122033;
+    border-bottom: 1px solid #39485d;
+  }
+  .inLobby #inside #backHeroes { margin: 8px 0; }
+  .inLobby #inside h3 { margin: 14px 0 9px; font-size: 16px; color: #f8d994; }
+  .inLobby #inside :is(button,input,select,summary) { min-height: 44px; }
+  .inLobby #inside :is(input,select) { font: 16px/1.2 system-ui,sans-serif; min-width: 0; max-width: 100%; }
+  .inLobby #inside .colors52 { justify-content: space-between; max-width: 295px; gap: 5px; }
+  .inLobby #inside .colors52 button { width: 44px; height: 44px; min-height: 44px; padding: 0; }
+  .inLobby #inside .scenes52 { grid-template-columns: 1fr 1fr; gap: 9px; }
+  .inLobby #inside .scenes52 button { height: clamp(68px,10dvh,112px); }
+  .inLobby #inside :is(#save,#connection button,#joinRoom,#newRoom,#beginRoom) { width: 100%; min-height: 48px; font-size: 15px; }
+  .inLobby #inside .filter52 { top: 59px; padding: 4px 0 9px; margin-top: -6px; }
+  .inLobby #inside .filter52 select { font: 600 13px/1.1 system-ui,sans-serif; }
+  .inLobby #inside .filter52 .catalogSearch { margin: 0 0 3px; }
+  .inLobby #inside #heroSearch { width: 100%; }
+  .inLobby #inside .rosterGrid { grid-template-columns: repeat(auto-fit,minmax(min(100%,136px),1fr)); gap: 6px; }
+  .inLobby #inside .heroentry { grid-template-columns: clamp(36px,10vw,47px) minmax(0,1fr); gap: 3px 6px; font-size: 12px; line-height: 1.18; padding: 5px; }
+  .inLobby #inside .heroentry img { grid-row: span 2; width: 100%; height: 47px; image-rendering: auto; border-radius: 3px; }
+  .inLobby #inside .catalogCost { grid-column: 2; font-size: 12px; }
+  .inLobby #inside .poseButtons { display: grid; grid-template-columns: 1fr 1fr; }
+  .inLobby #inside .itemGrid { grid-template-columns: repeat(auto-fill,minmax(min(100%,98px),1fr)); gap: 6px; }
+  .inLobby #inside .itemTile { padding: 5px 3px; font-size: 12px; line-height: 1.25; }
+  .inLobby #inside .itemTile img { width: 52px; height: 52px; }
+  .inLobby #inside .lessons { grid-template-columns: 1fr; gap: 7px; margin: 8px 0; line-height: 1.46; }
+  .inLobby #inside .lessons li { padding: 10px 12px; }
+  .inLobby #inside .lessons b:not(:first-child) { display: inline; }
+  .inLobby #inside .moreRules summary { display: list-item; padding: 11px 0; }
+}

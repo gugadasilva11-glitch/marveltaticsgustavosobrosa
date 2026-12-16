@@ -285,7 +285,7 @@ def action(path,data):
             if w not in (a,b) or type(surv)is not int or not 0<=surv<=28:return 400,{'error':'Resultado inválido.'}
             r['scores'][k]=(w,surv)
     if r['phase'] not in ('lobby','end'):settle(r)
-    state=dict(market=True,boards=[q['pieces'] if q['hp'] else [] for q in ps],sentinelPlacement=True,players=roster(r),phase=r['phase'],round=r['round'],host=r['host'],won=r['last'].get(seat),ready=len(r['ready']),humans=len(human(r)))
+    state=dict(marketSerial=p.get('serial',0),isReady=seat in r['ready'] or seat in r['hydraReady'],market=True,boards=[q['pieces'] if q['hp'] else [] for q in ps],sentinelPlacement=True,players=roster(r),phase=r['phase'],round=r['round'],host=r['host'],won=r['last'].get(seat),ready=len(r['ready']),humans=len(human(r)))
     if r['phase']=='fight':
         for k,(a,b,g) in enumerate(r['pairs']):
             if seat==a or (seat==b and not g):

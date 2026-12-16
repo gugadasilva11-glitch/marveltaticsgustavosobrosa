@@ -12,15 +12,15 @@ tools=sdk/'build-tools/36.0.0';jar=sdk/'platforms/android-36.1/android.jar'
 env=dict(os.environ,JAVA_HOME=str(jdk))
 def run(*args):subprocess.run([str(x) for x in args],env=env,check=True)
 with tempfile.TemporaryDirectory() as tmp:
- d=Path(tmp);assets=d/'assets';assets.mkdir();res=d/'res/drawable';res.mkdir(parents=True)
+ d=Path(tmp);assets=d/'assets';assets.mkdir()
  for name in web.iterdir():
-  if name.name.startswith('art-') and name.name!='art-0-Foreground.webp':continue
+  if name.name.startswith('art-') and name.name not in {f'art-{hero}-{layer}.webp' for hero in (0,1,9) for layer in ('Foreground','Background')}:continue
   if name.name in ('arena.png','arenas.png'):
    im=Image.open(name).convert('RGB');im.thumbnail((1600,2200));im.save(assets/(name.stem+'.webp'),'WEBP',quality=82,method=4)
   elif name.suffix in ('.js','.css'): (assets/name.name).write_text(name.read_text('utf-8-sig').replace('arena.png','arena.webp').replace('arenas.png','arenas.webp'),'utf8')
   else:shutil.copy2(name,assets/name.name)
- shutil.copyfile(web/'class-1.png',res/'arena_icon.png')
- run(tools/'aapt2.exe','compile','--dir',res.parent,'-o',d/'res.zip')
+
+ run(tools/'aapt2.exe','compile','--dir',here/'res','-o',d/'res.zip')
  run(tools/'aapt2.exe','link','-o',d/'base.apk','-I',jar,'--manifest',here/'AndroidManifest.xml','-A',assets,d/'res.zip')
  classes=d/'classes';classes.mkdir()
  run(jdk/'bin/javac.exe','-encoding','UTF-8','-source','8','-target','8','-classpath',jar,'-d',classes,here/'ArenaActivity.java')

@@ -1,0 +1,248 @@
+/* Portrait HUD. Keep the three rails above the playable area. */
+@media (orientation:portrait) and (max-width:900px) {
+  main {
+    --hud79-height: clamp(112px, 17dvh, 150px);
+    --hud79-tools: clamp(36px, 5.15dvh, 46px);
+    --hud79-agents: clamp(36px, 5.1dvh, 46px);
+    --hud79-line: #334357;
+    --hud79-gold: #ffd57a;
+  }
+  main .arena:has(.agentRail) .hud {
+    height: var(--hud79-tools);
+    inset: 0 0 auto;
+    padding: 0;
+    background: linear-gradient(125deg,#192d42,#0f1927 70%);
+    border-bottom: 1px solid var(--hud79-line);
+    display: flex;
+    align-items: stretch;
+    justify-content: space-between;
+  }
+  main .hud .stage {
+    position: relative;
+    inset: auto;
+    order: -1;
+    transform: none;
+    flex: 1;
+    min-width: 0;
+    max-width: none;
+    padding: 0 clamp(6px,2.5vw,18px);
+    gap: clamp(5px,2vw,15px);
+    background: none;
+    border: 0;
+    border-radius: 0;
+  }
+  main .hud .stage #round {
+    color: #191d26;
+    background: linear-gradient(110deg,#fff3c9,#ffbe53);
+    font: 900 clamp(14px,4vw,19px)/1.45 'Segoe UI',Arial,sans-serif;
+    letter-spacing: -.02em;
+    padding: 0 9px;
+    clip-path: polygon(5px 0,100% 0,100% calc(100% - 5px),calc(100% - 5px) 100%,0 100%,0 5px);
+    white-space: nowrap;
+  }
+  main .hud .stage #phase {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: #f2f6fc;
+    letter-spacing: 0;
+    font: 700 clamp(12px,3.65vw,17px)/1.2 'Segoe UI',Arial,sans-serif;
+  }
+  main .hud .stage #clock {
+    flex: none;
+    font-size: clamp(13px,3.75vw,17px);
+    font-family: 'Segoe UI',Arial,sans-serif;
+    color: var(--hud79-gold);
+  }
+  main .hud .stage #clock.urgent { color: #ff875b; }
+  main .hud .gameTools {
+    position: static;
+    padding: 0;
+    background: none;
+    clip-path: none;
+    border-left: 1px solid var(--hud79-line);
+  }
+  main .hud .gameTools::before { display: none; }
+  main .hud .gameTools button {
+    width: clamp(37px,11vw,46px);
+    height: 100%;
+    color: #f8d790;
+    touch-action: manipulation;
+  }
+  main .hud .gameTools button + button::before { background: var(--hud79-line); }
+  main .hud .gameTools button svg, main .hud .gameTools button .uiIcon, main .synergyRail #guide .uiIcon {
+    width: clamp(18px,5.3vw,22px);
+    height: clamp(18px,5.3vw,22px);
+  }
+  main .agentRail, main .agentRail[open] {
+    top: var(--hud79-tools);
+    left: 0;
+    width: 100%;
+    height: calc(var(--hud79-agents) + 1px);
+    max-height: none;
+    border: 0;
+    border-radius: 0;
+    background: #101c2c;
+    overflow: hidden;
+  }
+  main #agentLives {
+    display: grid;
+    grid-template-columns: repeat(7,minmax(0,1fr));
+    width: 100%;
+    height: var(--hud79-agents);
+    overflow: hidden;
+  }
+  main #agentLives li {
+    display: grid;
+    grid-template-columns: auto auto;
+    grid-template-rows: auto auto;
+    justify-content: center;
+    align-content: center;
+    align-items: center;
+    gap: 2px;
+    padding: 0 1px;
+    border: none;
+    border-inline-end: 1px solid #293849;
+    min-width: 0;
+    line-height: 1;
+    color: #d4e2f1;
+    text-align: center;
+  }
+  main #agentLives li.ownAgent {
+    color: var(--hud79-gold);
+    background: linear-gradient(#4d3924,#2e291e);
+    box-shadow: inset 0 2px var(--hud79-gold);
+  }
+  main #agentLives li img {
+    width: clamp(14px,4.45vw,22px);
+    height: clamp(14px,4.45vw,22px);
+    object-fit: cover;
+    box-shadow: 0 0 0 1px #c8daf036;
+  }
+  main #agentLives li b {
+    grid-area: 1 / 2;
+    font: 750 clamp(10px,2.8vw,13px)/1 'Segoe UI',Arial,sans-serif;
+    letter-spacing: -.025em;
+    word-spacing: -.1em;
+    font-variant-numeric: tabular-nums;
+  }
+  main #agentLives li span {
+    grid-area: 2 / 1 / auto / -1;
+    min-width: 0;
+    font: 600 clamp(9px,2.6vw,12px)/1.1 'Segoe UI',Arial,sans-serif;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  main .synergyRail {
+    top: calc(var(--hud79-tools) + var(--hud79-agents));
+    height: calc(var(--hud79-height) - var(--hud79-tools) - var(--hud79-agents));
+    left: 0;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    border-top: 1px solid var(--hud79-line);
+    border-bottom: 1px solid #ac8c53;
+    background: linear-gradient(#162639,#101a28);
+    box-shadow: 0 3px 8px #04091552;
+    gap: 0;
+  }
+  main .synergyRail #units {
+    display: grid;
+    align-content: center;
+    padding: 0 4px;
+    max-width: none;
+    width: clamp(64px,16.8vw,80px);
+    height: 100%;
+    font: 750 clamp(10px,2.65vw,12px)/1.15 'Segoe UI',Arial,sans-serif;
+    text-wrap: balance;
+    color: var(--hud79-gold);
+    border: 0;
+    border-right: 1px solid var(--hud79-line);
+    background: none;
+  }
+  main .synergyRail #traits {
+    display: flex;
+    flex-flow: row nowrap;
+    height: 100%;
+    align-items: center;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 0 4px;
+    min-width: 0;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: 4px;
+    overscroll-behavior-inline: contain;
+    touch-action: pan-x;
+    scrollbar-width: none;
+    gap: 5px;
+  }
+  main #traits::-webkit-scrollbar { display:none; }
+  main .synergyRail #traits:has(> :nth-child(3)) {
+    padding-inline-end: 14px;
+    mask-image: linear-gradient(90deg,#000 calc(100% - 14px),transparent);
+  }
+  main .synergyRail #traits .trait, main #traits .exclusive52 {
+    --badge: clamp(24px,7vw,32px);
+    flex: 1 0 auto;
+    width: auto;
+    min-width: 88px;
+    max-width: 180px;
+    height: 100%;
+    scroll-snap-align: start;
+    padding: 0 7px 0 3px;
+    gap: 4px;
+    touch-action: pan-x;
+    color: #d5e2ef;
+  }
+  main .synergyRail #traits .trait::before {
+    inset: 9% 0;
+    border: 1px solid #435365;
+    clip-path: polygon(5px 0,100% 0,100% calc(100% - 5px),calc(100% - 5px) 100%,0 100%,0 5px);
+    background: #1d2b3b;
+  }
+  main .synergyRail #traits .trait.on::before {
+    background: linear-gradient(110deg,color-mix(in srgb,var(--medal) 65%,#172334),#172334);
+    border-color: var(--rim);
+  }
+  main .synergyRail #traits .trait:is(:active,:focus-visible)::before { border-color: var(--hud79-gold); }
+  main .synergyRail #traits .trait.on {color:#fff4d6}
+  main .synergyRail #traits .trait:not(.on) .traitMedal {opacity:1;--ink:#d5dce6}
+  main .synergyRail #traits .traitCount {font-size:14px}
+  main #traits .traitText {gap:2px}
+  main #traits .traitText strong, main #traits .exclusive52 {
+    font: 700 clamp(11px,2.95vw,14px)/1.1 'Segoe UI',Arial,sans-serif;
+  }
+  main #traits .traitProgress {
+    font: 650 clamp(10px,2.7vw,12px)/1 'Segoe UI',Arial,sans-serif;
+    color: #adc0d4;
+    gap: 4px;
+  }
+  main #traits .traitProgress i {color:#a7b3bf}
+  main .synergyRail #guide {
+    height: 100%;
+    width: clamp(37px,11vw,46px);
+    color: var(--hud79-gold);
+    background: #182a40;
+    border: 0;
+    border-inline-start: 1px solid var(--hud79-line);
+    border-radius: 0;
+    margin: 0;
+    touch-action: manipulation;
+  }
+  main .synergyRail #traits:not(:has(> :nth-child(3))) .trait {
+    flex-shrink: 1;
+    min-width: 0;
+  }
+  main .hud .gameTools button:active, main .synergyRail #guide:active { background: #394353; }
+}
+@media (orientation:portrait) and (max-width:360px) {
+  main #agentLives li span { font-weight:500; letter-spacing:-.035em; }
+  main .synergyRail #traits .trait {
+    --badge: 22px;
+    gap: 3px;
+    padding-inline: 2px 4px;
+  }
+  main #traits .traitProgress { gap: 3px; }
+}

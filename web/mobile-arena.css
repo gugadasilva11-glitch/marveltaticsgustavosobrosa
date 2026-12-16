@@ -1,0 +1,198 @@
+/* Retrato: cada faixa ocupa seu próprio espaço, do rodapé até a arena. */
+@media (orientation:portrait) and (max-width:900px) {
+ body:not(.inLobby) main {
+   --store:clamp(151px,22.7dvh,248px);
+   --order:clamp(44px,6.25dvh,68px);
+   --gear:clamp(34px,4.65dvh,50px);
+   --reserve:clamp(38px,6dvh,74px);
+   --console:calc(var(--store) + var(--order));
+   --dock:calc(var(--console) + var(--gear));
+   --gutter79:clamp(5px,1.55vw,12px);
+   --safe-bottom:env(safe-area-inset-bottom,0px);
+   height:calc(100dvh - var(--safe-bottom));
+   font-family:"Segoe UI",Roboto,Arial,sans-serif;
+   background:#0a1320;
+ }
+ main:before{inset:calc(var(--hud79-height,17dvh) - 14%) -31% var(--dock);background-position:center bottom}
+ main:after{background:linear-gradient(0deg,#0b1421 0 var(--dock),#0b1421ab calc(var(--dock) + var(--reserve)),transparent calc(var(--dock) + var(--reserve) + 26px))}
+ main .battleSurface{inset:var(--hud79-height,17dvh) auto calc(var(--dock) + var(--reserve) - 9px) -27%;width:154%;max-width:none}
+ main #farBench:has(i[style]){left:18%;top:1%;width:10%;height:15%;pointer-events:none}
+ main #bench{top:auto;bottom:var(--dock);left:var(--gutter79);width:calc(100% - 2 * var(--gutter79));height:var(--reserve);padding:0 0 3px;gap:3px;box-sizing:border-box}
+ main #bench .slot::before{
+   inset:8% 0 0;transform:none;border:1px solid #64768a;border-bottom:2px solid #718298;border-radius:4px;
+   background:linear-gradient(155deg,#304259cc,#132135ee 80%);box-shadow:inset 0 2px 4px #07101cc4;
+ }
+ main #bench .slot:empty::after{display:block;content:"";height:2px;width:24%;border-radius:2px;background:#7288a26b;margin:8% auto 0}
+ main #bench .occupied::before{border-color:var(--rank-edge);background:linear-gradient(#25394ccc,#182231 62%,var(--rank-base))}
+ main #bench .slot:is(.selected,.dropHere)::before{border-color:#ffce67;box-shadow:inset 0 0 10px #fab23788}
+ main #bench .reserveActor{pointer-events:none;bottom:calc(10% - var(--world-px)*var(--foot-margin))}
+ main #bench .rank{bottom:0;left:0;font-size:10px}
+ main #items,main .foot,main > #status,main > #launch:not([hidden]) + #status {
+   top:auto;bottom:var(--console);height:var(--gear);max-height:none;margin:0;box-sizing:border-box;
+   font:600 clamp(11px,3vw,14px)/1.16 "Segoe UI",Roboto,sans-serif;color:#c1d3e6;
+ }
+ main .foot{left:auto;right:var(--gutter79);width:auto;max-width:29%;white-space:nowrap;overflow:hidden;pointer-events:none}
+ main #arenaName{font:inherit;color:#dfc799;overflow:hidden;text-overflow:ellipsis}
+ main #items{left:var(--gutter79);width:66%;max-height:var(--gear);overflow:auto hidden;display:flex;flex-wrap:nowrap;gap:5px;align-items:center;background:none;padding:1px 0;scrollbar-width:none;touch-action:pan-x}
+ main #items:not(:has(button)){display:none}
+ main #items .bagItem{width:calc(var(--gear) - 4px);height:calc(var(--gear) - 4px);min-height:0;min-width:0;flex:none;border:1px solid #636e8c;border-radius:4px;overflow:hidden}
+ main #items .bagItem.armed{border:2px solid #ffd870;outline:1px solid #ffd870}
+ main > #status,main > #launch:not([hidden]) + #status{display:flex;align-items:center;left:var(--gutter79);right:auto;width:67%;overflow:auto;pointer-events:none}
+ main:has(#items button) > #status{visibility:hidden}
+ main #sell:not([hidden]){top:auto;right:var(--gutter79);bottom:calc(var(--console) + 1px);height:calc(var(--gear) - 2px);width:28%;font-size:13px;z-index:7;border:1px solid #eab963;color:#ffe09c;background:#302521}
+ main #pilot49{left:var(--gutter79);top:auto;bottom:calc(var(--store) + 3px);width:54%;height:calc(var(--order) - 6px);grid-template-columns:57% 43%;grid-template-rows:1fr;padding:0;gap:0;clip-path:none;border:0;border-radius:5px;overflow:hidden;background:#182534}
+ main #pilot49 .cap50{display:none}
+ main #pilot49 #meter49{margin:0;padding:0 9px 0 5px;grid-template-columns:40% 1fr;gap:5px;border-radius:5px 0 0 5px}
+ main #pilot49 #meter49 .rail49{height:11px}
+ main #pilot49 #agentHealth,main #pilot49 #gold{font-size:clamp(15px,4.35vw,24px)}
+ main #pilot49 #wallet74{margin:0;gap:6px;border-radius:0 5px 5px 0}
+ main #pilot49 .money49 svg{height:19px;width:19px}
+ main #ticks74{bottom:10%}
+ main > #balance74{left:var(--gutter79);bottom:var(--console);right:auto;font-size:13px}
+ main > #launch{top:auto;right:var(--gutter79);bottom:calc(var(--store) + 3px);height:calc(var(--order) - 6px);width:calc(46% - 3 * var(--gutter79));font-size:clamp(19px,5.5vw,28px);gap:8px}
+ main > #launch[hidden] + #status{visibility:visible;top:auto;bottom:var(--store);height:var(--order);left:auto;right:var(--gutter79);width:calc(46% - 3 * var(--gutter79));text-align:center;justify-content:center;overflow:auto}
+ main:has(#launch[hidden]) #items:not(:has(button)){display:flex}
+ main .shop{top:auto;bottom:0;left:0;width:100%;height:var(--store);border:0;border-top:1px solid #657389;border-radius:0;
+   padding:0 var(--gutter79) 5px;box-sizing:border-box;background:linear-gradient(165deg,#1a2a40,#09121e 73%);
+   grid-template-rows:clamp(31px,4.3dvh,42px) clamp(34px,4.8dvh,49px) minmax(0,1fr);grid-template-columns:36% 64%;gap:0}
+ main .shop .shoprail{grid-area:1/1/2/2;width:100%;padding:0;font:700 clamp(11px,3vw,15px)/1.15 "Segoe UI",Roboto,sans-serif;display:contents}
+ main .shop #xpReadout{grid-area:1/1/2/2;display:grid;font-size:clamp(11px,3vw,15px);grid-template-columns:auto 1fr;align-content:center;gap:3px;width:95%;padding:0}
+ main #xpReadout #xpCount{text-align:right;font-size:.95em}
+ main #xpReadout #xpBar{grid-area:2/1/3/-1;width:100%;height:5px}
+ main .shop #shopOdds{grid-area:1/2/2/3;display:flex;justify-content:space-between;justify-self:stretch;gap:0;padding:0 0 0 3px;font:700 clamp(10px,2.8vw,14px)/1.1 "Segoe UI",Roboto,sans-serif}
+ main .shop #shopOdds small{display:none}
+ main .shop #shopOdds span{display:flex;gap:2px;flex-direction:column;align-items:center;min-width:16%;font-variant-numeric:tabular-nums}
+ main .shop #shopOdds b{width:100%;text-align:center;border-top:2px solid var(--tier)}
+ main .shop .actions{grid-area:2/1/3/-1;margin-right:calc(var(--store) * .22 + 5px);display:flex;gap:5px;padding:0}
+ main .shop .actions :is(#xp,#roll),main .shop #lock{border-radius:4px;height:100%;display:flex;justify-content:center;align-items:center;gap:5px;box-sizing:border-box;font:700 clamp(12px,3.4vw,16px)/1 "Segoe UI",Roboto,sans-serif;padding:0 6px}
+ main .shop .actions #xp{background:linear-gradient(#244661,#142f48);border:1px solid #477699;color:#d2edff}
+ main .shop .actions #roll{background:linear-gradient(#3b3941,#29252a);border:1px solid #947549;color:#ffe6b3}
+ main .shop .actions button:disabled{opacity:.63}
+ main .shop .actions button b{margin-left:auto;gap:3px}
+ main .shop #lock{grid-area:2/2/3/3;justify-self:end;width:calc(var(--store) * .22);background:#172334;color:#dbeafa;font-size:16px;z-index:2}
+ main .shop #lock[aria-pressed=true]{color:#ffcf6b;border-color:#ffcf6b;background:#382813}
+ main .shop #cards{grid-area:3/1/4/-1;gap:clamp(3px,1vw,7px);padding:5px 0 0}
+ main .shop #cards .card{border-radius:4px;box-sizing:border-box}
+ main .shop #cards .card.empty{font-size:clamp(10px,2.7vw,13px);background:#0f1d2e;color:#8ca1b9;border:1px dashed #59708b;overflow-wrap:break-word}
+ main .shop #cards .card[data-price]{--label:clamp(25px,3.6dvh,36px);background:var(--shade);border:1px solid var(--shine)}
+ main .shop #cards .card[data-price] .gem45{display:none}
+ main .shop #cards .card[data-price] .portrait,main .shop #cards .card[data-price]::after{inset:0 0 var(--label);background-position:center 36%;box-shadow:none}
+ main .shop #cards .card[data-price]::after{background:linear-gradient(0deg,#030814ee,transparent 36%)}
+ main .shop #cards .card[data-price]::before{top:auto;height:var(--label);bottom:0;box-sizing:border-box}
+ main .shop #cards .card[data-price] strong{bottom:0;left:1px;right:1px;height:var(--label);font:700 clamp(10px,2.82vw,14px)/1.05 "Segoe UI",Roboto,sans-serif;text-align:center;justify-content:center}
+ main .shop #cards .card[data-price] strong span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.06;overflow-wrap:normal;word-break:normal;max-width:100%}
+ main .shop #cards .card[data-price] .cost,main .shop #cards .card[data-price] .copies{position:absolute;inset:0 0 auto auto;width:auto;min-width:0;height:auto;line-height:1;padding:3px;display:flex;align-items:center;gap:3px;color:#ffe594;background:#0a101cea;border-radius:0 0 0 4px;font:800 clamp(11px,3vw,15px)/1 "Segoe UI",Roboto,sans-serif}
+ main .shop #cards .card[data-price] .copies{left:0;right:auto;color:#fdf6c5;border:0;border-radius:0 0 4px 0;font-size:clamp(9px,2.65vw,13px)}
+ main .shop #cards .card[data-price] small{bottom:calc(var(--label) + 2px);display:flex;flex-flow:row nowrap;gap:2px;justify-content:center;align-items:center;left:1px;right:1px}
+ main .shop #cards .card[data-price] small :is(.insignia,.crest){width:clamp(12px,3.5vw,18px)!important;height:clamp(12px,3.5vw,18px)!important}
+ main .shop #cards[data-sale]::after{font-size:17px;text-align:center}
+}
+
+#viewRecipes{display:none}
+@media (pointer:coarse) {
+ body:not(.inLobby) :is(#field,#cards,#items,#bench,.inspectTrait,.equipped){-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+ body:not(.inLobby) #tip.heroPopup{display:none}
+ body:not(.inLobby) #items img{pointer-events:none}
+ body:not(.inLobby) main button{-webkit-tap-highlight-color:transparent}
+ body:not(.inLobby) main .shop button:not(:disabled):active{filter:brightness(1.25)}
+ body:not(.inLobby) main .shop .actions button b{font-size:inherit}
+}
+@media (orientation:portrait) and (max-width:900px) {
+ main #items:has(.armed) + #viewRecipes{
+   display:block;position:absolute;bottom:calc(var(--console) + 1px);height:calc(var(--gear) - 2px);
+   right:var(--gutter79);width:28%;z-index:8;font-size:12px;color:#ffe8ae;border:1px solid #b49459;background:#282635;padding:0
+ }
+ main:has(#items .armed) .foot,main:has(#sell:not([hidden])) .foot{visibility:hidden}
+ main:has(#items button) #launch:not([hidden]) + #status.toast79{
+   visibility:visible;bottom:calc(var(--dock) + var(--reserve) + 4px);max-height:65px;min-height:28px;height:auto;
+   color:#fff5d6;padding:6px 9px;left:50%;width:max-content;max-width:94%;border-radius:4px;background:#0c1828f5;
+   transform:translateX(-50%);border:1px solid #91815e;text-align:center;font-size:12px;z-index:6
+ }
+ main #items:has(.armed) ~ #sell{display:none}
+ main .shop #cards .card[data-price] strong span{overflow-wrap:anywhere}
+ main .shop #cards .card[data-price] .traitName{gap:0}
+ main .shop #cards .card.unaffordable[data-price] .cost{color:#ffab95}
+ main .shop #cards .card[data-price] .portrait{background-position:50% 39%}
+ main #result52 article{box-sizing:border-box;max-width:95%;padding:22px 14px}
+ main #result52 h2{font:italic 800 clamp(24px,7vw,36px)/1.1 Impact,Roboto,sans-serif}
+ main #result52 div{justify-content:center}
+ main #result52 button{min-height:44px;font-size:15px}
+ body:not(.inLobby) #modal{width:min(95vw,520px);max-width:95vw}
+ body:not(.inLobby) #modal #inside{padding:0 14px 16px}
+ body:not(.inLobby) #modal #inside>h2:first-child{position:sticky;top:0;z-index:6;margin:0 0 6px;padding:14px 42px 12px 0;border-bottom:1px solid #405268;background:#101a28;font:italic 800 23px/1.2 Impact,Roboto,sans-serif}
+ body:not(.inLobby) #modal #close{width:39px;height:39px;right:9px;top:7px}
+ body:not(.inLobby) #inside details summary{min-height:44px}
+ body:not(.inLobby) :is(#traitDetail,#heroSheet,#recipes) {
+   inset:50% auto auto 50%!important;transform:translate(-50%,-50%);width:min(94vw,400px);
+   max-width:94vw!important;max-height:90dvh!important;overflow-y:auto;overscroll-behavior:contain;
+   border-radius:8px;box-shadow:0 14px 44px #030910a8;font-size:13px
+ }
+ body:not(.inLobby) :is(#heroSheet .sheetClose,#recipes header button){min-width:36px;min-height:36px;background:#223246;border-radius:5px;display:grid;place-items:center}
+ body:not(.inLobby) #heroSheet .sheetClose{font-size:23px;position:sticky;top:0;z-index:1}
+ #heroSheet .s41traits{gap:4px}
+ #heroSheet .s41traits .inspectTrait{padding:5px 3px;font-size:12px;min-height:32px;border:1px solid #3d5168;border-radius:4px;background:#162638}
+ #heroSheet .equipped{min-height:38px}
+ #recipes .recipeRows button{min-height:44px}
+ #recipes .recipeRows button strong{font-size:12px}
+ #traitDetail .memberIcon{min-width:34px;min-height:34px}
+ #traitDetail .memberSkill{font-size:13px}
+ #traitDetail .memberSkill:empty{display:none}
+}
+@media (pointer:coarse) and (orientation:portrait) and (max-width:900px){
+ body:not(.inLobby):has(>#heroSheet:not([hidden]),>#recipes,>#traitDetail:not([hidden]))::after{
+   content:'';position:fixed;inset:0;background:#0109139e;z-index:42;touch-action:none
+ }
+}
+@media (orientation:landscape) and (max-height:550px) and (pointer:coarse){
+ main .hud .gameTools button{width:clamp(30px,4.3vw,42px);height:clamp(28px,8dvh,38px)}
+ main .shop #cards .card[data-price] .copies{left:0;right:auto;width:auto;top:1px;font-size:9px;padding:2px}
+ main .shop #cards .card[data-price] .portrait{background-position:center 34%}
+ main .shop #cards .card[data-price] strong{font-size:clamp(9px,1.25vw,13px);height:32%}
+ main .shop #cards .card[data-price] .cost{font-size:11px;height:32%}
+ main .shop #cards .card[data-price]::before{top:68%}
+ main .shop #cards .card[data-price] small{bottom:34%}
+ main .shop #cards .card[data-price] strong span{overflow-wrap:normal}
+ main .shop #cards .card[data-price] .gem45{display:none}
+ main .shop #cards .card[data-price] strong span{line-height:1}
+ main .slot .reserveActor{pointer-events:none}
+ main #items .bagItem{width:26px;height:26px}
+ main .shop #shopOdds small{display:none}
+ main .shop #shopOdds{font-size:clamp(9px,1.25vw,13px)}
+ main .shop #xpReadout{min-width:132px}
+ main .shop #lock{height:100%;width:36px}
+ main .shop .actions :is(#xp,#roll){font-size:clamp(10px,1.4vw,14px)}
+}
+
+@media (pointer:coarse) {
+ #traitDetail .traitClose79{width:34px;height:34px;flex:none;background:#243446;border:1px solid #405571;color:#e1eaf2;display:grid;place-items:center;padding:0;font-size:20px}
+ #traitDetail .t42head{gap:6px}
+}
+@media (orientation:portrait) and (max-width:900px) {
+ #traitDetail .memberGrid{grid-template-columns:repeat(auto-fill,minmax(36px,1fr));gap:5px}
+ body:has(>#traitDetail:not([hidden]),>#recipes) #heroSheet{opacity:0;pointer-events:none}
+ #traitDetail .t42head .t42title strong{font-size:14px}
+ main .shop .actions :is(#xp,#roll) b{font-size:clamp(12px,3.2vw,16px)}
+ main .shop #shopOdds b{padding-top:1px}
+}
+
+@media (orientation:portrait) and (max-width:900px){
+ body:not(.inLobby) #inside .lessons b:not(:first-child){display:inline}
+ body:not(.inLobby) #inside .lessons li{line-height:1.4}
+ body:not(.inLobby) #inside .exitActions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+ body:not(.inLobby) #inside .exitActions button{height:44px;font-size:15px}
+ body:not(.inLobby) #inside .exitActions #confirmLeave{color:#ffc2b5;border-color:#9d544b;background:#382328}
+}
+@media (orientation:landscape) and (max-height:550px) and (pointer:coarse){
+ main .shop #cards .card[data-price] .cost{inset:0 0 auto auto;border-radius:0 0 0 4px;background:#0a101cea;color:#ffe594;height:15px;padding:1px 3px;font-size:10px}
+ main .shop #cards .card[data-price] strong{left:2px;right:2px;height:34%;justify-content:center;text-align:center;font-size:clamp(9px,1.25vw,11px)}
+ main .shop #cards .card[data-price] strong span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1}
+ main .shop #cards .card[data-price]::before{top:66%}
+ main .shop #cards .card[data-price] small{bottom:36%}
+ main .shop #cards .card[data-price] .portrait{inset:0 0 34%;background-position:center 29%}
+ main .shop #cards .card[data-price] small :is(.insignia,.crest){width:10px!important;height:10px!important}
+ main .shop .actions :is(#xp,#roll) b{font-size:inherit}
+}
+@media (orientation:portrait) and (min-width:761px) and (max-width:900px){
+ #lobby .playChoices button:not([hidden]){width:210px;min-height:48px;justify-content:center;font-size:16px}
+}
+

@@ -1,0 +1,290 @@
+'use strict';
+// A transação pertence ao dedo, à oferta e à rodada de origem.
+const unitKeys=new WeakMap(),touchIds=new Set();
+let lastUnitKey=0,blockedTouch=false,consumeTouch=false,lastPhase='';
+function unitKey(u){if(!unitKeys.has(u))unitKeys.set(u,++lastUnitKey);return unitKeys.get(u)}
+function frameInterval(){
+ if(document.hidden&&!room.playing)return 200;
+ if(phase!=='fight'&&!carry&&(previewHero===null||!$('modal').open))return 30;
+ return 15;
+}
+function notifyChange(text,before){
+ const after=countTraits(me);
+ const change=Object.keys(after).filter(k=>tier(k,after)>tier(k,before));
+ msg(text+(change.length?' · '+change.join(', ')+' ↑':''));
+}
+function cancelIntent(){
+ clearCarry();hideTip();resetBarHover();
+ document.body.classList.remove('aimItem');
+}
+function syncPhase(){
+ const next=phase+'/'+round;
+ if(next===lastPhase)return;
+ lastPhase=next;
+ cancelIntent();closeRecipes();closeSheet();hidePassive63();
+ sel=null;chosen=null;heldItem=false;
+ if(phase!=='prep'||finished)forgetSave();
+ if(finished&&scoutSeat!==null)$('modal').close();
+}
+function abandon(){
+ cancelIntent();blockedTouch=false;touchIds.clear();consumeTouch=false;
+ if(heldItem){chosen=null;heldItem=false;renderBag()}
+}
+window.addEventListener('blur',abandon);
+window.addEventListener('pagehide',abandon);
+window.addEventListener('resize',()=>{cancelIntent();requestAnimationFrame(adjustBag)});
+function adjustBag(){
+ const el=$('items');
+ el.classList.toggle('scrollBag',el.scrollWidth>el.clientWidth+1);
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)abandon();else last=performance.now()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')cancelIntent()},true);
+$('modal').addEventListener('beforetoggle',cancelIntent);
+function selectComponent(entry){
+ if(!canEdit()||!bag.includes(entry))return;
+ chosen=chosen===entry.key?null:entry.key;heldItem=chosen!==null;sel=null;
+ $('sell').hidden=true;hideTip();renderBag();renderReserve();
+ msg(heldItem?itemNames[entry.id]+' · Toque no aliado ou no item para cancelar.':'Seleção cancelada.');
+}
+function beginIntent(e,fields){
+ if(!e.isPrimary||blockedTouch||e.button!==0||carry||$('modal').open||finished)return;
+ const touch=e.pointerType!=='mouse';
+ // clientX/Y já estão em pixels CSS, não em pixels da tela física.
+ const slop=touch?Math.max(8,Math.min(13,Math.min(innerWidth,innerHeight)*.025)):4;
+ const g=carry={...fields,x:e.clientX,y:e.clientY,pointer:e.pointerId,touch,slop,moving:false,round,phase,owner:me};
+ if(touch)consumeTouch=true;
+ try{g.source?.setPointerCapture(e.pointerId)}catch{}
+ if(touch&&g.inspect)g.timer=setTimeout(()=>{
+  if(carry!==g||g.moving||!current(g))return;
+  cancelIntent();g.inspect();
+ },420);
+}
+function current(g){
+ return g.phase===phase&&g.round===round&&g.owner===me&&!blockedTouch&&!finished&&!$('modal').open&&
+ (!g.entry||bag.includes(g.entry))&&
+ (!g.offer||(g.offer===shop&&shop[g.shopIndex]===g.id&&g.source.isConnected))&&
+ (!g.unit||(g.unit.summon?deployment(me).some(u=>u.summon&&u.pos===g.from):me.pieces.includes(g.unit)&&g.unit.pos===g.from));
+}
+function beginOffer(e,source,offer,shopIndex,id){
+ if(!canEdit()||!source.isConnected||offer!==shop)return;
+ beginIntent(e,{offer,shopIndex,from:37,id,star:1,source,inspect:()=>pinHero({id,star:1},null)});
+}
+function pickup80(e){
+ if(e.button!==0||!e.isPrimary||blockedTouch||finished||$('modal').open)return;
+ const tile=e.target.closest('.bagItem');
+ if(tile){
+  const entry=bag.find(x=>x.key===Number(tile.dataset.key));if(!entry)return;
+  return beginIntent(e,{source:tile,entry,inspect:()=>openRecipes(entry.id,tile.getBoundingClientRect())});
+ }
+ const source=e.target.closest('#bench .slot,#field');if(!source)return;
+ const from=slotAt(e),pair=source===field?boardInspection(hitPos(e)):null;
+ const unit=from==null?null:me.pieces.find(u=>u.pos===from)??deployment(me).find(u=>u.pos===from);
+ const item=heldItem?bag.find(x=>x.key===chosen):null;
+ const inspect=pair?()=>pinHero(...pair):unit?()=>pinHero(unit,me):null;
+ if(!unit&&!pair&&from===null)return;
+ beginIntent(e,{from,unit,id:unit?.id,star:unit?.star,source,item,inspect});
+}
+window.addEventListener('pointerdown',e=>{
+ if(e.pointerType!=='touch')return;
+ // Fechar uma consulta sobreposta nunca deve ativar o comando abaixo.
+ if((pinnedHero||recipePanel||!traitDetail.hidden)&&!e.target.closest('#heroSheet,#recipes,#traitDetail,.trait,.inspectTrait')){
+  closeSheet();closeRecipes();hidePassive63();cancelIntent();
+  consumeTouch=true;e.preventDefault();e.stopImmediatePropagation();return;
+ }
+ touchIds.add(e.pointerId);
+ if(touchIds.size>1||!e.isPrimary){blockedTouch=true;consumeTouch=true;cancelIntent();e.preventDefault();e.stopImmediatePropagation()}
+ else if(!blockedTouch)consumeTouch=false;
+},true);
+document.addEventListener('pointerdown',pickup80);
+document.addEventListener('touchend',e=>{
+ if(consumeTouch&&e.cancelable)e.preventDefault();
+ if(!e.touches.length){consumeTouch=false;blockedTouch=false;touchIds.clear()}
+},{capture:true,passive:false});
+document.addEventListener('touchcancel',abandon,true);
+document.addEventListener('contextmenu',e=>{
+ if(e.pointerType==='touch'&&e.target.closest('#items,#field,#bench,#cards')){
+  e.preventDefault();e.stopImmediatePropagation()
+ }
+},true);
+function dragGhost(g){
+ const ghost=$('ghost');$('status').classList.remove('toast79');g.moving=true;g.source?.classList.add('lifting');
+ if(g.entry){
+  const img=g.source.querySelector('img').cloneNode();img.style.width='40px';img.style.height='40px';
+  ghost.replaceChildren(img);ghost.style.width='40px';document.body.classList.add('aimItem');
+ }else{
+  g.actor=makeReserveActor(g,null);ghost.replaceChildren(g.actor.canvas);
+  ghost.style.width=field.clientHeight/600*actorSize(g.id,g.star).side+'px';
+  paintReserveActor(g.actor,performance.now());
+ }
+ ghost.hidden=false;document.body.classList.add('carrying');hideTip();
+}
+function dragAt(e,g){
+ const ghost=$('ghost');
+ ghost.style.left=e.clientX+'px';ghost.style.top=(e.clientY-(g.touch?36:0))+'px';
+ const to=slotAt(e),slot=to>=28?$('bench').children[to-28]:null;
+ if(g.source===field)g.source.classList.remove('lifting');
+ if(slot!==g.target){g.target?.classList.remove('dropHere');slot?.classList.add('dropHere');g.target=slot}
+ point=to!==null&&to<28?to+42:null;
+ if(g.entry){
+  const u=me.pieces.find(u=>u.pos===to);
+  if(u!==g.recipient){
+   g.recipient=u;hideTip();
+   if(u){
+    const plan=combinePlan(u,g.entry.id);
+    $('tip').innerHTML='<b>'+roster[u.id].name+'</b><p>'+(plan.error||((plan.at>=0?'Combinar · ':'Equipar · ')+itemNames[plan.result]))+'</p>'+(plan.error?'':rulesText[plan.result]);
+    placeTip(Math.min(e.clientX,innerWidth-265),Math.max(4,e.clientY-210));
+    const tip=$('tip');tip.style.top=Math.max(3,e.clientY-tip.offsetHeight-80)+'px';
+   }
+  }
+ }else showSale(e);
+}
+function checkDistance(g,e){return Math.hypot(e.clientX-g.x,e.clientY-g.y)>=g.slop}
+document.addEventListener('pointermove',e=>{
+ const g=carry;if(!g||g.pointer!==e.pointerId)return;
+ if(!current(g))return cancelIntent();
+ if(!g.moving&&!checkDistance(g,e))return;
+ clearTimeout(g.timer);
+ if(!canEdit()||g.item||(!g.entry&&g.id==null))return cancelIntent();
+ if(!g.moving)dragGhost(g);
+ dragAt(e,g);
+});
+function endIntent(e){
+ const g=carry;if(!g||g.pointer!==e.pointerId)return;
+ if(!canEdit()||!current(g))return cancelIntent();
+ const moved=g.moving||checkDistance(g,e);
+ const to=slotAt({clientX:e.clientX,clientY:e.clientY,precise:moved});
+ const selling=g.moving&&overSale(e);
+ const recipient=me.pieces.find(u=>u.pos===to);
+ cancelIntent();
+ if(g.entry){
+  if(!moved)return selectComponent(g.entry);
+  if(!recipient||g.recipient!==recipient)return msg('Equipamento cancelado.');
+  const plan=combinePlan(recipient,g.entry.id);if(plan.error)return msg(plan.error);
+  chosen=g.entry.key;heldItem=true;return takeItem(to);
+ }
+ if(g.offer){
+  if(heldItem){chosen=null;heldItem=false;renderBag();return msg('Seleção cancelada.')}
+  if(moved&&to===null)return msg('Compra cancelada.');
+  return buy(g.shopIndex,moved?to:null,g.offer,g.id);
+ }
+ if(g.from===null)return;
+ if(g.item){
+  if(!moved&&g.unit&&bag.includes(g.item)&&chosen===g.item.key)return takeItem(g.from);
+  return;
+ }
+ if(g.unit?.summon){
+  if(moved&&validCell(to)&&to<28&&!recipient){
+   if(room.playing&&!room.canPlace)return msg('Servidor antigo · posição automática do Sentinela.');
+   me.sentinelPos=to;update();
+  }
+  return;
+ }
+ if(selling){sel=g.from;sell();return}
+ if(!moved)return choose(g.from);
+ if(!g.unit)return;
+ if(to===null)return msg('Movimento cancelado.');
+ if(to!==g.from)move(g.from,to);
+}
+document.addEventListener('pointerup',e=>{touchIds.delete(e.pointerId);endIntent(e)});
+document.addEventListener('pointercancel',e=>{touchIds.delete(e.pointerId);cancelIntent()});
+document.addEventListener('lostpointercapture',e=>{if(carry?.pointer===e.pointerId&&e.target===carry.source)cancelIntent()});
+
+// Consulta de formação. Só utiliza os heróis em campo já fornecidos pelo jogo.
+let scoutSeat=null,scoutFingerprint='';
+function scout(idx){
+ if(!players[idx]||finished||carry)return;
+ if(idx===me.idx){if(scoutSeat!==null)$('modal').close();return}
+ scoutSeat=idx;scoutFingerprint='';
+ hideTip();closeSheet();closeRecipes();
+ paintScout(true);
+ if(!$('modal').open)$('modal').showModal();
+}
+function paintScout(opening=false){
+ if(scoutSeat===null||!opening&&!$('modal').open)return;
+ const p=players[scoutSeat];if(!p)return;const list=board(p);
+ const key=JSON.stringify([round,phase,p.hp,list]);
+ if(key===scoutFingerprint)return;
+ scoutFingerprint=key;
+ const panel=$('inside');
+ panel.innerHTML='<h2></h2><div class="visitNav"><button aria-label="Agente anterior">‹</button><button>Meu campo</button><button aria-label="Próximo agente">›</button></div><p class="visitRound"></p><div class="visitGrid"></div><p class="visitTraits"></p><div class="visitInfo"></div>';
+ panel.querySelector('h2').textContent=p.name+' · '+p.hp+' ♥';
+ const [prev,back,next]=panel.querySelectorAll('.visitNav button');
+ function turn(n){let i=scoutSeat;do{i=(i+n+players.length)%players.length}while(i===me.idx);scout(i)}
+ prev.onclick=()=>turn(-1);next.onclick=()=>turn(1);back.onclick=()=>$('modal').close();
+ const note=panel.querySelector('.visitRound'),grid=panel.querySelector('.visitGrid'),detail=panel.querySelector('.visitInfo');
+ note.textContent=!p.hp?'Agente eliminado.':!list.length?'Formação ainda não disponível.':room.playing?'Última formação pública · frente no topo':'Formação em campo · frente no topo';
+ grid.hidden=!list.length;
+ const counts=countTraits(p);
+ panel.querySelector('.visitTraits').textContent=Object.entries(counts).map(([k,v])=>k+' '+v+(tier(k,counts)?' ✓':'')).join('  ·  ');
+ for(let pos=0;pos<28;pos++){
+  const u=list.find(piece=>piece.pos===pos),cell=document.createElement(u?'button':'span');
+  grid.append(cell);if(!u){cell.setAttribute('aria-hidden','true');continue}
+  cell.title=heroName(u);cell.setAttribute('aria-label',heroName(u)+' '+u.star+' estrelas');
+  cell.style.backgroundImage='url('+heroPortraitURL(u.id)+')';cell.textContent='★'.repeat(u.star);
+  cell.onclick=()=>{
+   grid.querySelector('[aria-pressed=true]')?.removeAttribute('aria-pressed');cell.setAttribute('aria-pressed','true');
+   detail.innerHTML='<strong>'+heroName(u)+' · '+skillName(u)+'</strong><p>'+skillMarkup(u)+'</p><small>'+[...withEmblems(u)].join(' · ')+'</small>'+
+   equipment(u).map(id=>'<details><summary>'+itemIcon(itemNames[id])+itemNames[id]+'</summary>'+rulesText[id]+'</details>').join('');
+  };
+ }
+ grid.querySelector('button')?.click();
+ if(opening)requestAnimationFrame(()=>{if(scoutSeat===p.idx)panel.scrollTop=0});
+}
+$('modal').addEventListener('close',()=>{scoutSeat=null;scoutFingerprint=''});
+
+// Apenas o planejamento na aba atual. Nunca restaura um combate já iniciado.
+const prepKey='tatics.planning.80';
+let saveQueued=false,restoring=false;
+function forgetSave(){try{sessionStorage.removeItem(prepKey)}catch{}}
+function scheduleSave(){
+ if(saveQueued||restoring)return;
+ saveQueued=true;
+ queueMicrotask(()=>{
+  saveQueued=false;
+  if(restoring||document.body.classList.contains('inLobby'))return;
+  if(phase!=='prep'||finished)return forgetSave();
+  const online=room.playing?{session:room.session,serial:room.serial,queued:room.queued||0,inflight:room.inflight}:null;
+  try{sessionStorage.setItem(prepKey,JSON.stringify({players,seat:me.idx,shop,gold,xp,level,round,locked,bag,drops,serial,other:players.indexOf(enemy),enemy:round<=3?enemy:null,online}))}
+  catch{forgetSave()}
+ });
+}
+async function recoverPlanning(){
+ let s;
+ try{s=JSON.parse(sessionStorage.getItem(prepKey))}catch{forgetSave()}
+ if(!s)return;
+ restoring=true;
+ const lobby=document.querySelector('#lobby');
+ if(lobby)lobby.inert=true;
+ try{
+  if(s.players.length!==7||s.shop.length!==5||!s.players[s.seat]||s.gold<0||!Number.isInteger(s.round)||s.round<1)throw Error();
+  const r=s.online;
+  let state;
+  if(r){
+   state=await roomPost('state',r.session);
+   if(state.phase!=='prep'||state.isReady!==false||!state.players[s.seat]?.hp||
+    (s.round<=3?state.prepRound:state.round)!==s.round||
+    !(state.marketSerial===r.serial||state.marketSerial===r.inflight?.serial&&r.inflight))throw Error();
+   Object.assign(room,r,{playing:true,market:true,initialized:true,canPlace:!!state.sentinelPlacement,hydraReady:state.hydraReady!=null,timed:state.prepRound!=null});
+  }
+  players=s.players;me=players[s.seat];shop=s.shop;gold=s.gold;xp=s.xp;level=s.level;round=s.round;locked=s.locked;
+  enemy=players[s.other]||s.enemy||hydraWave(1);
+  clearForge();serial=s.serial;bag.push(...s.bag);
+  for(const obj of s.drops){drops.push(obj);mountDrop(obj,null)}
+  beginPlanning();document.body.classList.remove('inLobby');
+  if(state)applyRoomState(state);
+  if(r?.inflight)market74(r.inflight.paid,r.inflight);
+  update();msg('Planejamento recuperado.');
+ }catch(err){
+  if(!err.name?.includes('Timeout')&&err.name!=='TypeError')forgetSave();
+  if(room.playing)leaveRoom();
+  document.body.classList.add('inLobby');
+  $('inside').innerHTML='<h2>Retomar partida</h2><p></p>';
+  const message=$('inside').querySelector('p');
+  message.textContent=err.name==='TimeoutError'||err.name==='TypeError'?'Sem conexão com a sala. Reconecte e recarregue esta aba antes de iniciar outra partida.':'A sala ou a rodada mudou. A formação antiga foi descartada.';
+  if(!$('modal').open)$('modal').showModal();
+ }finally{restoring=false;if(lobby)lobby.inert=false}
+}
+window.addEventListener('DOMContentLoaded',recoverPlanning);
+window.addEventListener('online',pollRoom);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)pollRoom()});
+

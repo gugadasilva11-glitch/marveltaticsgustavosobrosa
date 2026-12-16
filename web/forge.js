@@ -29,7 +29,7 @@ function combinePlan(u,id){
  return {at,result}
 }
 function takeItem(pos){
- const u=me.pieces.find(x=>x.pos===pos),index=bag.findIndex(x=>x.key===chosen);if(phase!=='prep'||!u||index<0)return;
+ const u=me.pieces.find(x=>x.pos===pos),index=bag.findIndex(x=>x.key===chosen);if(!canEdit()||!u||index<0)return;
  const id=bag[index].id,plan=combinePlan(u,id);if(plan.error)return msg(plan.error);
  const gear=[...equipment(u)];if(plan.at<0)gear.push(id);else gear[plan.at]=plan.result;
  u.gear=gear;bag.splice(index,1);chosen=null;heldItem=false;sel=null;update();msg(roster[u.id].name+' equipou '+itemNames[plan.result]+'. '+rulesText[plan.result])
@@ -70,13 +70,14 @@ function previewEquip(u,x,y){const entry=bag.find(i=>i.key===chosen);if(!entry||
  placeTip(x,y)
 }
 function renderBag(){
- const el=$('items');el.replaceChildren();if(!bag.length){el.textContent='Componentes · 0';return}
- for(const entry of bag){const b=document.createElement('button');b.className='bagItem'+(entry.key===chosen?' armed':'');b.innerHTML=itemIcon(itemNames[entry.id]);b.setAttribute('aria-label',itemNames[entry.id]);b.dataset.item=entry.id;b.draggable=phase==='prep';b.setAttribute('aria-disabled',String(phase!=='prep'));
- b.onpointerenter=e=>{if(recipePanel)return;$('tip').innerHTML=itemDetail(entry.id,'bag');placeTip(e.clientX,e.clientY)};b.onpointerleave=hideTip;
- const select=()=>{chosen=entry.key;heldItem=true;sel=null;hideTip();for(const c of el.children)c.classList.toggle('armed',c===b);msg('Aponte para um aliado para ver o resultado. Clique ou solte para equipar.')};
- b.onclick=()=>{if(phase!=='prep')return;if(chosen===entry.key){chosen=null;heldItem=false;update()}else select()};
- b.ondragstart=e=>{if(phase!=='prep'){e.preventDefault();return}select();e.dataTransfer.setData('text/plain','component');e.dataTransfer.effectAllowed='move'};
- el.append(b)}
+ const el=$('items'),signature=JSON.stringify([phase,!!room.pending,chosen,bag.map(b=>[b.key,b.id])]);
+ if(el.dataset.signature===signature)return;
+ el.dataset.signature=signature;el.replaceChildren();if(!bag.length){el.textContent='Componentes · 0';return}
+ for(const entry of bag){const b=document.createElement('button');b.className='bagItem'+(entry.key===chosen?' armed':'');b.innerHTML=itemIcon(itemNames[entry.id]);b.setAttribute('aria-label',itemNames[entry.id]);b.dataset.item=entry.id;b.dataset.key=entry.key;b.draggable=false;b.setAttribute('aria-disabled',String(phase!=='prep'||!!room.pending));
+ b.onpointerenter=e=>{if(recipePanel||carry||e.pointerType==='touch')return;$('tip').innerHTML=itemDetail(entry.id,'bag');placeTip(e.clientX,e.clientY)};b.onpointerleave=hideTip;
+ b.onclick=e=>{if(!e.detail)selectComponent(entry)};
+  el.append(b)}
+ requestAnimationFrame(adjustBag);
 }
 // 3% ISO-8 Instável; os demais componentes dividem os 97% igualmente.
 function rollHydraComponent(random=Math.random){
@@ -89,13 +90,16 @@ function dropComponent(u){if((!roster[u.id].npc||u.decoy||u.summon)||u.side!==1|
  const nearby=neighbors(u.pos),free=nearby.filter(pos=>!drops.some(drop=>drop.pos===pos));
  const open=free.filter(pos=>!occupied.has(pos));
  const landing=pick(open.length?open:free.length?free:nearby),end=hex(landing);
- const obj={key:++serial,id:rollHydraComponent(),pos:landing};drops.push(obj);
+ const obj={key:++serial,id:rollHydraComponent(),pos:landing};drops.push(obj);mountDrop(obj,start,end);
+}
+function mountDrop(obj,start,end=hex(obj.pos)){
  const b=document.createElement('button');
  b.className='fieldDrop inFlight';b.disabled=true;
  b.setAttribute('aria-label','Recolher '+itemNames[obj.id]);b.title='Recolher '+itemNames[obj.id];b.innerHTML=itemIcon(itemNames[obj.id]);
  b.style.left=end.x/10+'%';b.style.top=end.y/6+'%';
- function collect(){const i=drops.indexOf(obj);if(b.disabled||i<0)return;drops.splice(i,1);grant(obj.id);b.remove();renderBag();msg(itemNames[obj.id]+' recolhido.')}
+ function collect(){const i=drops.indexOf(obj);if(b.disabled||i<0)return;drops.splice(i,1);grant(obj.id);b.remove();renderBag();scheduleSave();msg(itemNames[obj.id]+' recolhido.')}
  b.onclick=collect;b.onpointerenter=e=>{if(e.pointerType==='mouse')collect()};$('dropLayer').append(b);
+ if(!start){b.disabled=false;b.classList.remove("inFlight");return}
  const pose=(x,y,angle,scale,offset)=>({left:x/10+'%',top:y/6+'%',transform:'translate(-50%,-50%) rotate('+angle+'deg) scale('+scale+')',offset});
  const flight=b.animate([
   pose(start.x,start.y-31,-18,.55,0),

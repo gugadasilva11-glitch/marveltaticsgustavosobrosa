@@ -1,0 +1,22 @@
+/* Feedback apenas durante o gesto ou consulta. */
+#agentLives li[role=button]{cursor:pointer;touch-action:manipulation}
+#agentLives li[role=button]:is(:focus-visible,:active){outline:1px solid #f4c567;outline-offset:-2px}
+#items .bagItem{touch-action:none;user-select:none}
+#items .bagItem img{pointer-events:none}
+.aimItem #tip{pointer-events:none;max-width:min(265px,90vw);max-height:28dvh;overflow:hidden}
+body.carrying .slot.dropHere::before{outline:2px solid #ffda87}
+#inside .visitNav{display:grid;grid-template-columns:46px 1fr 46px;gap:8px}
+#inside .visitNav button{min-height:42px;color:#ffe2a2}
+#inside .visitNav button:not(:nth-child(2)){font-size:22px}
+.visitGrid:not([hidden]){display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;max-width:500px;margin:auto}
+.visitGrid>*{aspect-ratio:1;min-width:0;min-height:0;background:#19283a center/cover;border:1px solid #445065;border-radius:4px}
+.visitGrid button{display:flex;align-items:flex-end;justify-content:center;font-size:11px;text-shadow:0 1px 3px #000,0 0 3px #000;color:#ffe081;padding:0}
+.visitGrid [aria-pressed]{outline:2px solid #ffda87}
+.visitInfo,.visitTraits,.visitRound{font-size:13px;line-height:1.4}
+.visitInfo strong,.visitTraits{color:#ffda87}
+.visitInfo summary img{height:26px;width:26px;vertical-align:middle;margin:0 6px}
+.visitInfo p{margin:5px 0}
+#roll[aria-busy=true]{box-shadow:inset 0 -2px #ffdd8b}
+#cards .card:active,#bench .slot:active,#items .bagItem:active{filter:brightness(1.18)}
+
+#items.scrollBag .bagItem{touch-action:pan-x}

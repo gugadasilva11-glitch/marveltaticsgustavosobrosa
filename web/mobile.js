@@ -7,17 +7,27 @@ if(location.hostname==='offline.marvel-tatics.invalid'){
   $('modal').showModal()
  };
 }
+// Toque breve continua comprando ou selecionando. Segurar abre os detalhes.
 if(mobileScreen.matches){
- document.querySelector('.agentRail').open=true;
- let timer=null,origin=null;
- function cancelInspect(){clearTimeout(timer);timer=null;origin=null}
- field.addEventListener('pointerdown',e=>{
-  if(e.pointerType!=='touch'||heldItem)return;
-  cancelInspect();const pair=boardInspection(hitPos(e));if(!pair)return;
-  origin=[e.clientX,e.clientY];
-  timer=setTimeout(()=>{clearCarry();pinHero(...pair);cancelInspect()},400);
- });
- field.addEventListener('pointermove',e=>{if(origin&&Math.hypot(e.clientX-origin[0],e.clientY-origin[1])>4)cancelInspect()});
- document.addEventListener('pointerup',cancelInspect);
- document.addEventListener('pointercancel',cancelInspect);
+ const bagView=$('items'),recipesButton=document.createElement('button');
+ recipesButton.id='viewRecipes';recipesButton.type='button';recipesButton.textContent='Receitas';
+ recipesButton.onclick=()=>{
+  const tile=bagView.querySelector('.armed');
+  if(tile)openRecipes(Number(tile.dataset.item),bagView.getBoundingClientRect());
+ };
+ bagView.after(recipesButton);
+ // Um toque fora do painel não pode virar um clique na loja que fica atrás.
+ document.addEventListener('touchstart',e=>{
+  if(e.target===document.body&&e.cancelable)e.preventDefault();
+ },{passive:false});
+ // Gestos de campo, loja e inventário são tratados juntos em interaction.js.
+ const info=$('status');
+ let expires;
+ new MutationObserver(()=>{
+  clearTimeout(expires);
+  info.classList.toggle('toast79',!!bag.length&&phase==='prep'&&!!info.textContent);
+  expires=setTimeout(()=>info.classList.remove('toast79'),2700);
+ }).observe(info,{childList:true});
 }
+
+
