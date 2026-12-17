@@ -238,7 +238,7 @@ const expansionData=[
    32
   ],
   "skill": "Canhão de sucata",
-  "effect": "Dispara o canhão, causando dano físico ao alvo e aos inimigos adjacentes.",
+  "effect": "Dispara o canhão, causando dano físico de 210% do AD ao alvo e aos inimigos adjacentes. Ganha 50% / 75% / 100% de velocidade de ataque por 3 s.",
   "cost": 2
  },
  {

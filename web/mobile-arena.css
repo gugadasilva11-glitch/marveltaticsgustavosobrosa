@@ -48,7 +48,6 @@
  main #pilot49 #wallet74{margin:0;gap:6px;border-radius:0 5px 5px 0}
  main #pilot49 .money49 svg{height:19px;width:19px}
  main #ticks74{bottom:10%}
- main > #balance74{left:var(--gutter79);bottom:var(--console);right:auto;font-size:13px}
  main > #launch{top:auto;right:var(--gutter79);bottom:calc(var(--store) + 3px);height:calc(var(--order) - 6px);width:calc(46% - 3 * var(--gutter79));font-size:clamp(19px,5.5vw,28px);gap:8px}
  main > #launch[hidden] + #status{visibility:visible;top:auto;bottom:var(--store);height:var(--order);left:auto;right:var(--gutter79);width:calc(46% - 3 * var(--gutter79));text-align:center;justify-content:center;overflow:auto}
  main:has(#launch[hidden]) #items:not(:has(button)){display:flex}

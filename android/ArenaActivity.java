@@ -42,6 +42,8 @@ public final class ArenaActivity extends Activity {
                 else if(name.endsWith(".css")) mime="text/css";
                 else if(name.endsWith(".png")) mime="image/png";
                 else if(name.endsWith(".webp")) mime="image/webp";
+                else if(name.endsWith(".mp3")) mime="audio/mpeg";
+                else if(name.endsWith(".wav")) mime="audio/wav";
                 try {return new WebResourceResponse(mime,mime.startsWith("text/")||name.endsWith(".js")?"UTF-8":null,getAssets().open(name));}
                 catch(IOException e){return missing();}
             }

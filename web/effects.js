@@ -49,7 +49,7 @@ function strikeKind(u,ability,target){
   case 65:return odd?'crescent':'blade';
   case 70:return ['spear','guard','blade'][((u.casts||1)-1)%3];
   case 86:return (u.casts||1)===1?'guard':'solar';
-  case 91:return odd?'blades':'bullet';
+  case 91:return u.range===1?'blades':'bullet';
   default:return castStyles[u.id]||strikeTypes[u.id];
  }
 }
@@ -74,6 +74,8 @@ function attackEffect(u,target,ability=false,chain=[],impact=null){
  const flight=Math.max(.14,Math.min(.39,Math.hypot(sourceCell.x-targetCell.x,sourceCell.y-targetCell.y)/1100));
  const duration=({palm:.19,arrow:flight,bullet:flight*.76,blaster:ability&&u.id===16?.36:flight*.86,shell:flight,starkMissile:.36,starkSiege:.66,shield:.56,hammer:.6,optic:u.id===8?(ability?.55:.145):.38,lightning:.3,roots:.44,vortex:.47,airdrop:.44,ring:.46})[kind]??(melee?.23:.31);
  const release=ability&&u.id===16?.34:kind==='palm'?.15:kind==='shield'?.24:['arrow','boxing','cable'].includes(kind)?.22:kind==='web'?.18:melee?(roster[u.id].tank?.2:.17):.11,launch=elapsed+release;
+ // A rajada do fuzileiro dura mais que a animação padrão de habilidade.
+ if(ability&&u.id===95)u.end=Math.max(u.end,launch+.27);
  if(ability&&u.hp>0&&elapsed-u.motionStart>=.26&&u.anim!=='run'&&[9,31,55,67,74,75,89,91].includes(u.id)){
   u.motionStart=elapsed;u.end=elapsed+.38;u.anim='cast';
  }
@@ -85,7 +87,8 @@ function attackEffect(u,target,ability=false,chain=[],impact=null){
  const targets=[target,...chain];
  const events=impact?targets.map((v,i)=>({at:launch+(returning?duration*(i+1)/(targets.length+1):instant?0:duration),apply:()=>{if(v.hp>0||kind==='starkSiege'){impact(v);if(v.side!==u.side)fx("contact",v.pos,v.pos,roster[u.id].b)}}})):[];
  const origin=actorPoint(u,launch);
- effects.push({kind:'strike',weapon:kind,path:[u.pos,...targets.map(v=>v.pos)],origin,source:u,targets,events,slashSide:u.swingSide,ability,t:launch,end:launch+duration,color:roster[u.id].b});
+ const grenade=ability&&u.id===97;
+ effects.push({kind:'strike',weapon:kind,path:[u.pos,...targets.map(v=>v.pos)],origin,source:u,targets,events,slashSide:u.swingSide,ability,t:launch,end:grenade?elapsed+1:launch+duration,color:roster[u.id].b});
 }
 // Horizontal runs of opaque pixels. The rightmost pixel is the tip at impact.
 const strikeTiles=Object.fromEntries(Object.entries({
@@ -139,10 +142,29 @@ function strikeTile(g,key,size,shadow,mid,light,white='#fff'){
   for(const [u,v,w] of runs)g.fillRect(u*size,(v-.5)*size,w*size,size+.06);
  });
 }
+function muzzleFlash(g,origin,angle,age,kind){
+ if(age<0||age>=.115||lessMotion.matches)return;
+ const energy=kind==='blaster',t=age/.115;
+ const color=energy?'#4be4ff':kind==='shell'?'#ff8f30':'#ffc755';
+ g.save();g.translate(origin.x,origin.y);g.rotate(angle);
+ g.globalCompositeOperation='lighter';
+ const radius=energy?23:17;
+ const light=g.createRadialGradient(0,0,0,0,0,radius);
+ light.addColorStop(0,'#ffffff');light.addColorStop(.26,color+'aa');light.addColorStop(1,color+'00');
+ g.fillStyle=light;g.globalAlpha=(1-t)*.9;g.fillRect(-radius,-radius,2*radius,2*radius);
+ const length=(energy?26:21)*(1-t*.65);
+ g.fillStyle=color;g.beginPath();g.moveTo(-1,0);
+ g.lineTo(7,-6);g.lineTo(5,-2);g.lineTo(length,0);g.lineTo(5,2);g.lineTo(8,6);g.closePath();g.fill();
+ g.fillStyle='#fff';g.beginPath();g.ellipse(5,0,7,1.8,0,0,Math.PI*2);g.fill();
+ g.restore();
+}
 function paintStrike(g,e,time,project=hex){
  if(time<e.t)return;const k=Math.min(1,Math.max(0,(time-e.t)/(e.end-e.t))), P=e.path.map((n,i)=>{const p=e.targets?(i?actorPoint(e.targets[i-1],time):e.origin):project(n);const unit=i?e.targets?.[i-1]:e.source;const high=e.weapon==='optic'&&!i;const height=unit?actorSize(unit.id,unit.star,unit.grade).visible:44;return {x:p.x,y:p.y-(inAir.get(unit)?.lift||0)-height*(high?.88:.56)}}), a=P[0], b=P[1];
  const outlet=typeof sockets44==='undefined'?null:sockets44.get(e.source);
- if(outlet&&outlet.at===e.source.releaseAt&&['optic','repulsor','starkMissile','arrow','boxing','cable','web','bullet','blaster','shell','volley'].includes(e.weapon)){
+ const gun=shotActors84.has(e.source?.id??e.actorId)&&['blaster','bullet','shell','volley'].includes(e.weapon);
+ // Cada tiro mantém a posição de saída, inclusive se o próximo já estiver armado.
+ if(outlet&&outlet.at===(gun?e.t:e.source.releaseAt)&&
+    (gun||['optic','repulsor','starkMissile','arrow','boxing','cable','web','blaster'].includes(e.weapon))){
   const inv=g.getTransform().inverse();
   const pt={x:inv.a*outlet.x+inv.c*outlet.y+inv.e,y:inv.b*outlet.x+inv.d*outlet.y+inv.f};
   if(!e.point44||e.weapon==='web'||e.weapon==='optic')e.point44=pt;
@@ -153,7 +175,11 @@ function paintStrike(g,e,time,project=hex){
   const extension=Math.min(d*.38,e.weapon==='arrow'?32:e.weapon==='shell'?27:18);
   a.x+=(b.x-a.x)*extension/d;a.y+=(b.y-a.y)*extension/d;
  }
- const x=a.x+(b.x-a.x)*k,y=a.y+(b.y-a.y)*k,ang=Math.atan2(b.y-a.y,b.x-a.x);
+ const grenade=gun&&e.source?.id===97&&e.ability;
+ if(grenade)Object.assign(b,project(e.path[1]));
+ const arc=grenade?Math.min(85,Math.hypot(b.x-a.x,b.y-a.y)*.4):0;
+ const x=a.x+(b.x-a.x)*k,y=a.y+(b.y-a.y)*k-4*arc*k*(1-k),ang=Math.atan2(b.y-a.y-4*arc*(1-2*k),b.x-a.x);
+ if(gun)muzzleFlash(g,a,ang,time-e.t,e.weapon);
  function line(pts,c,w){g.strokeStyle=c;g.lineWidth=w;g.beginPath();pts.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.stroke()}
  function ring(x,y,rx,ry,c,w=2){g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.ellipse(x,y,Math.max(.1,rx),Math.max(.1,ry),0,0,Math.PI*2);g.stroke()}
  function disc(x,y,r,col){g.fillStyle=col;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill()}
@@ -200,7 +226,7 @@ function paintStrike(g,e,time,project=hex){
    for(const [w,alpha] of [[6,.16],[2,.55]]){
     g.globalAlpha=alpha;line([trailPoint(tail),trailPoint(head)],col,w);
    }
-   if(k<.32){
+   if(!gun&&k<.32){
     g.globalAlpha=1-k/.32;disc(8,0,6,col);disc(9,0,3,'#fff8e4');
     for(const side of [-1,1])line([[8,0],[20,side*5]],col,1.3);
    }

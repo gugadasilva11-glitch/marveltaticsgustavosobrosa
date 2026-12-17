@@ -32,7 +32,9 @@ function takeItem(pos){
  const u=me.pieces.find(x=>x.pos===pos),index=bag.findIndex(x=>x.key===chosen);if(!canEdit()||!u||index<0)return;
  const id=bag[index].id,plan=combinePlan(u,id);if(plan.error)return msg(plan.error);
  const gear=[...equipment(u)];if(plan.at<0)gear.push(id);else gear[plan.at]=plan.result;
- u.gear=gear;bag.splice(index,1);chosen=null;heldItem=false;sel=null;update();msg(roster[u.id].name+' equipou '+itemNames[plan.result]+'. '+rulesText[plan.result])
+ u.gear=gear;bag.splice(index,1);chosen=null;heldItem=false;sel=null;
+ sfx45('item-equip');
+ update();msg(roster[u.id].name+' equipou '+itemNames[plan.result]+'. '+rulesText[plan.result])
 }
 function mergeGear(target,others,p){const kept=[...equipment(target)];
  for(const unit of others)for(const id of equipment(unit)){
@@ -100,7 +102,13 @@ function mountDrop(obj,start,end=hex(obj.pos)){
  b.className='fieldDrop inFlight';b.disabled=true;
  b.setAttribute('aria-label','Recolher '+itemNames[obj.id]);b.title='Recolher '+itemNames[obj.id];b.innerHTML=itemIcon(itemNames[obj.id]);
  b.style.left=end.x/10+'%';b.style.top=end.y/6+'%';
- function collect(){const i=drops.indexOf(obj);if(b.disabled||i<0)return;drops.splice(i,1);grant(obj.id);b.remove();renderBag();scheduleSave();msg(itemNames[obj.id]+' recolhido.')}
+ function collect(){
+  const i=drops.indexOf(obj);
+  if(b.disabled||i<0)return;
+  drops.splice(i,1);grant(obj.id);b.remove();
+  sfx45('item-pickup');
+  renderBag();scheduleSave();msg(itemNames[obj.id]+' recolhido.');
+ }
  b.onclick=collect;b.onpointerenter=e=>{if(e.pointerType==='mouse')collect()};$('dropLayer').append(b);
  if(!start){b.disabled=false;b.classList.remove("inFlight");return}
  const pose=(x,y,angle,scale,offset)=>({left:x/10+'%',top:y/6+'%',transform:'translate(-50%,-50%) rotate('+angle+'deg) scale('+scale+')',offset});

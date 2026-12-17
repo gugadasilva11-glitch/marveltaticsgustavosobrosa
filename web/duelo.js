@@ -20,7 +20,7 @@ async function market74(paid=false,resume=null){
    if(version!==room.version||room.inflight!==request)return;
    if(!Array.isArray(reply.shop)||reply.shop.length>5||reply.shop.some(id=>!Number.isInteger(id)||!roster[id]))throw Error('Oferta inválida.');
    shop=Array.from({length:5},(_,i)=>reply.shop[i]??null);room.serial=request.serial;
-   if(request.paid)gold-=2;
+   if(request.paid)spendGold(2);
    room.inflight=null;room.pending=false;msg('');
    if(room.queued){room.queued--;return market74(true)}
    update();return;

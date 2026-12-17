@@ -151,10 +151,40 @@ function dragGhost(g){
  }
  ghost.hidden=false;document.body.classList.add('carrying');hideTip();
 }
+// Para itens, mire no corpo, barra ou equipamento. Para mover heróis, mire no chão.
+function itemTargetAt(e){
+ const el=document.elementFromPoint(e.clientX,e.clientY);
+ const slot=el?.closest('#bench .slot');
+ if(slot)return Number(slot.dataset.pos);
+ if(el!==field)return null;
+ const r=field.getBoundingClientRect();
+ const x=(e.clientX-r.left)*1000/r.width,y=(e.clientY-r.top)*600/r.height;
+ const cell=hitPos(e,false);
+ let best=null,score=Infinity;
+ for(const b of bodies){
+  if(b.unit.side||b.unit.summon||b.pos<42)continue;
+  const dx=Math.abs(x-b.x),dy=b.y-y;
+  const w=Math.min(halfCell(b.pos)*.86,Math.max(b.sz*.32,14*1000/r.width));
+  const h=b.sz-10;
+  // Na base da peça, a casa tem prioridade sobre cabeças da fileira de trás.
+  if(cell===b.pos&&dy>=-rowStep()/3&&dy<=rowStep()/3)return cell-42;
+  if(dx>w||dy< -4||dy>h+4)continue;
+  const d=(dx/w)**2+(dy/h-.5)**2;
+  if(d<score){score=d;best=b.pos-42}
+ }
+ if(best!==null)return best;
+ const bar=bodies.findLast(b=>!b.unit.side&&!b.unit.summon&&b.pos>=42&&
+  (gearIndexAt(b,x,y)>=0||x>=b.x-36&&x<=b.x+21&&y>=b.barY-3&&y<=b.barY+12));
+ if(bar)return bar.pos-42;
+ return cell!==null&&cell>=42?cell-42:null;
+}
+function dropTarget(e,g){
+ return g.entry?itemTargetAt(e):slotAt({clientX:e.clientX,clientY:e.clientY,precise:true});
+}
 function dragAt(e,g){
  const ghost=$('ghost');
  ghost.style.left=e.clientX+'px';ghost.style.top=(e.clientY-(g.touch?36:0))+'px';
- const to=slotAt(e),slot=to>=28?$('bench').children[to-28]:null;
+ const to=dropTarget(e,g),slot=to>=28?$('bench').children[to-28]:null;
  if(g.source===field)g.source.classList.remove('lifting');
  if(slot!==g.target){g.target?.classList.remove('dropHere');slot?.classList.add('dropHere');g.target=slot}
  point=to!==null&&to<28?to+42:null;
@@ -189,12 +219,12 @@ function endIntent(e){
   cancelIntent();inspectComponent(g.entry);return;
  }
  if(!canEdit())return cancelIntent();
- const to=slotAt({clientX:e.clientX,clientY:e.clientY,precise:moved});
+ const to=moved?dropTarget(e,g):slotAt(e);
  const selling=g.moving&&overSale(e);
  const recipient=me.pieces.find(u=>u.pos===to);
  cancelIntent();
  if(g.entry){
-  if(!recipient||g.recipient!==recipient)return msg('Equipamento cancelado.');
+  if(!recipient)return;
   const plan=combinePlan(recipient,g.entry.id);if(plan.error)return msg(plan.error);
   chosen=g.entry.key;heldItem=true;return takeItem(to);
  }
@@ -357,7 +387,12 @@ function inspectComponent(entry){
  itemFocus.hidden=false;
  const a=anchor.getBoundingClientRect(),r=$('items').getBoundingClientRect();
  const y=Math.min(a.top,$('bench').getBoundingClientRect().top)-itemFocus.offsetHeight-8;
- positionPanel(itemFocus,r,a.left,y);
+ // Deixe a metade aliada livre para o segundo toque ao equipar.
+ const boardRect=field.getBoundingClientRect();
+ const allies=editable&&mobileScreen.matches ? {
+  left:boardRect.left,right:boardRect.right,top:boardRect.top+boardRect.height/2,bottom:boardRect.bottom
+ } : null;
+ positionPanel(itemFocus,r,a.left,y,allies);
 }
 window.addEventListener('pointerdown',e=>{
  if(itemFocus.hidden||itemFocus.contains(e.target))return;

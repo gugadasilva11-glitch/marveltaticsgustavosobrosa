@@ -117,12 +117,12 @@ function drawRocketPose(g,u,size,time,aim,cast){
  const raised=easeLimb((time-u.motionStart)/Math.max(.03,release-u.motionStart))*(1-easeLimb((age-.12)/Math.max(.12,u.end-release-.12)));
  const kick=lessMotion.matches?0:easeLimb(age/.055)*(1-easeLimb((age-.055)/.23));
  const back=kick*(cast?8:5);
- const tilt=Math.min(.44,Math.max(-.30,aim-.07))*raised-.035*kick;
+ const tilt=Math.min(.90,Math.max(-.82,aim-.07))*raised-.065*kick;
  const barrel=[66,74,87,75,144,74,144,99,81,98,66,92];
  g.save();g.translate(-size.side/2,-size.foot);g.scale(size.side/144,size.side/144);
  g.translate(72,125);g.rotate(-kick*.048);g.translate(-72,-125);
  g.save();
- g.translate(66-back,84);g.rotate(tilt);g.translate(-66,-84);
+ g.translate(76-back,84);g.rotate(tilt);g.translate(-76,-84);
  g.beginPath();
  for(let i=0;i<barrel.length;i+=2)g.lineTo(barrel[i],barrel[i+1]);
  g.closePath();g.clip();g.drawImage(art,0,0,144,144);
@@ -158,19 +158,7 @@ function jetCast(g,u,size,t,aim){
   }
   g.restore();
  }
- const limb=[84,9,108,9,108,62,90,62,86,56,86,49,82,42];
- maskedPose44(g,frame,limb);g.translate(90-2*recoil,54);
- g.rotate((1.39+Math.max(-.95,Math.min(.86,aim)))*point-recoil*.09);
- g.translate(-90,-54);
- g.beginPath();for(let i=0;i<limb.length;i+=2)g.lineTo(limb[i],limb[i+1]);g.closePath();
- g.save();g.clip();g.drawImage(frame,0,0,144,144);g.restore();
- socket44(g,u,95,16);
- if(t>=.18&&t<.46){
-  g.globalCompositeOperation='lighter';
-  const glow=g.createRadialGradient(95,16,0,95,16,14);
-  glow.addColorStop(0,'#fff');glow.addColorStop(.3,'#a9ffff');glow.addColorStop(1,'#258fff00');
-  g.fillStyle=glow;g.globalAlpha=Math.sin(Math.PI*(t-.18)/.28);g.fillRect(81,2,28,28);
- }
+ pistolPose(g,u,frame,aim,point,recoil);
  g.restore();
 }
 function splitPulse(g,points,k){
@@ -838,7 +826,9 @@ const body84={
 };
 function uses84(u,anim){
  const k=u.strikeKind;
- if(shotActors84.has(u.id)&&(anim==='attack'||u.id===17)&&['bullet','shell','blaster','volley'].includes(k))return true;
+ if(shotActors84.has(u.id)&&['bullet','shell','blaster','volley'].includes(k)){
+  return anim==='attack'||(anim==='cast'&&u.id!==16);
+ }
  return anim==='attack'&&k==='brawl'&&!!body84[u.id]||anim==='cast'&&u.id===15||
   k==='web'&&(u.id===36||u.id===59)||(u.id===7||u.id===48)&&['arrow','cable','boxing'].includes(k);
 }
@@ -1070,53 +1060,114 @@ function bowPose84(g,u,q,aim){
 // mantendo os pés fixos e o ponto de emissão na transformação da mão.
 const shotActors84=new Set([16,17,30,33,51,60,61,91,95,97]);
 const supported84=new Set([17,60,95,97]);
+function weaponLayer(g,art,polygon){
+ g.save();g.beginPath();g.moveTo(polygon[0],polygon[1]);
+ for(let i=2;i<polygon.length;i+=2)g.lineTo(polygon[i],polygon[i+1]);
+ g.closePath();g.clip();g.drawImage(art,0,0,144,144);g.restore();
+}
+
+// Cotovelo e pulso independentes. O blaster sai da guarda mesmo com o alvo na vertical.
+function pistolPose(g,u,art,aim,draw,kick){
+ const quill=u.id===16;
+ const sleeve=quill?'82251e':'92272e';
+ const sx=quill?79:86,sy=quill?44:51;
+ const wx=quill?92:101,wy=quill?39:45;
+ const gun=quill?[83,13,106,12,106,44,95,44,87,43,83,37]:[94,37,106,16,116,21,107,44,103,50,97,48];
+ const cut=quill?[78,40,83,35,82,9,110,9,110,64,83,64,78,52]:
+  [84,46,94,38,105,13,119,16,119,65,87,65,84,56];
+ maskedPose44(g,art,cut);
+ const line=Math.max(-1.36,Math.min(1.32,aim));
+ const reach=32-6*kick;
+ const cross=Math.sin(Math.PI*draw);
+ const x=wx+(sx+reach*Math.cos(line*.87)+1-wx)*draw+4*cross;
+ const y=wy+(sy+reach*Math.sin(line*.87)-wy)*draw+8*cross;
+ const dx=x-sx,dy=y-sy,len=Math.max(1,Math.hypot(dx,dy));
+ const bend=Math.sqrt(Math.max(0,17*17-len*len/4));
+ const ex=sx+dx*.5-dy*bend/len,ey=sy+dy*.5+dx*bend/len;
+ gaitBone(g,art,sx,sy,ex,ey,sx,sy,quill?89:94,quill?55:57,5.4,sleeve,false);
+ gaitBone(g,art,ex,ey,x,y,quill?89:94,quill?55:57,wx,wy,4.4,sleeve,false);
+ g.save();g.translate(x,y);
+ g.rotate((line+(quill?1.30:1.09))*draw-.20*kick+.25*cross);
+ g.translate(-wx,-wy);weaponLayer(g,art,gun);
+ socket44(g,u,quill?96:109,quill?17:23);
+ g.restore();
+}
+
+// O fuzil fica apoiado nas duas mãos. Cada cano acompanha a rotação do próprio recorte.
+function hydraPose(g,u,art,aim,draw,kick){
+ const heavy=u.id===97,rifle=u.id===95;
+ const sx=heavy?75:69,sy=heavy?32:rifle?39:42;
+ const mx=heavy?118:rifle?116:117,my=heavy?22:rifle?33:36;
+ const cut=heavy?[18,33,107,16,110,12,122,13,124,32,106,37,108,54,87,54,84,42,70,42,48,48,18,49]:
+  [67,30,74,25,130,25,130,56,69,55,64,48];
+ maskedPose44(g,art,cut);
+ const base=heavy?-.18:rifle?-.03:-.05;
+ const angle=(Math.max(heavy?-.84:-1.18,Math.min(heavy?.83:1.16,aim))-base)*draw-.14*kick;
+ const offset=(heavy?8:6)*kick,ax=sx+4*draw-offset*Math.cos(angle),ay=sy-offset*Math.sin(angle);
+ const color=heavy?'835338':rifle?'145b50':'254732';
+ // Apoio da arma no ombro, com o tubo do lançador passando à frente do tronco.
+ if(heavy){
+  const suit=['#321d19','#84503d','#dfab78','#472729'];
+  armorSegment(g,69,37,84,48,10,suit);
+  armorSegment(g,74,24,75,34,7,suit);
+  armorSegment(g,69,26,78,25,3,['#110e14','#422a21','#ffba6c','#241413']);
+  const gripX=ax+17*Math.cos(angle)-4*Math.sin(angle),gripY=ay+17*Math.sin(angle)+4*Math.cos(angle);
+  armorSegment(g,83,41,91,49,6,suit);
+  armorSegment(g,91,49,gripX,gripY,5,suit);
+  gaitBone(g,art,60,52,ax,ay+6,57,52,74,45,6,color,false);
+ }else gaitBone(g,art,54,43,ax+5,ay,47,41,70,43,6,color,false);
+ g.save();g.translate(ax,ay);g.rotate(angle);g.translate(-sx,-sy);
+ weaponLayer(g,art,heavy?[18,33,107,16,110,12,122,13,124,31,111,33,20,47]:cut);
+ socket44(g,u,mx,my);g.restore();
+}
 function firePose84(g,u,anim,q,s,time,aim){
  const id=u.id,strong=supported84.has(id),track=strong?shot84:single84;
  const phase=q<0?(q+1)*(strong?2:6):(strong?2+q*15:6+q*29);
  const p=sample84(track,phase),rest=track[0];
  const back=q<0?0:Math.max(0,(rest[15]-p[15])*.5+(rest[9]-p[9])*.32);
  const shoulder=(rest[3]-p[3])*.55+(rest[11]-p[11])*.42;
- const draw=easeLimb(1+q)*(1-easeLimb((q-.53)/.47));
- const recoil=Math.min(1,back/4);
- const pitch=(p[16]-rest[16])*.012-(strong?.063:.048)*recoil;
+ const age=time-(u.releaseAt??u.motionStart+.11);
+ const burst=id===95&&anim==='cast';
+ const draw=easeLimb((1+q)*1.06)*(1-easeLimb((q-.44)/.56));
+ const kick=easeLimb(age/.055)*(1-easeLimb((age-.055)/(burst?.13:.21)));
+ const recoil=Math.min(1,kick+back*.04);
+ const pitch=(p[16]-rest[16])*.009-(strong?.11:.085)*recoil;
  g.save();
- const lean=(shoulder+.4*back)/120;
+ const lean=(shoulder*.4+(strong?6:5)*recoil-3.5*draw)/120;
  g.transform(1,0,lean,1,0,0);
  if(id===17)drawRocketPose(g,u,s,time,aim+pitch*.32,anim==='cast');
  else{
   g.translate(-s.side/2,-s.foot);g.scale(s.side/144,s.side/144);
-  const art=sprite(id,anim,5,u.star);
-  if(id===30){
+  const art=sprite(id,'idle',0,u.star);
+  if(id===16||id===91){
+   pistolPose(g,u,art,aim,draw,recoil)
+  }else if(id===33||id===95||id===97){
+   hydraPose(g,u,art,aim,draw,recoil)
+  }else if(id===30){
    const model=sheet55(30);
    if(!model.image.naturalWidth){g.restore();return}
    if(!model.fire84){const c=layer55();rig55(c.getContext('2d'),30,{...model,liveAim:true},2,5);model.fire84=c}
    g.drawImage(model.fire84,0,0,144,144);
-   g.translate(80-back*.28,46);
+   g.translate(80-4*recoil,46);
    furyShot(g,q>=0&&q<.085?5:draw>.91?7:Math.round(4*draw),aim*draw+pitch,u)
   }else if(id===51||id===61){
    const elsa=id===51,ox=elsa?82:74,oy=elsa?44:45;
-   const poly=elsa?[80,40,91,37,112,46,113,68,89,62,84,51]:[72,39,80,30,86,17,100,14,102,46,83,47,78,54];
+   const poly=elsa?[80,39,84,33,115,43,115,62,84,64,80,50]:[72,39,80,30,86,17,100,14,102,46,83,47,78,54];
    maskedPose44(g,art,poly);
    const angle=aim*draw+(elsa?.51:-1.07)*(1-draw)+pitch;
    const elbow=elsa?['#15182d','#513632','#ca8b62','#2f2427']:leather;
-   const ex=ox+16*Math.cos(angle+.62*(1-draw))-back*.25,ey=oy+17*Math.sin(angle)+6-2*draw;
+   const ex=ox+(16-4*recoil)*Math.cos(angle*.72+.62*(1-draw)),ey=oy+(17-4*recoil)*Math.sin(angle*.72)+6-2*draw;
    armorSegment(g,ox-2,oy,ex,ey,5,elbow);
    g.translate(ex,ey);g.scale(.81,.81);
    furyShot(g,q>=0&&q<.085?5:7,angle,u)
-  }else if(id===60||id===97){
-   const pivot=id===60?[60,60,108,83,.48]:[60,33,118,24,-.16];
-   const [x,y,mx,my,angle]=pivot;
-   const region=id===60?[56,49,80,57,117,73,115,94,89,86,79,81,76,92,66,86,68,77,51,70]:[18,34,119,12,122,33,109,37,105,54,66,40,21,49];
+  }else if(id===60){
+   const [x,y,mx,my,angle]=[60,60,109,83,.55];
+   const region=[56,49,80,57,117,73,115,98,89,89,79,81,76,92,66,86,68,77,51,70];
    maskedPose44(g,art,region);
-   if(id===60){
-    gaitBone(g,art,63,71,90,92,57,73,42,100,10,"28394a",false);
-    armorSegment(g,53,61,75,72,8,leather);
-   }else armorSegment(g,54,38,89,39,9,['#281717','#683d2e','#aa6c42','#492336']);
-   g.translate(x-back*.31,y);g.rotate((Math.max(-.42,Math.min(.52,aim))-angle)*draw+pitch);g.translate(-x,-y);
-   g.beginPath();for(let i=0;i<region.length;i+=2)g.lineTo(region[i],region[i+1]);g.closePath();g.clip();g.drawImage(art,0,0,144,144);socket44(g,u,mx,my)
-  }else{
-   g.translate(-back*.23,0);
-   aimShot44(g,u,art,aim+pitch,draw,recoil);
+   gaitBone(g,art,63,71,90,92,57,73,42,100,10,"28394a",false);
+   armorSegment(g,53,61,75,72,8,leather);
+   g.translate(x-5*recoil+4*draw,y);g.rotate((Math.max(-.8,Math.min(.95,aim))-angle)*draw+pitch);g.translate(-x,-y);
+   weaponLayer(g,art,region);socket44(g,u,mx,my)
   }
  }
  g.restore();

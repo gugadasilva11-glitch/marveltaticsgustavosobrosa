@@ -1,6 +1,6 @@
 function equipCombat(){
  for(const u of units){
- const g=gearMods(u),profile=combatProfile(u.id);
+ const g=gearMods(u),profile=combatProfile(u.id);u.armored=g.armor>0;
  if(profile.role==='Atirador'){
   u.crit+=profile.crit-.15;
   u.manaGain+=profile.energy-19;
@@ -25,6 +25,7 @@ function equipCombat(){
  if(has(u,22))for(const v of foes)if(v.pos%7===6-u.pos%7)v.manaLimit+=35;
  if(has(u,26)){const v=foes.slice().sort((a,b)=>dist(a.pos,69-u.pos)-dist(b.pos,69-u.pos))[0];if(v)v.stun=Math.max(v.stun,5)}
  }
+ if(units.some(u=>u.shield>0||u.spellGuard))sfx45('barrier');
  for(const u of units)if(has(u,44))u.mana=u.manaLimit;
 }
 function titan(u){if(!has(u,21)||u.stacks>=25)return;u.stacks++;u.atk+=2*(1+(u.intellect||0));u.ap+=2;if(u.stacks===25){u.armor+=25;u.mr+=25}}
@@ -40,20 +41,20 @@ function gearPulse(u){
 function gearStartAttack(u,t,foes){
  u.swings++;if(has(u,32))u.speed+=.06;titan(u);
  if(has(u,36)){const v=foes.find(v=>v!==t&&v.hp>0&&dist(t.pos,v.pos)<=2);if(v)attackEffect(u,v,false,[],()=>basicHit(u,v,.75,true))}
- if(has(u,41)&&u.swings%3===0)for(const v of foes.filter(v=>v.hp>0).slice(0,3)){fx('beam',u.pos,v.pos,'#80dcff');hit(u,v,45,true,false,true)}
+ if(has(u,41)&&u.swings%3===0)for(const v of foes.filter(v=>v.hp>0).slice(0,3)){sfx45('electric');fx('beam',u.pos,v.pos,'#80dcff');hit(u,v,45,true,false,true)}
 }
 function gearAfterHit(a,b,d,magic,basic,proc,critical){
  if(critical&&has(a,40))b.shredded=true;
  if(!proc)titan(b);
- if(d&&magic&&!proc&&has(a,12)){const friend=units.filter(v=>v.side===a.side&&v.hp>0).sort((v,w)=>v.hp-w.hp)[0];if(friend)healUnit(friend,d*.2);if(a.hp>0)healUnit(a,d*.2)}
- if(d&&!magic&&has(a,13)&&a.hp>0)healUnit(a,d*.2);
+ if(d&&magic&&!proc&&has(a,12)){const friend=units.filter(v=>v.side===a.side&&v.hp>0).sort((v,w)=>v.hp-w.hp)[0];if(friend)healUnit(friend,d*.2,false);if(a.hp>0)healUnit(a,d*.2,false)}
+ if(d&&!magic&&has(a,13)&&a.hp>0)healUnit(a,d*.2,false);
  if(d&&!basic&&!proc&&has(a,25)){b.burnSource=a;b.burnUntil=elapsed+4}
- if(b.hp>0&&b.hp<b.max*.4&&has(b,13)&&!b.symUsed){b.symUsed=true;if(!b.shield)b.shieldSkill=null;b.shield+=b.max*.25;b.until=elapsed+5}
+ if(b.hp>0&&b.hp<b.max*.4&&has(b,13)&&!b.symUsed){b.symUsed=true;sfx45('barrier');if(!b.shield)b.shieldSkill=null;b.shield+=b.max*.25;b.until=elapsed+5}
  uniqueSurvival45(b);
- if(b.hp<=0&&has(b,10)&&!b.revived){b.revived=true;b.hp=Math.min(400,b.max);fx('area',b.pos,b.pos,'#ffcc72')}
+ if(b.hp<=0&&has(b,10)&&!b.revived){b.revived=true;sfx45('revive');b.hp=Math.min(400,b.max);fx('area',b.pos,b.pos,'#ffcc72')}
  if(b.hp<=0&&!b.summon&&!b.decoy&&!b.phoenixRevived){
   const jean=units.find(u=>u.side===b.side&&u!==b&&u.hp>0&&isPhoenix(u)&&(u.revivesUsed||0)<3);
-  if(jean){jean.revivesUsed=(jean.revivesUsed||0)+1;b.phoenixRevived=true;b.hp=Math.ceil(b.max*.5);b.stun=0;b.burnUntil=-1;fx('label',b.pos,b.pos,'#ffb454','Renascimento');fx('area',b.pos,b.pos,'#ff9c3b')}
+  if(jean){jean.revivesUsed=(jean.revivesUsed||0)+1;b.phoenixRevived=true;sfx45('revive');b.hp=Math.ceil(b.max*.5);b.stun=0;b.burnUntil=-1;fx('label',b.pos,b.pos,'#ffb454','Renascimento');fx('area',b.pos,b.pos,'#ff9c3b')}
  }
  if(b.hp<=0&&has(b,27)&&!b.decoy){b.decoy=true;b.id=33;b.gear=[];b.hp=b.max=250;b.atk=0;b.ap=0;b.mark=elapsed+8;b.cd=60;b.stun=elapsed+60}
 }
