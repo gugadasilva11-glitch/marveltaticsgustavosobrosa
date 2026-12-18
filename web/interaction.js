@@ -78,10 +78,8 @@ function battleInspection(e){
  let best,score=Infinity;
  for(const b of bodies){
   if(!(b.unit.hp>0)||!units.includes(b.unit))continue;
-  const age=elapsed-(b.unit.jumpAt??-10);
-  const lift=age>=0&&age<.48?48*Math.sin(Math.PI*age/.48):0;
   const dx=e.clientX-r.left-b.x*r.width/1000;
-  const dy=r.top+(b.y-lift)*sy-e.clientY;
+  const dy=r.top+b.y*sy-e.clientY;
   const w=Math.max(e.pointerType==='touch'?15:8,b.sz*.3*sy),h=b.sz*sy;
   if(Math.abs(dx)>w||dy< -3||dy>h+4)continue;
   const d=(dx/w)**2+((dy/h-.5)*1.6)**2;

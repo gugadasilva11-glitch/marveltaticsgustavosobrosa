@@ -20,7 +20,7 @@ const bag=[],drops=[];let chosen=null,serial=0;
 const equipment=u=>u.gear||[];
 const has=(u,id)=>equipment(u).includes(id);
 function withEmblems(u){const h=roster[u.id];return new Set([...h.teams.map(t=>teams[t]),...equipment(u).filter(i=>i>=45&&i<=52).map(i=>emblems[i-45])])}
-function cap(){return level+me.pieces.reduce((n,u)=>n+equipment(u).filter(id=>id===53).length,0)}
+function cap(pieces=me.pieces){return level+pieces.reduce((n,u)=>n+equipment(u).filter(id=>id===53).length,0)}
 function grant(id){bag.push({key:++serial,id})}
 function combinePlan(u,id){
  const gear=equipment(u),at=id<9?gear.findIndex(i=>i<9):-1,result=at<0?id:recipe(gear[at],id);
@@ -36,11 +36,18 @@ function takeItem(pos){
  sfx45('item-equip');
  update();msg(roster[u.id].name+' equipou '+itemNames[plan.result]+'. '+rulesText[plan.result])
 }
-function mergeGear(target,others,p){const kept=[...equipment(target)];
+function planMergedGear(target,others){
+ const kept=[...equipment(target)],overflow=[];
  for(const unit of others)for(const id of equipment(unit)){
  const plan=combinePlan({gear:kept},id);
- if(plan.error){if(p===me)grant(id)}else if(plan.at>=0)kept[plan.at]=plan.result;else kept.push(id)
- }target.gear=kept
+ if(plan.error)overflow.push(id);else if(plan.at>=0)kept[plan.at]=plan.result;else kept.push(id)
+ }
+ return {gear:kept,overflow}
+}
+function mergeGear(target,others,p){
+ const plan=planMergedGear(target,others);
+ target.gear=plan.gear;
+ if(p===me)plan.overflow.forEach(grant)
 }
 function itemType42(id){
  if(id===8)return ['Componente raro','#d39aff'];

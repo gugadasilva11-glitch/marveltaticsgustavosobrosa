@@ -14,7 +14,7 @@ function buildEngine(web,entry=leagueEngine){
  const sources=gameFiles.map(name=>fs.readFileSync(path.join(web,name),'utf8'));
  // Local trusted release scripts. Browser event handlers never run inside the simulator.
  const load=new Function('document','window','Image','setInterval','fetch','localStorage','matchMedia','requestAnimationFrame','Math',
-  'const MutationObserver=class{observe(){}};'+sources.join('\n')+'\nreturn ('+entry.toString()+')()');
+  'const MutationObserver=class{observe(){}};const notifyChange=()=>{};'+sources.join('\n')+'\nreturn ('+entry.toString()+')()');
  return load(document,{addEventListener:noop},class{},noop,()=>Promise.resolve({ok:false}),{getItem:()=>null},()=>({matches:false}),noop,Object.create(Math));
 }
 
@@ -32,7 +32,7 @@ function leagueEngine(){
  update=()=>{};fightRandom=()=>combatRng();
  finish=()=>{phase='end'};
  dropComponent=u=>{
-  if(!roster[u.id].npc||u.decoy||u.side!==1||round>3||u.dropped)return;
+  if(!roster[u.id].npc||u.decoy||u.side!==1||!hydraRound(round)||u.dropped||u.summon||round>3&&units.filter(v=>v.side===1&&v.dropped).length>=2)return;
   u.dropped=true;me.hydraDrops++;me.inventory.push(rollHydraComponent(componentRng));
  };
  function saveAgent(p){p.gold=gold;p.xp=xp;p.level=level;p.shop=shop;p.inventory=bag.map(v=>v.id)}
@@ -91,14 +91,15 @@ function leagueEngine(){
  function openShop(p,rng){
   for(const id of shop)if(id!=null)stock[id]++;
   shop=[];
+  const done=new Set(completedHeroes(p));
   for(let slot=0;slot<5;slot++){
-   const tiers=odds[level-1].map((weight,i)=>idsByCost[i].some(id=>stock[id]>0)?weight:0);
+   const tiers=odds[level-1].map((weight,i)=>idsByCost[i].some(id=>!done.has(id)&&stock[id]>0)?weight:0);
    let roll=rng()*tiers.reduce((s,n)=>s+n,0),cost=tiers.findIndex(n=>(roll-=n)<0)+1;
    if(!cost){shop.push(null);continue}
-   const group=idsByCost[cost-1];let k=rng()*group.reduce((n,id)=>n+stock[id],0);
+   const group=idsByCost[cost-1].filter(id=>!done.has(id));let k=rng()*group.reduce((n,id)=>n+stock[id],0);
    let id=group.find(id=>(k-=stock[id])<0);
    // A paid offer, conditional on a naturally rolled cost-4 slot. Does not change level odds.
-   if(cost===4&&p.target!=null&&!p.offered&&gold>=4&&stock[p.target]>0){id=p.target;p.offered=true;p.offerRound=round}
+   if(cost===4&&p.target!=null&&!p.offered&&!done.has(p.target)&&gold>=4&&stock[p.target]>0){id=p.target;p.offered=true;p.offerRound=round}
    stock[id]--;shop.push(id);
   }
   p.shop=shop;
@@ -172,12 +173,10 @@ function leagueEngine(){
  }
  function reward(p,won){
   selectAgent(p);
-  if(round<=3){gold+=2+round+Math.min(5,Math.floor(gold/10));if(!won)p.hp-=2}
-  else{p.streak=won?Math.max(0,p.streak)+1:Math.min(0,p.streak)-1;if(won)gold++;
-   const s=Math.abs(p.streak);gold+=5+Math.min(5,Math.floor(gold/10))+(s>=6?3:s>=5?2:s>=2?1:0);
-   if((round+1)%3===0)grant(rollHydraComponent(stream(campaignSeed,p.idx,round,83)));
-  }
-  gainXP(2);saveAgent(p);
+  const hydra=hydraRound(round);
+  settleIncome(hydra?null:won);
+  if(!hydra&&(round+1)%3===0&&!hydraRound(round+1))grant(rollHydraComponent(stream(campaignSeed,p.idx,round,83)));
+  saveAgent(p);
  }
  function record(p,opp,b,side,ghost){
   const state=formationData(p),won=b.winner===side,target=p.target;
@@ -217,8 +216,8 @@ function leagueEngine(){
    for(const p of shuffled(alive,stream(seed,round,23))){plan(p);verifyStock()}
    verifyStock();
    if([1,4,7,11].includes(round))for(const p of alive)p.snapshots.push({round,...formationData(p),board:exportBoard(p)});
-   if(round<=3){
-    for(const p of alive){const b=battle(p,hydraWave(round),p.idx);outcomes.set(p,b.winner===0)}
+   if(hydraRound(round)){
+    for(const p of alive){const b=battle(p,hydraWave(round),p.idx);if(b.winner!==0)p.hp-=2;outcomes.set(p,b.winner===0)}
    }else{
     const order=shuffled(alive,stream(seed,round,29)),pairs=[];
     for(let i=0;i+1<order.length;i+=2)pairs.push([order[i],order[i+1],false]);

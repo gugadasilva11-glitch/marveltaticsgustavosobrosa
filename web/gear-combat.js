@@ -32,11 +32,19 @@ function titan(u){if(!has(u,21)||u.stacks>=25)return;u.stacks++;u.atk+=2*(1+(u.i
 function gearPulse(u){
  if(u.hp<=0)return;
  if(has(u,37)&&elapsed<15)u.stun=0;
+ // O relógio da queimadura começa no impacto, independente do segundo da partida.
+ if(u.burnSource){
+  while(u.burnNext<=Math.min(elapsed,u.burnUntil)+1e-8&&u.hp>0){
+   u.burnNext++;
+   hit(u.burnSource,u,15,true,false,true);
+  }
+  if(elapsed>=u.burnUntil)u.burnSource=null;
+  if(u.hp<=0)return;
+ }
  if(elapsed<(u.nextPulse??Infinity))return;
  const sec=Math.floor(elapsed);u.nextPulse=sec+1;
  if(has(u,34)&&sec%4===0)u.ap+=25;
  if(has(u,29)&&sec%5===0)for(const v of units)if(v.side===u.side&&v.hp>0&&dist(u.pos,v.pos)<=1)healUnit(v,v.max*.12);
- if(u.burnUntil>=elapsed&&u.burnSource)hit(u.burnSource,u,15,true,false,true);
 }
 function gearStartAttack(u,t,foes){
  u.swings++;if(has(u,32))u.speed+=.06;titan(u);
@@ -48,7 +56,10 @@ function gearAfterHit(a,b,d,magic,basic,proc,critical){
  if(!proc)titan(b);
  if(d&&magic&&!proc&&has(a,12)){const friend=units.filter(v=>v.side===a.side&&v.hp>0).sort((v,w)=>v.hp-w.hp)[0];if(friend)healUnit(friend,d*.2,false);if(a.hp>0)healUnit(a,d*.2,false)}
  if(d&&!magic&&has(a,13)&&a.hp>0)healUnit(a,d*.2,false);
- if(d&&!basic&&!proc&&has(a,25)){b.burnSource=a;b.burnUntil=elapsed+4}
+ if(d&&!basic&&!proc&&has(a,25)){
+  if(!b.burnSource||elapsed>b.burnUntil)b.burnNext=elapsed+1;
+  b.burnSource=a;b.burnUntil=elapsed+4;
+ }
  if(b.hp>0&&b.hp<b.max*.4&&has(b,13)&&!b.symUsed){b.symUsed=true;sfx45('barrier');if(!b.shield)b.shieldSkill=null;b.shield+=b.max*.25;b.until=elapsed+5}
  uniqueSurvival45(b);
  if(b.hp<=0&&has(b,10)&&!b.revived){b.revived=true;sfx45('revive');b.hp=Math.min(400,b.max);fx('area',b.pos,b.pos,'#ffcc72')}

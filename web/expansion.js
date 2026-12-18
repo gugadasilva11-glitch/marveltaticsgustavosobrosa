@@ -238,7 +238,7 @@ const expansionData=[
    32
   ],
   "skill": "Canhão de sucata",
-  "effect": "Dispara o canhão, causando dano físico de 210% do AD ao alvo e aos inimigos adjacentes. Ganha 50% / 75% / 100% de velocidade de ataque por 3 s.",
+  "effect": "Dispara o canhão, causando dano físico de 190% do AD ao alvo e aos inimigos adjacentes. Ganha 45% / 65% / 90% de velocidade de ataque por 3 s.",
   "cost": 2
  },
  {
@@ -258,7 +258,7 @@ const expansionData=[
    19
   ],
   "skill": "Sentido de radar",
-  "effect": "Avança até o inimigo com menos Vida e desfere um golpe, causando dano físico.",
+  "effect": "Avança até o inimigo com menos Vida e desfere um golpe, causando dano físico de 190% do AD.",
   "cost": 2
  },
  {
@@ -384,7 +384,7 @@ const expansionData=[
    13
   ],
   "skill": "Selo de Kamar-Taj",
-  "effect": "Sela o aliado mais ferido. A próxima habilidade que o atingir causa 60% menos dano e concede 18 de Energia a Wong.",
+  "effect": "Protege o aliado mais ferido com um escudo de 85% do PH por 4 s. A próxima habilidade que o atingir causa 60% menos dano e concede 24 de Energia a Wong.",
   "cost": 2,
   "i": 49,
   "slug": "Wong",
@@ -596,7 +596,7 @@ const expansionData=[
    29
   ],
   "skill": "Corrente de retorno",
-  "effect": "Liga-se a um aliado por 3 s e recebe 35% do dano que ele sofreria.",
+  "effect": "Ganha um escudo de 10% da própria Vida máxima por 4 s. Liga-se a um aliado por 3 s e recebe 35% do dano que ele sofreria.",
   "cost": 3,
   "i": 57,
   "slug": "Namora",
@@ -611,7 +611,7 @@ const expansionData=[
    30
   ],
   "skill": "Transmutação",
-  "effect": "Cristaliza a armadura do inimigo. O próximo ataque básico estilhaça o cristal, causando dano mágico de 65% do PH e reduzindo a armadura em 20%.",
+  "effect": "Cristaliza a armadura do inimigo, causando dano mágico de 136,5% do PH. O próximo ataque básico estilhaça o cristal, causando dano mágico de 85% do PH e reduzindo a armadura em 20%.",
   "cost": 3,
   "i": 58,
   "slug": "Sersi",
@@ -931,7 +931,7 @@ const expansionData=[
    4
   ],
   "skill": "HULK ESMAGA!",
-  "effect": "Salta e atinge os inimigos a até 2 casas, causando dano físico que ignora armadura. Cada ataque básico recebido aumenta o dano do próximo salto em 15%, até 10 cargas.",
+  "effect": "Salta e atinge os inimigos a até 2 casas, causando dano físico que ignora armadura. Cada ataque básico recebido aumenta o dano do próximo salto em 12%, até 10 cargas.",
   "cost": 5
  },
  {
@@ -962,7 +962,7 @@ const expansionData=[
    5
   ],
   "skill": "Fogo coordenado",
-  "effect": "Por 5 s, os ataques básicos dos aliados adjacentes causam 15% mais dano físico. O bônus não acumula.",
+  "effect": "Por 5 s, os ataques básicos dos aliados adjacentes causam 20% mais dano físico. O bônus não acumula.",
   "cost": 4
  },
  {
@@ -1139,7 +1139,7 @@ const expansionData=[
    25
   ],
   "skill": "Espectro eletromagnético",
-  "effect": "Vira luz e atravessa a arena, causando dano mágico aos inimigos e acelerando os ataques dos aliados no caminho.",
+  "effect": "Vira luz e atravessa a arena, causando dano mágico de 178,5% do PH aos inimigos no caminho. Os aliados na trajetória ganham 0,24 ataque por segundo por 4 s.",
   "cost": 5,
   "i": 87,
   "slug": "Spectrum",

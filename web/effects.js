@@ -23,8 +23,8 @@ function actorPoint(unit,time){
 }
 // Basic attacks use the equipped style. A cast may replace it with a different action.
 const basicStyles={30:'bullet',
- 42:'blades',18:'blade',2:'brawl',3:'brawl',4:'hammerHit',11:'brawl',12:'blade',15:'claws',20:'impact',25:'brawl',
- 31:'staff',26:'baton',28:'brawl',32:'impact',34:'staff',36:'brawl',37:'brawl',38:'seismic',40:'impact',
+ 42:'blades',18:'blade',2:'brawl',3:'brawl',4:'hammerHit',11:'brawl',12:'brawl',15:'claws',20:'impact',25:'brawl',
+ 31:'staff',26:'baton',28:'brawl',32:'impact',34:'staff',36:'brawl',37:'brawl',38:'brawl',40:'impact',
  44:'brawl',45:'chi',54:'blade',57:'impact',59:'web',63:'tendril',64:'seismic',65:'crescent',
  67:'brawl',69:'brawl',71:'brawl',73:'impact',75:'repulsor',77:'impact',78:'spear',
  79:'hammerHit',81:'sonic',83:'impact',84:'chainFire',88:'impact',91:'bullet',92:'magnet',94:'nova'
@@ -70,7 +70,8 @@ function attackEffect(u,target,ability=false,chain=[],impact=null){
  const returning=['shield','hammer','ring'].includes(kind);
  const melee=contactKinds.has(kind);
  const instant=melee||beamKinds.has(kind);
- const sourceCell=boardPoint(viewCell(u.pos)),targetCell=boardPoint(viewCell(target.pos));
+ // Both seats resolve the hit on the same simulation tick, independently of their camera.
+ const sourceCell=boardPoint(u.pos),targetCell=boardPoint(target.pos);
  const flight=Math.max(.14,Math.min(.39,Math.hypot(sourceCell.x-targetCell.x,sourceCell.y-targetCell.y)/1100));
  const duration=({palm:.19,arrow:flight,bullet:flight*.76,blaster:ability&&u.id===16?.36:flight*.86,shell:flight,starkMissile:.36,starkSiege:.66,shield:.56,hammer:.6,optic:u.id===8?(ability?.55:.145):.38,lightning:.3,roots:.44,vortex:.47,airdrop:.44,ring:.46})[kind]??(melee?.23:.31);
  const release=ability&&u.id===16?.34:kind==='palm'?.15:kind==='shield'?.24:['arrow','boxing','cable'].includes(kind)?.22:kind==='web'?.18:melee?(roster[u.id].tank?.2:.17):.11,launch=elapsed+release;
@@ -84,6 +85,7 @@ function attackEffect(u,target,ability=false,chain=[],impact=null){
   if(target!==u&&!(ability&&u.id===20))u.face=hex(target.pos).x<hex(u.pos).x;
  }
  if(kind==='shield'){u.end=elapsed+.96;u.motionStart=elapsed;u.cd=.98}
+ if(u.id===17&&ability)u.burstAt=launch;
  const targets=[target,...chain];
  const events=impact?targets.map((v,i)=>({at:launch+(returning?duration*(i+1)/(targets.length+1):instant?0:duration),apply:()=>{if(v.hp>0||kind==='starkSiege'){impact(v);if(v.side!==u.side)fx("contact",v.pos,v.pos,roster[u.id].b)}}})):[];
  const origin=actorPoint(u,launch);
@@ -163,7 +165,7 @@ function paintStrike(g,e,time,project=hex){
  const outlet=typeof sockets44==='undefined'?null:sockets44.get(e.source);
  const gun=shotActors84.has(e.source?.id??e.actorId)&&['blaster','bullet','shell','volley'].includes(e.weapon);
  // Cada tiro mantém a posição de saída, inclusive se o próximo já estiver armado.
- if(outlet&&outlet.at===(gun?e.t:e.source.releaseAt)&&
+ if(outlet&&outlet.at===e.t&&
     (gun||['optic','repulsor','starkMissile','arrow','boxing','cable','web','blaster'].includes(e.weapon))){
   const inv=g.getTransform().inverse();
   const pt={x:inv.a*outlet.x+inv.c*outlet.y+inv.e,y:inv.b*outlet.x+inv.d*outlet.y+inv.f};
@@ -179,7 +181,7 @@ function paintStrike(g,e,time,project=hex){
  if(grenade)Object.assign(b,project(e.path[1]));
  const arc=grenade?Math.min(85,Math.hypot(b.x-a.x,b.y-a.y)*.4):0;
  const x=a.x+(b.x-a.x)*k,y=a.y+(b.y-a.y)*k-4*arc*k*(1-k),ang=Math.atan2(b.y-a.y-4*arc*(1-2*k),b.x-a.x);
- if(gun)muzzleFlash(g,a,ang,time-e.t,e.weapon);
+ if(gun&&!(e.source?.id===17&&time<e.source.rapidUntil))muzzleFlash(g,a,ang,time-e.t,e.weapon);
  function line(pts,c,w){g.strokeStyle=c;g.lineWidth=w;g.beginPath();pts.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.stroke()}
  function ring(x,y,rx,ry,c,w=2){g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.ellipse(x,y,Math.max(.1,rx),Math.max(.1,ry),0,0,Math.PI*2);g.stroke()}
  function disc(x,y,r,col){g.fillStyle=col;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill()}
@@ -190,7 +192,7 @@ function paintStrike(g,e,time,project=hex){
  if(id===16&&e.ability){
   splitPulse(g,P,k);g.restore();return;
  }
- if((kind==='brawl'&&!e.ability||id===15&&e.ability)&&outlet&&outlet.at===e.source.releaseAt){
+ if(outlet&&outlet.at===e.t&&(!e.ability&&(kind==='brawl'||jabRig[id])||e.ability&&(id===15||id===12))){
   const inv=g.getTransform().inverse();
   if(!e.strike84)e.strike84={x:inv.a*outlet.x+inv.c*outlet.y+inv.e,y:inv.b*outlet.x+inv.d*outlet.y+inv.f};
   drawContact84(g,e.strike84,k,ang,id===15);g.restore();return;

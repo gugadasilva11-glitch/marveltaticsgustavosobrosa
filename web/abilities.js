@@ -19,7 +19,10 @@ function boostSpeed(u,n){u.speed+=n;later(4,()=>u.speed-=n)}
 function modifyIncoming(a,b,n,basic,proc){
  if(basic&&b.evade){b.evade=false;b.evade45=elapsed+.24;fx('label',b.pos,b.pos,'#9be3e6','Esquiva');return 0}
  if(basic&&b.parry&&a.side!==b.side){b.parry=false;sfx45('block');attackEffect(b,a,true,[],v=>{hit(b,v,b.atk*2,false,false,true);const side=units.find(x=>x.hp>0&&x!==v&&x.side===v.side&&dist(x.pos,v.pos)===1);if(side)hit(b,side,b.atk,false,false,true)});return 0}
- if(!basic&&!proc&&b.ward){const wong=b.ward;b.ward=false;sfx45('block');wong.mana=Math.min(wong.manaLimit,wong.mana+18);return n*.4}
+ // Resolva defesas totais antes de gastar proteções parciais ou repassar dano.
+ if(!basic&&!proc&&b.spellGuard){b.spellGuard=false;sfx45('block');fx('label',b.pos,b.pos,'#aaffea','Bloqueio');return 0}
+ if(basic&&!has(a,39)&&((b.id===59&&!proc&&(b.spider45=(b.spider45||0)+1)%4===0)||fightRandom()<b.dodge)){b.evade45=elapsed+.24;fx('label',b.pos,b.pos,'#93dfcd','Esquiva');return 0}
+ if(!basic&&!proc&&b.ward){const wong=b.ward;b.ward=false;sfx45('block');wong.mana=Math.min(wong.manaLimit,wong.mana+24);return n*.4}
  if(!proc&&b.link&&b.link.u.hp>0&&b.link.until>elapsed){const g=b.link.u;if(!g.stored&&(g.id===68||g.id===88))sfx45('absorb');g.stored=(g.stored||0)+n*.35;hit(a,g,n*.35,false,false,true);return n*.65}
  return n;
 }
@@ -33,7 +36,7 @@ function afterExpansionHit(a,b,d,basic,proc){
   const arcs=units.filter(v=>v!==a&&v!==b&&v.side===b.side&&v.hp>0&&dist(v.pos,b.pos)===1).slice(0,2);
   for(const v of arcs){fx('beam',b.pos,v.pos,'#ffe47a');hit(a,v,damage*.5,true,false,true)}
  }
- if(basic&&b.crystal){let c=b.crystal;b.crystal=null;b.armor*=.8;hit(c,b,c.ap*.65,true,false,true)}
+ if(basic&&b.crystal){let c=b.crystal;b.crystal=null;b.armor*=.8;hit(c,b,c.ap*.85,true,false,true)}
  
  if(a.spirit&&a.spirit.hp>0){const source=a.spirit;a.spirit=null;hit(source,a,d*.5,true,false,true)}
  if(b.counter&&!b.shield){b.counter=false;attackEffect(b,a,true,[],v=>hit(b,v,b.atk,false,false,true))}
@@ -156,7 +159,7 @@ function castExpansion(u,t,foes,friends,amt){
  case 'Crystal':if(mode%2)attack(t,1,v=>{v.ice45=elapsed+3;v.speed*=.7;later(3,()=>v.speed/=.7)});else zone(t.pos);break;
  case 'ColleenWing':{attack();const v=foes.find(v=>near(v,t)===1&&near(v,u)>near(u,t));if(v)attack(v,.8,()=>u.mana=Math.min(u.manaLimit,u.mana+22));break}
  case 'KateBishop':attack(t,1,v=>{const w=shove(u,v);if(w&&w.side===v.side){w.stun=v.stun=elapsed+1;attack(w,.5)}});break;
- case 'Wong':sfx45('barrier');weak.ward=u;fx('area',weak.pos,weak.pos,'#f0bc73');break;
+ case 'Wong':weak.ward=u;guard(weak,u.ap*.85,u);break;
  case 'Namorita':flank(u,t);attack(t,elapsed-(t.displaced??-10)<4?1.5:1);break;
  case 'ElsaBloodstone':{const v=foes.filter(v=>near(v,u)<=u.range).sort((a,b)=>b.max-a.max)[0]||t;attack(v,1+v.max/5000);break}
  case 'Shuri':if(weak.hp<weak.max*.5)guard(weak,amt*1.4,u);else attack();break;
@@ -164,8 +167,8 @@ function castExpansion(u,t,foes,friends,amt){
  case 'Magik':flank(u,t);attack(t,shieldTotal(t)?1.6:1);break;
  case 'Blade':repeat(2,()=>attack(t,.6,(v,d)=>{if(v.spirit||v.confusion?.until>elapsed||v.burnUntil>elapsed)heal(u,d*.5)}));break;
  case 'MsMarvel':{const hp=amt;u.max+=hp;u.hp+=hp;later(4,()=>{u.max-=hp;u.hp=Math.min(u.hp,u.max)});area(t.pos).slice(0,3).forEach(v=>attack(v));break}
- case 'Namora':{const ally=weak===u?closest:weak;intercept(ally);if(ally)attackEffect(u,ally,true);break}
- case 'Sersi':attackEffect(u,t,true);t.crystal=u;fx('area',t.pos,t.pos,h.b);break;
+ case 'Namora':{const ally=weak===u?closest:weak;intercept(ally);guard(u,u.max*.10);if(ally)attackEffect(u,ally,true);break}
+ case 'Sersi':attack(t,.65,(v,d)=>{if(d>0&&v.hp>0){v.crystal=u;fx('area',v.pos,v.pos,h.b)}});break;
  case 'SpiderMan':{const w=foes.find(v=>v!==t);if(w){attackEffect(u,t,true);attackEffect(u,w,true);for(const [a,b] of [[t,w],[w,t]])travel(a,neighbors(a.pos).filter(p=>openCell(p,a)).sort((x,y)=>dist(x,b.pos)-dist(y,b.pos))[0]);if(near(t,w)<=1){for(const v of [t,w]){v.rootUntil=elapsed+2;attack(v)}}}else attack();break}
  case 'Cable':{const p=t.pos;fx('area',p,p,'#e75957');later(.85,()=>zone(p,1.35));break}
  case 'Domino':u.ricochets=3;fx('area',u.pos,u.pos,'#ffd687');break;
@@ -178,7 +181,7 @@ function castExpansion(u,t,foes,friends,amt){
  case 'Hulkling':if(closest)fx('beam',u.pos,closest.pos,'#b5ed95');intercept(closest);u.stored=0;later(3,()=>{if(u.hp>0&&t.hp>0){if(u.stored)sfx45('absorb');attack(t,1+(u.stored||0)/amt)}});break;
  case 'SheHulk':flank(t,pack);zone(t.pos);break;
  case 'Thena':if(mode%3===0)foes.filter(v=>line(v,far)).forEach(v=>attack(v));else if(mode%3===1)guard(u,amt*1.5);else area(u.pos).forEach(v=>attack(v,1.3));break;
- case 'Makkari':case 'SilverSurfer':case 'Spectrum':{const p=u.pos,vs=foes.filter(v=>line(v,far)),fs=friends.filter(v=>line(v,far));vs.forEach(v=>attack(v));flank(u,far);later(.42,()=>{if(h.slug!=='Spectrum')travel(u,p);if(h.slug==='SilverSurfer')fs.forEach(v=>heal(v,amt*.55));else if(h.slug==='Spectrum')fs.forEach(v=>boostSpeed(v,.3));else vs.forEach(v=>{v.speed*=.7;later(3,()=>v.speed/=.7)})});break}
+ case 'Makkari':case 'SilverSurfer':case 'Spectrum':{const p=u.pos,vs=foes.filter(v=>line(v,far)),fs=friends.filter(v=>line(v,far));vs.forEach(v=>attack(v,h.slug==='Spectrum'?.85:1));flank(u,far);later(.42,()=>{if(h.slug!=='Spectrum')travel(u,p);if(h.slug==='SilverSurfer')fs.forEach(v=>heal(v,amt*.55));else if(h.slug==='Spectrum')fs.forEach(v=>boostSpeed(v,.24));else vs.forEach(v=>{v.speed*=.7;later(3,()=>v.speed/=.7)})});break}
  case 'IraniRael':attackEffect(u,t,true);t.mark=elapsed+4;friends.filter(v=>v.target===t).forEach(v=>boostSpeed(v,.35));break;
  case 'AmericaChavez':attack(t,1,v=>flank(v,u));break;
  case 'ShangChi':{let hits=0;repeat(5,i=>attack(t,i===4&&hits===4?.7:.25,(v,d)=>{if(i===4&&hits===4)v.stun=elapsed+1.3;if(d)hits++}),.36);break}

@@ -1,6 +1,11 @@
 'use strict';
 // Pivôs na escala original da folha, 144 × 144. O tabuleiro já espelha o ator.
 function drawHeroPose(g,u,anim,f,size,time,aim=0){
+ if(!lessMotion.matches){
+  if(u.id===2&&anim==='cast'&&u.jumpAt!=null)return drawGammaSmash(g,u,size,time);
+  if(u.id===17&&time<u.rapidUntil)return drawRocketPose(g,u,size,time,aim,true,rocketBeat(u,time));
+  if(jabRig[u.id]&&(anim==='attack'||u.id===12&&anim==='cast'))return drawJab(g,u,size,time,aim);
+ }
  if(u.id===19&&anim==='attack'&&!lessMotion.matches)return draxKnives(g,u,size,time,aim);
  if((anim==='attack'||anim==='cast')&&!lessMotion.matches&&motion84(g,u,anim,size,time,aim))return;
  const flight=inAir.get(u);
@@ -15,7 +20,7 @@ function drawHeroPose(g,u,anim,f,size,time,aim=0){
  if((u.id!==8&&u.id!==9)||anim==='run')return drawCombatPose(g,u,anim,f,size,time,aim);
  const active=anim==='attack'||anim==='cast',cast=anim==='cast';
  const image=sprite(u.id,'idle',active?0:f,u.star);
- const elapsedPose=time-u.motionStart,release=(u.releaseAt??(u.motionStart+.17))-u.motionStart;
+ const elapsedPose=time-u.motionStart,release=Math.max(.01,(u.releaseAt??(u.motionStart+.17))-u.motionStart);
  const age=elapsedPose-release,tail=Math.max(.12,u.end-u.motionStart-release);
  g.save();
  g.imageSmoothingEnabled=true;
@@ -150,11 +155,19 @@ function drawWolverinePose(g,u,image,age,release,tail,aim,cast){
  const wind=easeLimb(1+age/release),snap=easeLimb(1+age/(release*.67));
  const finish=easeLimb(age/(tail*.38)),recover=easeLimb((age-tail*.32)/(tail*.68));
  const q=lessMotion.matches?1:wind*(1-recover);
- const arc=lessMotion.matches?0:sign*((1-snap)*-1.18+finish*.95);
+ // As garras cruzam a linha do alvo com velocidade contínua. Acelere
+ // antes do contato e freie só no final do corte, mesmo em golpes curtos.
+ const lead=release*.67,trail=tail*.38;
+ const velocity=1.85*Math.min(1.18/lead,.95/trail);
+ const p=Math.max(0,Math.min(1,age<0?1+age/lead:age/trail));
+ const arc=lessMotion.matches?0:sign*(age<0?
+  -1.18*(1-snap)-velocity*lead*p*p*(1-p):
+  .95*finish+velocity*trail*p*(1-p)*(1-p));
  const drive=q*(.16+.84*snap)*(1-.32*finish);
- const angle=aim*.86+arc;
+ const lean=(cast?.17:.115)*drive;
+ const angle=aim*.86+arc-lean;
  // Transfere o peso para a perna dianteira e acompanha o golpe com o ombro.
- g.translate(82,124);g.rotate((cast?.17:.115)*drive);g.translate(-82,-124);
+ g.translate(82,124);g.rotate(lean);g.translate(-82,-124);
  maskedPose44(g,image,[101,49,144,49,144,116,111,116,107,93,107,84,102,76,100,68,92,61]);
  g.shadowBlur=0;
  const sx=99,sy=56,reach=(cast?37:34)*(1-.22*Math.abs(aim));
@@ -190,12 +203,24 @@ function drawClawImpact(g,e,k,b,angle){
 }
 
 // A mão acompanha o recuo para trás. A cabeça fica sempre no primeiro plano.
-function drawRocketPose(g,u,size,time,aim,cast){
+// Disparo de abertura e sequência do arquivo rocket-burst, descontados 30 ms de entrada.
+function rocketBeat(u,time){
+ let age=time-u.burstAt;
+ const src=typeof burstSources==='undefined'?null:burstSources.get(u);
+ if(src?.startedAt!=null){
+  const audible=mix45.getOutputTimestamp?.().contextTime;
+  age=(audible>0?audible:mix45.currentTime)-src.startedAt;
+ }else if(src?.play)age=src.currentTime-.03;
+ if(age<.175)return age>=0?age:1;
+ const shot=Math.floor((age+.002)/.0956);
+ return shot>=0&&shot<=24?Math.max(0,age-shot*.0956):1;
+}
+function drawRocketPose(g,u,size,time,aim,cast,beat=null){
  const art=sprite(17,'idle',0,u.star);
  const release=u.releaseAt??u.motionStart+.11;
  const age=time-release;
- const raised=easeLimb((time-u.motionStart)/Math.max(.03,release-u.motionStart))*(1-easeLimb((age-.12)/Math.max(.12,u.end-release-.12)));
- const kick=lessMotion.matches?0:easeLimb(age/.055)*(1-easeLimb((age-.055)/.23));
+ const raised=beat!==null?easeLimb(1+(time-u.burstAt)/.11)*(1-easeLimb(1-(u.rapidUntil-time)/.15)):easeLimb((time-u.motionStart)/Math.max(.03,release-u.motionStart))*(1-easeLimb((age-.12)/Math.max(.12,u.end-release-.12)));
+ const kick=lessMotion.matches?0:beat!==null?.69*(1-easeLimb(beat/.093)):easeLimb(age/.055)*(1-easeLimb((age-.055)/.23));
  const back=kick*(cast?8:5);
  const tilt=Math.min(.90,Math.max(-.82,aim-.07))*raised-.065*kick;
  const barrel=[66,74,87,75,144,74,144,99,81,98,66,92];
@@ -205,8 +230,18 @@ function drawRocketPose(g,u,size,time,aim,cast){
  g.translate(76-back,84);g.rotate(tilt);g.translate(-76,-84);
  g.beginPath();
  for(let i=0;i<barrel.length;i+=2)g.lineTo(barrel[i],barrel[i+1]);
- g.closePath();g.clip();g.drawImage(art,0,0,144,144);
+ g.closePath();g.save();g.clip();g.drawImage(art,0,0,144,144);g.restore();
  socket44(g,u,134,86);
+ if(beat!==null&&beat<.082){
+  g.save();g.translate(134,86);
+  const light=1-easeLimb(beat/.082);
+  g.globalCompositeOperation='lighter';g.globalAlpha=.85*light;
+  const glow=g.createLinearGradient(-37,0,3,0);
+  glow.addColorStop(0,'#e2490000');glow.addColorStop(1,'#ff9f32');
+  g.fillStyle=glow;g.fillRect(-37,-2,38,3);
+  muzzleFlash(g,{x:0,y:0},0,beat*1.4,'shell');
+  g.restore();
+ }
  g.restore();
  maskedPose44(g,art,barrel);
  g.restore();
@@ -276,7 +311,9 @@ function airPose(u,anim,clock,travel,s,preview=false){
  const landing=preview?0:travel-(u.moveAt??-10)-walkSeconds;
  const launch=active?easeLimb(age/.27)*(preview?easeLimb((2-age)/.24):1):
    !preview&&u.leg&&landing>=0?1-easeLimb(landing/.29):0;
- if(!launch&&takeoff)return null;
+ // No primeiro quadro de deslocamento o impulso ainda é zero. Mantenha
+ // a postura de decolagem para não intercalar uma passada terrestre.
+ if(!active&&!launch&&takeoff)return null;
  let dx=1,dy=0;
  if(!preview&&launch&&u.visualOrigin){
   const dest=hex(u.pos),d=(dest.x-u.visualOrigin.x)*field.clientWidth*.6/field.clientHeight;
@@ -291,8 +328,8 @@ function airPose(u,anim,clock,travel,s,preview=false){
  const lift=(level+charge*boost+launch*((kind==='flame'?16:12)+2.5*Math.sin(wave*1.37)))*s.visible/82;
  const bank=u.id===94?.13:kind==='flame'?1.03:kind==='comet'?.68:kind==='jets'?.51:.36;
  const roll=launch*(.48+.52*Math.abs(dx))*(bank+.07*Math.sin(clock*6.4+u.id));
- const pitch=roll+.026*Math.sin(wave-.42)+launch*dy*.19;
- return {kind,charge,lift:preview?Math.min(82-s.visible,lift*.56):lift,pitch,launch,clock,dx,dy,wave,color:airColors[u.id]||'#95eaff'};
+ const pitch=roll+.026*Math.sin(wave-.42)*(takeoff?launch:1)+launch*dy*.19;
+ return {kind,charge,lift:preview?Math.min(Math.max(0,82-s.visible),lift*.56):lift,pitch,launch,clock,dx,dy,wave,color:airColors[u.id]||'#95eaff'};
 }
 function paintWake(g,x,y,vx,vy,length,width,t,tint,fire){
  // Filamentos de comprimentos diferentes, com a base presa ao corpo.
@@ -408,7 +445,7 @@ const strideRig={
  9:[70,76,76,78,98,89,95,110,10,'d39d28','233044'],
  10:[70,69,61,72,47,98,33,124,9,'c9cdd0','a21b22'],
  11:[65,67,60,70,52,97,39,124,6,'474374','c89425'],
- 12:[86,84,83,85,73,106,37,120,7,'2c2e44','bacacc'],
+ 12:[78,84,76,82,62,104,43,109,7.3,'172637','bccedb'],
  15:[80,84,69,87,44,103,27,121,9,'293c63'],
  16:[68,76,74,77,86,100,94,122,6,'312735'],
  18:[80,73,75,77,56,101,46,124,6,'1f2c41','352b2d'],
@@ -480,7 +517,10 @@ function stepFoot(phase,drive,span){
  const support=.59-drive*.20,reach=span*(.28+.14*drive);
  if(phase<support)return [reach*(1-2*phase/support),0,0];
  const t=(phase-support)/(1-support),lift=Math.sin(t*Math.PI);
- return [-reach*Math.cos(Math.PI*t)-reach*.38*Math.sin(2*Math.PI*t),span*(.16+.25*drive)*lift*lift*(1.24-.55*t),(.59+drive*.7)*lift*(1.1-t)];
+ // A velocidade horizontal do pé no contato é a mesma nos dois
+ // segmentos. O calcanhar levanta primeiro e volta a assentar sem tranco.
+ const follow=(1-support)/(Math.PI*support);
+ return [-reach*(Math.cos(Math.PI*t)+follow*Math.sin(2*Math.PI*t)),span*(.16+.25*drive)*lift*lift*(1.24-.55*t),(.59+drive*.7)*lift*lift*(1.1-t)];
 }
 // Reprojeta só a textura do segmento entre as articulações. A canela gira no joelho.
 function gaitBone(g,img,ax,ay,bx,by,sx,sy,tx,ty,r,color,shin){
@@ -519,6 +559,22 @@ function legStep(g,img,rig,near,phase,drive,hipX,hipY,base){
  gaitBone(g,img,hx,hy,kx,ky,x0,y0,x1,y1,r,c,false);
  g.restore();
 }
+// Os recortes em coordenadas da folha não mudam com o nível ou a passada.
+const strideShapes=new Map();
+function strideTorso(id,cx,cy,r){
+ if(strideShapes.has(id))return strideShapes.get(id);
+ const torso=new Path2D();
+ torso.moveTo(0,-1);torso.lineTo(144,-1);
+ const edge=runningEdge[id];
+ if(edge)for(let j=0;j<edge.length;j+=2)torso.lineTo(edge[j],edge[j+1]);
+ else{
+  torso.lineTo(144,cy);torso.lineTo(cx+r*1.9,cy);
+  torso.quadraticCurveTo(cx,cy+r*1.94,cx-r*1.9,cy);torso.lineTo(0,cy)
+ }
+ torso.closePath();
+ strideShapes.set(id,torso);
+ return torso;
+}
 function runningPose(g,u,s,time){
  const id=u.id,rig=strideRig[id]||[71,75,61,80,46,98,37,121,11,'902424','a6301b'],preview=u.preview;
  const {phase,drive,heavy}=gaitAt(u,time,preview);
@@ -537,59 +593,162 @@ function runningPose(g,u,s,time){
   g.fillStyle=cape;g.fill();g.strokeStyle='#161c28';g.stroke();
   for(let i=0;i<3;i++){g.beginPath();g.moveTo(cx-10,cy-19);g.quadraticCurveTo(cx-17+i*7,cy+10,back+i*7,end-6);g.strokeStyle=i%2?'#faf1ff39':'#0706206e';g.lineWidth=1.3;g.stroke()}
  }
+ if(id===12){
+  // A cauda nasce no quadril e acompanha o balanço da passada.
+  const endX=x-66,endY=y-17+push*7;
+  g.save();g.lineCap='round';
+  const tail=new Path2D();tail.moveTo(x,y-4);
+  tail.bezierCurveTo(x-24,y+12+impact*5,x-42,endY-11,endX,endY);
+  g.strokeStyle='#0d1427';g.lineWidth=3.2;g.stroke(tail);
+  g.strokeStyle='#6599bf';g.lineWidth=1.6;g.stroke(tail);
+  g.translate(endX,endY);g.rotate(-.46+.22*push);
+  g.fillStyle='#5781a3';g.beginPath();g.moveTo(-8,0);g.lineTo(2,3.6);g.lineTo(0,0);g.lineTo(2,-3.6);g.closePath();g.fill();g.restore();
+ }
  legStep(g,image,rig,false,(phase+.5)%1,drive,x,y,base);
  legStep(g,image,rig,true,phase,drive,x,y,base);
- g.translate(x,y);g.rotate(.033+drive*.095+impact*.026);
- g.scale(1-.035*push,1);g.translate(-cx,-cy);
- g.beginPath();g.moveTo(0,-1);g.lineTo(144,-1);
- const edge=runningEdge[id];
- if(edge)for(let j=0;j<edge.length;j+=2)g.lineTo(edge[j],edge[j+1]);
- else{
-  g.lineTo(144,cy);g.lineTo(cx+r*1.9,cy);
-  g.quadraticCurveTo(cx,cy+r*1.94,cx-r*1.9,cy);g.lineTo(0,cy)
+ // O ombro próximo recua quando o pé próximo avança. Quem empunha
+ // uma arma com ambas as mãos mantém a empunhadura durante a passada.
+ // A posição dos dois apoios muda com a velocidade. O balanço segue
+ // a passada mesmo na transição entre a caminhada e a corrida.
+ const swing=Math.cos(a+Math.PI*(.5-(.59-drive*.20))+.08),load=heavy?.78:1;
+ const turn=(.031+.043*drive)*load*swing;
+ g.translate(x,y);g.rotate(.033+drive*.095+impact*.026-turn*.62);
+ g.scale(1-.035*push-turn*.58,1);g.translate(-cx,-cy);
+ const torso=strideTorso(id,cx,cy,r);
+ const arms=strideArms[id]||[];
+ g.save();g.clip(torso);
+ for(const arm of arms)g.clip(arm.cut,'evenodd');
+ g.drawImage(image,0,0,144,144);
+ g.restore();
+ for(const {sx,sy,mask,amount} of arms){
+  g.save();
+  g.translate(sx,sy);g.rotate(swing*amount*load*(.54+.46*drive));g.translate(-sx,-sy);
+  g.clip(torso);g.clip(mask);g.drawImage(image,0,0,144,144);
+  g.restore();
  }
- g.closePath();g.clip();
- // Balanço dos braços em oposição ao pé que avança.
- const arms=armPivot[id];
- if(!arms)g.drawImage(image,0,0,144,144);
- else{
-  const [sx,sy,ex,ey]=arms;
-  const tilt=(.23+.28*drive)*Math.cos(a+.17);
-  g.save();g.beginPath();g.rect(0,0,144,144);g.moveTo(0,sy);g.lineTo(sx,sy);g.lineTo(ex,ey);g.lineTo(0,ey);g.closePath();g.clip('evenodd');
-  g.drawImage(image,0,0,144,144);g.restore();
-  g.translate(sx-5,sy+3);g.rotate(tilt);g.translate(5-sx,-3-sy);
-  g.beginPath();g.moveTo(0,sy-2);g.lineTo(sx+1,sy-2);g.lineTo(ex+1,ey);g.lineTo(0,ey);g.closePath();g.clip();g.drawImage(image,0,0,144,144);
+ if(id===36||id===59)strideWebArm(g,image,id,swing,drive);
+ if(id===12){
+  const ex=93-17*swing,ey=84-6*swing*swing;
+  const wx=ex+13-7*swing,wy=ey-14+10*swing;
+  gaitBone(g,image,94,65,ex,ey,94,69,84,91,5.8,'132135',false);
+  gaitBone(g,image,ex,ey,wx,wy,84,91,82,111,4.9,'253148',true);
+  hand84(g,wx,wy,Math.atan2(wy-ey,wx-ex),4.4,['#1e2538','#c3dfeb','#fff','#728397']);
  }
  g.restore();
 }
-const armPivot={0:[55,37,46,73],5:[62,39,50,67],8:[57,39,50,72],11:[59,43,53,68],16:[57,42,53,69],26:[62,41,52,61],28:[55,41,50,65],29:[54,40,48,73],30:[59,47,56,78],31:[55,43,53,65],34:[60,42,52,72],39:[68,43,60,67],40:[59,43,49,70],45:[59,45,51,68],48:[44,38,39,67],56:[59,41,54,66],60:[51,39,50,68],64:[64,44,57,66],69:[64,39,54,65],74:[68,41,65,63],83:[58,40,52,69],88:[55,44,51,70],91:[68,44,59,72]};
+// As poses de três apoios deixam a palma no chão. Durante a corrida,
+// o cotovelo flexiona e a mão acompanha o antebraço, livre das pernas.
+function strideWebArm(g,img,id,swing,drive){
+ const gwen=id===36;
+ const [sx,sy,ex,ey,wx,wy,palm]=gwen?[103,62,113,87,117,123,'dbcfd5']:[68,64,62,88,50,117,'bb3632'];
+ const radius=gwen?5.6:6,angle=swing*(.39+.18*drive)-.14;
+ const elbowX=sx+26*Math.sin(angle),elbowY=sy+26*Math.cos(angle);
+ const forearm=angle*.88+.18+.15*drive;
+ const handX=elbowX+25*Math.cos(forearm),handY=elbowY-25*Math.sin(forearm);
+ gaitBone(g,img,sx,sy,elbowX,elbowY,sx,sy,ex,ey,radius,gwen?'623857':'b63b31',false);
+ gaitBone(g,img,elbowX,elbowY,handX,handY,ex,ey,wx,wy,radius*.83,palm,true);
+ g.save();g.translate(handX,handY);g.rotate(-forearm-Math.atan2(wy-ey,wx-ex));
+ g.translate(-wx,-wy);g.beginPath();
+ if(gwen)g.rect(wx-10,wy-2,22,16);
+ else{
+  g.moveTo(47,115);g.lineTo(61,115);g.lineTo(61,133);
+  g.lineTo(40,133);g.lineTo(40,121);g.lineTo(47,119);g.closePath();
+ }
+ g.clip();
+ g.drawImage(img,0,0,144,144);g.restore();
+}
+const armPivot={0:[55,37,46,73],8:[57,39,50,72],11:[59,43,53,68],39:[68,43,60,67],64:[64,44,57,66],69:[64,39,54,65]};
 
 
+// Pivô do ombro, amplitude com sinal e recorte do braço na pose de repouso.
+// As lâminas e os anéis giram com a mão. A outra mão segue a fase oposta.
+const strideArms={};
+function strideArm(id,sx,sy,amount,...outline){
+ const mask=new Path2D();
+ mask.moveTo(outline[0],outline[1]);
+ for(let k=2;k<outline.length;k+=2)mask.lineTo(outline[k],outline[k+1]);
+ mask.closePath();
+ const cut=new Path2D(mask);cut.rect(0,0,144,144);
+ (strideArms[id]??=[]).push({sx,sy,amount,mask,cut});
+}
+for(const [id,[x,y,ex,ey]] of Object.entries(armPivot)){
+ strideArm(id,x-5,y+3,.36,0,y,x,y,ex,ey,0,ey);
+}
+strideArm(16,55,44,.24,25,39,50,39,57,48,56,71,25,67);
+strideArm(16,82,45,-.20,80,51,85,40,87,13,104,13,112,66,92,67);
+strideArm(26,57,40,-.48,24,16,57,16,54,34,60,44,48,54,23,48);
+strideArm(26,87,44,-.49,84,48,92,39,122,63,116,79,89,78,92,57);
+strideArm(30,56,42,.42,40,34,52,34,61,45,59,67,46,73,38,62);
+strideArm(30,85,43,-.32,81,48,90,34,109,60,93,67,86,64);
+strideArm(12,75,45,-.22,32,10,56,10,79,39,75,49,31,37);
+strideArm(29,56,43,-.22,9,9,75,9,58,29,58,48,24,63);
+strideArm(31,62,37,.25,4,19,56,22,62,42,45,47,40,72,5,72);
+strideArm(34,58,45,.26,11,27,50,32,60,47,45,75,10,75);
+strideArm(34,84,43,-.30,81,47,89,36,118,41,118,73,96,73);
+strideArm(45,54,45,.33,14,32,48,32,56,46,47,89,17,89);
+strideArm(45,86,43,-.22,83,48,95,36,111,24,136,24,136,67,103,69);
+strideArm(83,57,46,.34,10,28,48,36,58,51,47,65,50,90,18,87);
+strideArm(83,88,47,-.34,85,52,99,39,131,71,123,91,96,89,94,65);
+strideArm(2,88,57,-.30,85,55,100,51,139,58,139,108,99,96,83,79);
+strideArm(3,86,44,-.43,85,43,96,37,134,45,134,68,94,63);
+strideArm(5,54,34,-.26,30,10,73,10,60,28,50,41,31,39);
+strideArm(8,83,45,-.38,84,46,93,38,116,68,102,79,87,57);
+strideArm(9,51,50,.24,0,40,42,39,53,54,46,65,47,79,48,108,34,108,0,80);
+strideArm(9,101,55,-.20,98,58,107,47,144,93,141,123,115,117,104,78);
+strideArm(10,100,42,-.34,94,45,105,37,130,50,125,80,100,76,98,56);
+strideArm(11,75,43,-.36,75,45,83,40,112,41,110,64,84,61);
+strideArm(15,75,41,-.19,47,9,77,12,81,40,70,46,48,33);
+strideArm(18,66,47,.33,0,33,60,40,69,51,52,78,0,110);
+strideArm(19,58,47,-.26,34,8,86,8,70,30,62,42,58,54,31,53);
+strideArm(20,51,48,.29,6,35,46,42,55,54,43,63,39,103,5,101);
+strideArm(20,86,51,-.29,82,56,91,48,123,87,116,101,96,97);
+strideArm(21,78,52,-.38,76,54,83,46,113,60,110,77,94,76);
+strideArm(22,61,49,.42,20,40,56,43,62,53,53,65,19,73);
+strideArm(22,84,48,-.33,84,53,92,39,97,19,126,17,125,69,93,68);
+strideArm(25,84,53,-.32,82,57,92,48,135,43,135,83,96,80);
+strideArm(27,80,43,-.42,78,46,88,39,113,67,103,80,81,56);
+strideArm(28,87,42,-.30,86,47,94,40,95,29,118,27,117,67,95,64);
+strideArm(35,90,52,-.26,87,58,96,51,124,59,116,89,94,83);
+strideArm(36,73,44,-.24,0,20,68,26,78,37,69,50,0,54);
+strideArm(42,69,44,.24,0,35,60,39,70,47,52,60,36,88,0,88);
+strideArm(44,87,77,-.31,84,79,93,72,138,72,137,102,96,91);
+strideArm(46,63,48,-.30,36,29,55,29,67,51,52,65,36,59);
+strideArm(59,53,46,-.30,0,11,30,13,57,40,50,50,0,43);
+strideArm(62,84,44,-.26,82,48,89,39,93,14,116,13,116,58,90,58);
+strideArm(70,61,48,.39,18,37,58,41,64,52,47,65,18,65);
+strideArm(73,63,46,.16,35,40,62,40,66,48,65,76,40,77);
+strideArm(89,56,45,.38,4,35,50,39,57,54,37,72,3,77);
+strideArm(89,96,44,-.38,94,51,101,38,128,39,129,83,96,84,95,61);
+strideArm(90,66,47,.31,29,44,59,44,66,54,47,73,26,71);
 // Contorno inferior do tronco. Preserva objetos e braços que passam da cintura.
 const runningEdge={
  0:[144,99,99,86,84,65,75,65,67,71,53,65,47,61,45,73,0,73],
  7:[144,98,99,92,84,75,65,78,53,86,35,79,0,79],
- 9:[144,123,114,117,95,67,83,76,63,79,55,73,37,104,0,124],
- 12:[144,79,102,82,89,87,72,81,54,79,47,97,0,93],
- 15:[144,89,107,82,86,87,70,87,54,82,0,93],
+ 2:[144,102,106,91,89,80,78,74,70,83,54,85,43,77,0,73],
+ 9:[144,118,115,116,100,67,84,68,71,75,57,69,51,65,46,75,46,105,35,105,27,88,0,76],
+ 10:[144,81,100,78,96,60,84,62,74,74,65,76,57,65,50,56,0,56],
+ 12:[144,72,103,72,95,76,84,87,75,91,68,79,69,51,0,51],
+ 15:[144,83,102,83,82,89,74,88,63,79,0,76],
  18:[144,71,91,70,79,77,70,72,57,74,10,113,0,113],
  19:[144,114,114,99,97,83,82,80,72,88,56,83,0,76],
- 20:[144,103,100,99,90,77,80,67,70,75,59,72,48,72,41,101,0,102],
- 26:[144,86,101,91,92,73,70,81,50,75,0,78],
- 31:[144,98,87,76,73,70,61,63,0,62],
- 36:[144,141,110,141,96,83,77,76,61,81,48,76,0,75],
+ 20:[144,99,97,99,86,69,75,71,69,76,57,70,48,62,40,72,37,99,0,97],
+ 26:[144,82,94,78,84,66,80,73,71,80,60,75,55,67,0,68],
+ 31:[144,85,99,80,70,64,57,66,49,52,39,76,0,76],
+ 36:[144,66,99,66,88,72,77,84,69,92,59,90,52,83,54,70,0,60],
  42:[144,70,71,70,59,71,34,91,0,89],
+ 45:[144,76,81,73,69,80,53,73,46,89,0,89],
  48:[144,96,87,90,68,69,50,75,0,69],
  49:[144,80,74,78,57,76,50,127,40,127,0,99],
  53:[144,80,100,66,70,70,54,62,0,65],
  54:[144,135,117,134,47,81,32,71,0,71],
- 59:[144,74,81,77,70,83,62,125,35,135,42,95,0,82],
+ 59:[144,71,74,74,68,84,60,93,48,90,43,82,0,78],
  60:[144,103,106,98,70,86,54,82,0,79],
  63:[144,76,93,69,72,74,52,74,39,95,0,101],
  65:[144,110,102,84,84,76,65,79,44,84,0,102],
  66:[144,88,107,83,90,86,75,82,40,106,0,95],
  78:[144,115,108,126,99,90,75,87,63,86,38,109,0,96],
- 83:[144,97,101,91,86,69,73,77,56,72,45,92,0,90]
+ 83:[144,91,101,85,95,65,83,67,72,77,59,68,55,60,48,84,0,84],
+ 89:[144,98,106,91,94,67,77,77,56,68,0,67]
 };
 const groundedFrames=new WeakMap();
 function specialTravel(g,u,f,s,time){
@@ -877,6 +1036,10 @@ function phase84(u,time){
 }
 function motionLift84(u,anim,time){
  if(lessMotion.matches)return 0;
+ if(u.id===2&&anim==='cast'&&u.jumpAt!=null){
+  const jump=Math.min(1,Math.max(0,(time-u.jumpAt-.105)/.375));
+  return 64*4*jump*(1-jump);
+ }
  if(anim==='cast'&&[15,36,59].includes(u.id)){
   const q=phase84(u,time);
   if(u.id===15){
@@ -887,7 +1050,7 @@ function motionLift84(u,anim,time){
   const rise=sample84(web84,f)[2]-189;
   return Math.max(0,rise)*(1-easeLimb(q))*(u.preview?.103:u.id===36?.231:.159)
  }
- return u.jumpAt!=null&&time-u.jumpAt<.48?48*Math.sin(Math.PI*(time-u.jumpAt)/.48):0
+ return u.jumpAt!=null&&time>=u.jumpAt&&time-u.jumpAt<.48?48*Math.sin(Math.PI*(time-u.jumpAt)/.48):0
 }
 const body84={
  // Quadril, ombro, espessura, cores e contorno do tronco no atlas de 144 px.
@@ -1260,3 +1423,146 @@ const armTexture84={
  69:[88,43,95,56,104,54],71:[103,67,111,80,121,98],15:[104,70,97,88,85,111]
 };
 
+
+// Coordenadas de ombro, cotovelo, punho e recorte na arte original (144 px).
+const jabRig={
+ 12:[94,69,84,91,82,111,6,'172438','d7eaff',[88,67,102,72,90,99,90,108,97,130,66,134,68,114,76,100]],
+ 38:[70,44,84,50,74,59,6,'b5b5b7','255441',[66,37,95,40,92,62,71,66,67,54]],
+ 50:[88,43,91,53,99,60,4.4,'43899d','ed791d',[88,42,111,49,112,69,92,65,86,53]],
+ 88:[83,43,92,56,103,69,5.4,'205565','d9ecf4',[82,35,122,61,125,87,96,79,82,54,79,47]],
+ 29:[83,47,96,59,107,58,5.8,'24572e','eeb72c',[83,44,120,44,121,77,88,70,81,52]],
+ 40:[87,44,97,52,104,39,6,'194569','b30c11',[87,33,118,26,118,63,85,62,82,51]],
+ 77:[74,41,81,51,93,59,5.6,'955532','8e4727',[74,38,103,49,104,69,85,65,73,52]],
+ 45:[80,40,89,49,99,32,5.5,'192549','24233a',[79,35,93,20,111,19,115,47,96,61,80,54]],
+ 74:[64,39,57,52,62,69,5.2,'a72b14','e6aa76',[55,36,65,37,66,49,66,74,51,75,49,48]]
+};
+function drawJab(g,u,s,time,aim){
+ const [sx,sy,ex,ey,wx,wy,r,c,b,mask]=jabRig[u.id],img=sprite(u.id,'idle',0,u.star);
+ const q=phase84(u,time),load=easeLimb((1+q)/.5)*(1-easeLimb((q+.5)/.46));
+ const reach=easeLimb((q+.55)/.55)*(1-easeLimb((q-.09)/.68));
+ const turn=(u.swingSide?-.08:.075)*reach;
+ g.save();g.translate(-s.side/2,-s.foot);g.scale(s.side/144,s.side/144);
+ const [tx,ty]=contact84(g,u,s,time,aim);
+ const angle=Math.atan2(ty-sy,Math.max(10,tx-sx));
+ const step=reach*Math.min(29,Math.max(7,Math.hypot(tx-sx,ty-sy)-53))-6*load;
+ g.translate(sx+step*Math.cos(angle),sy+step*.5*Math.sin(angle)+load*3);
+ g.rotate(.12*reach-.08*load);g.translate(-sx,-sy);
+ if(u.id===12){
+  // Reconstrói a parte da perna normalmente encoberta pelo antebraço.
+  gaitBone(g,img,80,81,106,93,76,81,61,104,8.6,'162234',false);
+  gaitBone(g,img,106,93,90,105,106,93,94,104,5.3,'1e2e3a',true);
+  gaitBone(g,img,90,105,104,116,92,108,107,117,4,'c0d4e0',true);
+ }
+ maskedPose44(g,img,mask);
+ const a=angle-.12*reach+.08*load, length=Math.min(58,Math.max(19,Math.hypot(tx-sx,ty-sy)-step-r));
+ const x=sx+(wx-sx-10*load)*(1-reach)+reach*length*Math.cos(a);
+ const y=sy+(wy-sy-9*load)*(1-reach)+reach*length*Math.sin(a);
+ const elbowX=(1-reach)*(ex-13*load)+reach*((x+sx)/2-4*Math.sin(a));
+ const elbowY=(1-reach)*(ey+1)+reach*((y+sy)/2+4*Math.cos(a)+turn*25);
+ gaitBone(g,img,sx,sy,elbowX,elbowY,sx,sy,ex,ey,r,c,false);
+ gaitBone(g,img,elbowX,elbowY,x,y,ex,ey,wx,wy,r*.87,c,true);
+ const wrist=Math.atan2(y-elbowY,x-elbowX);
+ hand84(g,x,y,wrist,r*.94,['#102032','#'+b,u.id===12?'#fff':'#fff2bc','#1c2030']);
+ if(u.id===45){
+  for(let j=0;j<4;j++){
+   const a=time*9+j*Math.PI/2;
+   g.fillStyle='#100e25';g.beginPath();g.arc(x+Math.cos(a)*11,y+Math.sin(a)*8,1.6,0,7);g.fill();
+  }
+ }
+ socket44(g,u,x+Math.cos(wrist)*r,y+Math.sin(wrist)*r);
+ if((u.id===29||u.id===74||u.id===45)&&reach>.02){
+  g.globalCompositeOperation='lighter';g.globalAlpha=reach*.85;
+  const glow=g.createRadialGradient(x,y,1,x,y,17);
+  glow.addColorStop(0,'#fffacd');glow.addColorStop(.42,'#ffaf3277');glow.addColorStop(1,'#ff870000');
+  g.fillStyle=glow;g.fillRect(x-17,y-17,34,34);
+ }
+ g.restore();
+}
+
+let smashParts;
+function getSmashParts(){return smashParts??={
+ legs:new Path2D('M0 69H65L93 80 110 91V144H0Z'),
+ chest:new Path2D('M46 49L67 34 83 38 91 25 107 28 105 52 99 66 80 78 78 89 49 89Z'),
+ fist:new Path2D('M39 31L46 20Q50 14 57 18L66 23 64 34 60 44 45 44Z')
+}}
+function drawGammaSmash(g,u,s,time){
+ const parts=getSmashParts();
+ const t=time-u.jumpAt,img=sprite(2,'idle',0,u.star);
+ const load=easeLimb(t/.095)*(1-easeLimb((t-.095)/.092));
+ const swing=easeLimb((t-.33)/.15);
+ const rise=easeLimb((t-.08)/.175)*(1-swing);
+ const ground=swing*(1-easeLimb((t-.555)/.245));
+ const arc=Math.sin(Math.PI*swing);
+ const hip=81+11*load+17*ground-5*rise,theta=.19*load-.33*rise+.58*ground;
+ function part(path){
+  g.save();g.clip(path);g.drawImage(img,0,0,144,144);g.restore();
+ }
+ function arm(front){
+  const ax=front?54:91,ay=front?48:56;
+  const sx=65+(ax-65)*Math.cos(theta)-(ay-81)*Math.sin(theta);
+  const sy=hip+(ay-81)*Math.cos(theta)+(ax-65)*Math.sin(theta);
+  const rest=1-rise-ground;
+  const x=(front?52:120)*rest+(front?69:96)*rise+(front?77:112)*ground+arc*38+load*(front?-16:1);
+  const y=(front?31:81)*rest+(front?2:6)*rise+118*ground-arc*9+load*25;
+  const bend=(front?-1:1)*(1-ground);
+  const ex=(sx+x)/2+21*bend-8*ground,ey=(sy+y)/2+13*rest-4*rise;
+  gaitBone(g,img,sx,sy,ex,ey,91,58,103,73,12,'29652d',false);
+  gaitBone(g,img,ex,ey,x,y,103,73,120,81,11,'3a863c',true);
+  g.save();g.translate(x,y);g.rotate(Math.atan2(y-ey,x-ex)+1.16);
+  g.scale(1.11,1.09);g.translate(-52,-31);part(parts.fist);g.restore();
+  if(rise+ground>.04){
+   g.save();g.globalAlpha=.24*rise+.75*ground+arc*.17;g.globalCompositeOperation='lighter';
+   const r=24+arc*7,glow=g.createRadialGradient(x,y,3,x,y,r);
+   glow.addColorStop(0,'#eeffb6');glow.addColorStop(.38,'#8aff477d');glow.addColorStop(1,'#65ff3200');
+   g.fillStyle=glow;g.fillRect(x-r,y-r,r*2,r*2);g.restore();
+  }
+ }
+ g.save();g.translate(-s.side/2,-s.foot);g.scale(s.side/144,s.side/144);
+ arm(false);
+ g.save();g.translate(65,hip);g.scale(1+.11*ground-.13*rise,(130-hip-rise*12)/49);g.translate(-65,-81);
+ part(parts.legs);g.restore();
+ g.save();g.translate(65,hip);g.rotate(theta);g.translate(-65,-81);part(parts.chest);g.restore();
+ arm(true);g.restore();
+}
+function gammaGround(g,e,time,p){
+ const a=time-e.land;if(a>=0&&!e.landed)return;
+ const strength=.65+.35*e.power;
+ g.save();g.translate(p.x,p.y);g.scale(1,.56);
+ if(a<0){
+  if(!lessMotion.matches){
+   const t=easeLimb(1+a/.48);
+   const glow=g.createRadialGradient(0,0,0,0,0,27+t*39);
+   glow.addColorStop(0,'#beff5abb');glow.addColorStop(1,'#4fff3500');
+   g.fillStyle=glow;g.globalAlpha=t*strength;g.fillRect(-68,-68,136,136);
+  }
+  g.restore();return;
+ }
+ const wave=lessMotion.matches?1:1-(1-Math.min(1,a/.36))**3;
+ const r=31+wave*141,fade=(1-easeLimb((a-.11)/.46))*strength;
+ g.globalAlpha=fade;
+ const blast=g.createRadialGradient(0,0,0,0,0,r);
+ blast.addColorStop(0,'#dbff7977');blast.addColorStop(.72,'#87ea3a14');
+ blast.addColorStop(.94,'#a2ff675a');blast.addColorStop(.972,'#efffcbcd');blast.addColorStop(1,'#7dff3d00');
+ g.fillStyle=blast;g.fillRect(-r,-r,2*r,2*r);
+ const cracks=new Path2D();
+ for(let i=0;i<13;i++){
+  const ang=i*2.4+.17,dx=Math.cos(ang),dy=Math.sin(ang);
+  const l=r*(.42+.39*Math.abs(Math.sin(i*3.7)));
+  cracks.moveTo(12*dx,12*dy);
+  for(let j=1;j<6;j++){
+   const d=l*(j/5),v=8*Math.sin(i*9+j*5);
+   cracks.lineTo(dx*d-dy*v,dy*d+dx*v);
+   if(j===3){cracks.lineTo(dx*d*1.38+dy*13,dy*d*1.38-dx*13);cracks.moveTo(dx*d-dy*v,dy*d+dx*v)}
+  }
+ }
+ g.lineJoin='round';g.strokeStyle='#121626';g.lineWidth=3.6;g.stroke(cracks);
+ g.strokeStyle='#ceff75';g.lineWidth=1.35;g.stroke(cracks);
+ if(!lessMotion.matches)for(let i=0;i<18;i++){
+  const t=a/(.29+.014*(i%14));if(t>=1)continue;
+  const z=4*t*(1-t),l=21+t*(68+6*(i%11)),ang=i*2.4;
+  g.save();g.translate(Math.cos(ang)*l,Math.sin(ang)*l-z*(30+13*(i%7)));
+  g.scale(1,1.78);g.rotate(i+t*5);g.scale(.6+i%3*.31,.7+i%4*.12);
+  g.fillStyle='#232633';g.fillRect(-4,-2,8,5);g.fillStyle='#abae80';g.fillRect(-3,-3,6,2);g.restore();
+ }
+ g.restore();
+}

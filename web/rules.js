@@ -119,7 +119,7 @@ function memberAbility(h){
  return '<div class="memberName"><b>'+h.name+'</b>'+costBadge(h)+'</div><b>'+h.skill+'</b><span>'+skillMarkup({id:h.i,star:1})+'</span>';
 }
 // Keep shop, tooltip, roster and trait portraits on the same cache key.
-function heroPortraitURL(id){return 'card-'+id+'.webp?v='+([33,95,96,97].includes(id)?'hydra70':'edition68')}
+function heroPortraitURL(id){return 'card-'+id+'.webp?v='+(id===42?'nakia124':[33,95,96,97].includes(id)?'hydra70':'edition68')}
 function traitGallery(d,compact=false){
  const members=d.members.slice().sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
  const owned=me&&!document.body.classList.contains('inLobby')?new Set(me.pieces.map(u=>u.id)):null;
@@ -162,7 +162,7 @@ function hydraWave(n){
 }
 
 // Base energy per roster entry; temporary first-cast penalties live on combat units.
-const energyCosts=[86,108,112,62,136,76,142,65,85,58,104,66,74,120,114,69,81,88,64,72,110,90,101,106,94,116,61,68,95,78,130,70,92,100];
+const energyCosts=[86,108,112,62,136,76,142,65,85,58,104,66,74,120,114,69,81,88,64,72,110,90,101,106,94,116,68,68,95,78,100,70,92,100];
 for(const hero of roster)hero.energyCost=energyCosts[hero.i]??(58+hero.cost*9+hero.i%19);
 function energyLimit(u){return u.manaLimit??roster[u.id].energyCost}
 function energyNow(u){
@@ -211,6 +211,7 @@ const heroRoleGroups={
 const profileByName=new Map(Object.entries(heroRoleGroups).flatMap(([role,names])=>
  names.map(name=>[name,roleProfiles[role]])
 ));
+profileByName.set('Hulk',{...roleProfiles.Brutamonte,hp:1.46});
 function combatProfile(id){
  const hero=roster[id];
  if(id===98)return {...roleProfiles.Hydra,role:'Sentinela',armor:0,mr:0};
@@ -226,8 +227,8 @@ for(const id of backlineMages)roster[id].range=9;
 // Normal attack profiles. Only the base energy changes, preserving bonuses from teams and gear.
 // id : range (hexes), attack, speed, critical probability, energy per shot
 const shooterStats=new Map([
- [7,8,1.24,1.15,.30,10], [16,7,1.12,1.30,.25,10], [17,8,1.16,1.22,.25,10],
- [30,7,1.17,1.17,.25,10], [39,7,1.22,1.13,.27,10],
+ [7,8,1.24,1.15,.30,10], [16,7,1.12,1.30,.25,10], [17,8,1.16,1.16,.25,10],
+ [30,7,1.26,1.20,.25,10], [39,7,1.22,1.13,.27,10],
  [48,8,1.20,1.18,.30,10], [51,8,1.23,1.12,.32,10], [60,8,1.24,1.10,.25,10],
  [61,7,1.13,1.20,.35,10], [63,7,1.15,1.19,.25,10], [64,8,1.20,1.13,.25,10],
  [75,7,1.15,1.23,.25,10]
@@ -299,7 +300,7 @@ for(const [id,name,icon,effect,amount] of [
  [91,'Quebra da Quarta Parede','refresh-cw','Sobrevive ao primeiro golpe fatal com 1 de Vida. Após 0,7 s, recupera 35% da Vida máxima. Pode ser derrotado durante a espera.','Uma vez por combate'],
  [32,'Absorção','hand','Ao causar dano com Toque de absorção, rouba 15% do ataque e do poder de habilidade do alvo por 4 s. Um alvo de cada vez, sem acumular.','15% por 4 s'],
  [20,'Renascimento','sun','Ao sofrer dano fatal, vira uma muda com 15% da Vida máxima por 2,5 s. Se sobreviver, volta com pelo menos 40% de Vida. A muda permanece como alvo.','Uma vez por combate'],
- [17,'Arsenal do Rocket','rocket','A cada quatro ataques básicos, o disparo explode, causando dano físico adicional de 70% do AD ao alvo e aos inimigos a 1 casa dele.','Explosão no 4º tiro']
+ [17,'Arsenal do Rocket','rocket','A cada quatro ataques básicos, o disparo explode, causando dano físico adicional de 60% do AD ao alvo e aos inimigos a 1 casa dele.','Explosão no 4º tiro']
 ]){
  const h=roster[id],d={name,stat:'unique',members:[h],effect,summary:effect,thresholds:[1],values:[amount],amounts:[1]};
  const index=teams.push(name)-1;
