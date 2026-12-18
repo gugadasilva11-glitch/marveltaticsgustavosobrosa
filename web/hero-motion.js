@@ -1,6 +1,7 @@
 'use strict';
 // Pivôs na escala original da folha, 144 × 144. O tabuleiro já espelha o ator.
 function drawHeroPose(g,u,anim,f,size,time,aim=0){
+ if(u.id===19&&anim==='attack'&&!lessMotion.matches)return draxKnives(g,u,size,time,aim);
  if((anim==='attack'||anim==='cast')&&!lessMotion.matches&&motion84(g,u,anim,size,time,aim))return;
  const flight=inAir.get(u);
  if(flight)return airborne(g,u,anim,f,size,time,aim,flight);
@@ -30,6 +31,85 @@ function drawHeroPose(g,u,anim,f,size,time,aim=0){
  g.restore();
 }
 function easeLimb(t){t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)}
+
+// Os dois braços giram independentemente do tronco. Os pés ficam apoiados.
+function draxKnives(g,u,size,time,aim){
+ const img=sprite(19,'idle',0,u.star),q=phase84(u,time);
+ const low=!!u.swingSide,wind=easeLimb((q+1)/.38)*(1-easeLimb((q+.62)/.56));
+ const drive=easeLimb((q+.64)/.69)*(1-easeLimb((q-.26)/.74));
+ const facing=Math.max(-.88,Math.min(.88,aim));
+ const dx=17*drive-4*wind,dy=drive*(3+7*Math.sin(facing))+2*wind;
+ const lean=.18*drive-.115*wind;
+ g.save();g.translate(-size.side/2,-size.foot);g.scale(size.side/144,size.side/144);
+ g.lineJoin='round';g.lineCap='round';
+ function piece(path){
+  g.save();g.clip(new Path2D(path));g.drawImage(img,0,0,144,144);g.restore();
+ }
+ // Inclina a cintura mantendo a base dos dois pés no mesmo ponto.
+ g.save();g.transform(1,0,-dx*.006,1,dx*.006*129,0);
+ piece('M0 76H88L96 87 107 102H144V144H0Z');
+ g.restore();
+ g.translate(72+dx*.32,78+dy*.44);g.rotate(lean);g.translate(-72,-78);
+ const skin=['#0b1616','#3c593a','#8ead73','#101b1a'];
+ function arm(front){
+  const first=front===low;
+  const t=q-(first?0:.19);
+  const swing=easeLimb((t+.65)/.65)*(1-easeLimb((t-.14)/(first?.86:.67)));
+  const arc=easeLimb((t+.41)/.68);
+  const ready=easeLimb((q+1)/.39)*(1-easeLimb((q-.5)/.5));
+  const sx=front?91:65+3*drive,sy=front?59:47+5*drive,dir=front?-1:1;
+  const angle=facing-lean+dir*(arc-.66)*1.24;
+  let ex,ey,wx,wy;
+  if(front){
+   wx=96+(sx+Math.cos(angle)*39-96)*swing-8*wind;
+   wy=79+(sy+Math.sin(angle)*39-79)*swing+wind*6;
+   const vx=wx-sx,vy=wy-sy,dist=Math.hypot(vx,vy)||1;
+   const bend=Math.sqrt(Math.max(0,20*20-dist*dist*.25));
+   ex=sx+vx*.5+vy*bend/dist;ey=sy+vy*.5-vx*bend/dist;
+  }else{
+   // O cotovelo conduz o corte por baixo e o antebraço cruza o rosto.
+   const turn=easeLimb((t+.76)/.73)*(1-easeLimb((t-.20)/(first?.80:.61)));
+   const upper=3.24+.32*wind+(angle+.28-3.24)*turn;
+   const lower=-1.29-.42*wind+(angle-.28+1.29)*swing;
+   ex=sx+20*Math.cos(upper);ey=sy+20*Math.sin(upper);
+   wx=ex+(15+6*swing)*Math.cos(lower);wy=ey+(15+6*swing)*Math.sin(lower);
+  }
+  armorSegment(g,sx,sy,ex,ey,6.5,skin);
+  armorSegment(g,ex,ey,wx,wy,5,skin);
+  g.save();g.translate(ex,ey);g.rotate(Math.atan2(wy-ey,wx-ex));
+  g.beginPath();g.moveTo(1,-3);g.quadraticCurveTo(7,-5,16,-1.6);
+  g.strokeStyle='#c3d5a5';g.lineWidth=.65;g.stroke();
+  g.beginPath();g.moveTo(1,1);g.quadraticCurveTo(5,4,17,2);
+  g.strokeStyle='#182e24';g.lineWidth=1;g.stroke();g.restore();
+  g.save();g.translate(sx,sy);g.rotate(Math.atan2(ey-sy,ex-sx));
+  g.strokeStyle='#892c20';g.lineWidth=2;g.beginPath();g.moveTo(2,-5);
+  g.bezierCurveTo(12,-7,12,5,5,4);g.quadraticCurveTo(1,1,6,-1);
+  g.moveTo(8,-4);g.lineTo(14,-2);g.lineTo(11,2);g.stroke();
+  g.strokeStyle='#ce6e48';g.lineWidth=.75;g.beginPath();g.moveTo(1,-4.8);
+  g.quadraticCurveTo(6,-6,9,-2);g.stroke();g.restore();
+  g.save();g.translate(wx,wy);
+  const rest=front?.79:-.57;
+  g.rotate(rest+(facing-lean+dir*(arc-.68)*1.85-rest)*ready-dir*.31*wind);
+  // Mesmo punho e lâmina curva nos dois lados, com o fio voltado para o corte.
+  g.scale(1,dir);
+  armorSegment(g,-7,0,6,0,1.75,['#0d1316','#5b493b','#c6a380','#241813']);
+  const steel=g.createLinearGradient(0,-4,0,4);
+  steel.addColorStop(0,'#506273');steel.addColorStop(.39,'#faf9da');
+  steel.addColorStop(.5,'#657580');steel.addColorStop(1,'#f2ffff');
+  const blade=new Path2D('M5 -2 L11 -2 Q22 -5 31 -1 Q23 3 13 3 L5 2Z');
+  g.fillStyle=steel;g.fill(blade);g.strokeStyle='#101825';g.lineWidth=.9;g.stroke(blade);
+  g.strokeStyle='#fffde7';g.beginPath();g.moveTo(7,1.6);g.quadraticCurveTo(20,4,30,-1);g.stroke();
+  armorSegment(g,5,-3,5,3,1.2,['#151b22','#717887','#f1dbaf','#344448']);
+  armorSegment(g,-3,0,2,0,4.9,skin);
+  for(let i=-2;i<=2;i+=2)armorSegment(g,i,-2,i+.6,1.6,1.25,skin);
+  g.restore();
+ }
+ piece('M72 42L74 34H93L91 51 96 55 88 65 87 72 94 83 89 88 77 85 69 87 59 84 58 76 62 66 61 55Q58 40 72 42Z');
+ // As duas facas passam à frente da cabeça, inclusive ao espelhar o lutador.
+ arm(false);
+ arm(true);
+ g.restore();
+}
 const suitBlue=['#07142b','#254477','#87b3db','#162a4d'],gloveGold=['#532f13','#bc7729','#fff399','#8e4d1c'];
 const leather=['#101828','#25436a','#99c6e6','#172a43'],skinTone=['#492e2c','#a96d52','#f9d9b7','#79453a'];
 function armorSegment(g,x,y,tx,ty,r,colors){

@@ -195,6 +195,19 @@ function paintStrike(g,e,time,project=hex){
   if(!e.strike84)e.strike84={x:inv.a*outlet.x+inv.c*outlet.y+inv.e,y:inv.b*outlet.x+inv.d*outlet.y+inv.f};
   drawContact84(g,e.strike84,k,ang,id===15);g.restore();return;
  }
+ if(id===19&&kind==='blades'){
+  g.translate(b.x,b.y);g.rotate(ang);g.scale(1,(e.slashSide??e.source?.swingSide)?-1:1);
+  for(let j=0;j<2;j++){
+   const t=(k-j*.29)/.71;
+   if(t<0||t>1)continue;
+   g.save();g.scale(1,j?-1:1);g.globalAlpha*=1-t*t;
+   const end=-12+32*easeLimb(t*2.5);
+   g.beginPath();g.moveTo(-16,-18+24*t);g.quadraticCurveTo(6,-9,11,end);
+   g.quadraticCurveTo(2,-5,-16,-18+24*t);g.fillStyle='#f4ffff';g.fill();
+   g.strokeStyle='#b8e6ff';g.lineWidth=1.4*(1-t);g.stroke();g.restore();
+  }
+  g.restore();return;
+ }
  if(id===9&&kind==='claws'){
   drawClawImpact(g,e,k,b,ang);g.restore();return;
  }

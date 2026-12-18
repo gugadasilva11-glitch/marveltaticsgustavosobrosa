@@ -1903,14 +1903,18 @@ function soundSetup45(){
  for(const track of [menuMusic,planningMusic,combatMusic]){
   track.loop=true;track.preload=muted45?'none':'auto';
  }
- menuMusic.src='menu-theme.mp3';planningMusic.src='planning-theme.mp3';combatMusic.src='combat-theme.mp3';
+ menuMusic.src='menu-theme.mp3?v=shield123';planningMusic.src='planning-theme.mp3';combatMusic.src='combat-theme.mp3';
  for(const result of ['victory','defeat']){
   const clip=resultSounds[result]=new Audio();
   clip.preload=muted45?'none':'auto';
   clip.src='match-'+result+'.mp3';
  }
  for(const [id,file] of [
+  [0,'enter-captain-america.mp3'],
   [1,'enter-iron-man.mp3'],
+  [2,'enter-hulk.mp3'],
+  [4,'enter-thor.mp3'],
+  [17,'enter-rocket.mp3'],
   [19,'enter-drax.mp3?v=108'],
   [20,'enter-groot.mp3'],
   [30,'enter-nick-fury.mp3'],
