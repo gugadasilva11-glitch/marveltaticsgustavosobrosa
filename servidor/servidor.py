@@ -12,9 +12,23 @@ class ArenaServer(ThreadingHTTPServer):
     request_queue_size = 128
 
 class Handler(SimpleHTTPRequestHandler):
+    extensions_map = {
+        **SimpleHTTPRequestHandler.extensions_map,
+        ".css": "text/css", ".js": "text/javascript", ".mp3": "audio/mpeg",
+    }
+
     def log_message(self, fmt, *args):
-        if sys.stderr is not None:
-            super().log_message(fmt, *args)
+        # Um terminal encerrado não pode interromper o envio das respostas.
+        try:
+            if sys.stderr is not None:
+                super().log_message(fmt, *args)
+        except (OSError, ValueError):
+            pass
+
+    def end_headers(self):
+        if urlsplit(self.path).path.endswith(("/", ".html", ".js", ".css")):
+            self.send_header("Cache-Control", "no-cache")
+        super().end_headers()
 
     def reply(self, status, obj):
         data = json.dumps(obj).encode()
